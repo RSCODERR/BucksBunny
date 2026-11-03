@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   TrendingUp,
   TrendingDown,
@@ -13,16 +13,25 @@ import {
   ShoppingBag,
   Tag,
   Info,
+  Wallet,
+  CalendarDays,
+  PieChart,
+  Sparkles,
+  Layers,
+  X,
+  Check,
 } from 'lucide-react';
 import {
   insightsService,
   InsightsData,
   InsightsDateRange,
+  RecentSpendingItem,
 } from '../services/insightsService';
+import { budgetService } from '../services/budgetService';
 
 interface InsightsProps {
   onOpenAddExpense: () => void;
-  onNavigateToTab?: (tab: 'overview' | 'transactions' | 'debts' | 'people' | 'budgets' | 'insights' | 'import' | 'settings') => void;
+  onNavigateToTab?: (tab: 'overview' | 'transactions' | 'debts' | 'people' | 'budgets' | 'insights' | 'settings') => void;
   refreshTrigger?: number;
 }
 
@@ -46,6 +55,15 @@ export const Insights: React.FC<InsightsProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [insightsData, setInsightsData] = useState<InsightsData | null>(null);
 
+  // Category drill-down filter state
+  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string | null>(null);
+
+  // Budget setup / edit modal state
+  const [isBudgetModalOpen, setIsBudgetModalOpen] = useState<boolean>(false);
+  const [budgetInputRupees, setBudgetInputRupees] = useState<string>('');
+  const [budgetSaving, setBudgetSaving] = useState<boolean>(false);
+  const [budgetSuccessMsg, setBudgetSuccessMsg] = useState<string | null>(null);
+
   // Stale request protection
   const latestRequestId = useRef<number>(0);
 
@@ -57,9 +75,11 @@ export const Insights: React.FC<InsightsProps> = ({
 
       try {
         const response = await insightsService.getInsights(range, start, end);
-        // Only update state if this is still the most recent request
         if (requestId === latestRequestId.current && response.data) {
           setInsightsData(response.data);
+          if (response.data.budget?.budgetLimitInRupees) {
+            setBudgetInputRupees(String(response.data.budget.budgetLimitInRupees));
+          }
         }
       } catch (err: unknown) {
         if (requestId === latestRequestId.current) {
@@ -85,6 +105,7 @@ export const Insights: React.FC<InsightsProps> = ({
 
   const handleRangeChange = (range: InsightsDateRange) => {
     setSelectedRange(range);
+    setSelectedCategoryFilter(null);
     if (range === 'custom') {
       setIsCustomExpanded(true);
       fetchInsights('custom', customStartDate, customEndDate);
@@ -109,6 +130,30 @@ export const Insights: React.FC<InsightsProps> = ({
     fetchInsights('custom', customStartDate, customEndDate);
   };
 
+  const handleSaveBudget = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = parseFloat(budgetInputRupees);
+    if (isNaN(parsed) || parsed < 1) {
+      alert('Please enter a valid monthly budget limit (minimum ₹1).');
+      return;
+    }
+
+    try {
+      setBudgetSaving(true);
+      await budgetService.upsertBudget(parsed);
+      setBudgetSuccessMsg(`Monthly budget set to ₹${parsed.toLocaleString('en-IN')}.`);
+      setIsBudgetModalOpen(false);
+      setTimeout(() => setBudgetSuccessMsg(null), 4000);
+      // Refresh insights to recalculate budget progress
+      fetchInsights(selectedRange, customStartDate, customEndDate);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to save budget.';
+      alert(msg);
+    } finally {
+      setBudgetSaving(false);
+    }
+  };
+
   const formatRupees = (rupees: number) => {
     return (
       '₹' +
@@ -128,22 +173,37 @@ export const Insights: React.FC<InsightsProps> = ({
     ? Math.max(...insightsData.monthlyTrend.months.map((m) => m.amountInRupees), 1)
     : 1;
 
+  // Filtered transactions for drill-down
+  const drillDownExpenses: RecentSpendingItem[] = useMemo(() => {
+    if (!insightsData?.recentExpenses) return [];
+    if (!selectedCategoryFilter) return insightsData.recentExpenses;
+    return insightsData.recentExpenses.filter((e) => e.category === selectedCategoryFilter);
+  }, [insightsData?.recentExpenses, selectedCategoryFilter]);
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      {/* Budget Save Success Notification */}
+      {budgetSuccessMsg && (
+        <div className="flex items-center gap-2 px-4 py-2.5 bg-[#ECFDF5] border border-[#6EE7B7] rounded-lg text-xs font-semibold text-[#065F46] animate-fade-in">
+          <Check className="w-4 h-4 text-[#059669] shrink-0" />
+          <span>{budgetSuccessMsg}</span>
+        </div>
+      )}
+
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-[#E2E8F0]">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight">
             Insights
           </h1>
-          <p className="text-sm font-medium text-[#4B5563] mt-1">
-            Understand where your money goes.
+          <p className="text-xs sm:text-sm font-medium text-[#4B5563] mt-1">
+            Understand your spending patterns, track your budgets, and discover opportunities to manage your money better.
           </p>
         </div>
 
         {/* Date Range Selector */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-          <div className="grid grid-cols-2 sm:grid-cols-4 p-1 bg-white border border-[#CBD5E1] rounded-lg shadow-xs w-full sm:w-auto">
+          <div className="grid grid-cols-2 sm:grid-cols-5 p-1 bg-white border border-[#CBD5E1] rounded-lg shadow-xs w-full sm:w-auto">
             <button
               type="button"
               onClick={() => handleRangeChange('this-month')}
@@ -179,6 +239,17 @@ export const Insights: React.FC<InsightsProps> = ({
             </button>
             <button
               type="button"
+              onClick={() => handleRangeChange('last-6-months')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer text-center ${
+                selectedRange === 'last-6-months'
+                  ? 'bg-[#064E3B] text-white shadow-xs'
+                  : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
+              }`}
+            >
+              Last 6 months
+            </button>
+            <button
+              type="button"
               onClick={() => handleRangeChange('custom')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer text-center ${
                 selectedRange === 'custom'
@@ -186,7 +257,7 @@ export const Insights: React.FC<InsightsProps> = ({
                   : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
               }`}
             >
-              Custom range
+              Custom
             </button>
           </div>
 
@@ -295,6 +366,7 @@ export const Insights: React.FC<InsightsProps> = ({
               </div>
             ))}
           </div>
+          <div className="h-44 bg-white border border-[#E2E8F0] rounded-xl p-6 animate-pulse" />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="h-64 bg-white border border-[#E2E8F0] rounded-xl p-6 animate-pulse" />
             <div className="h-64 bg-white border border-[#E2E8F0] rounded-xl p-6 animate-pulse" />
@@ -337,7 +409,7 @@ export const Insights: React.FC<InsightsProps> = ({
                   No expenses recorded yet
                 </h3>
                 <p className="text-xs sm:text-sm text-[#4B5563]">
-                  Add your first expense to begin tracking personal spending, category distributions, and monthly trends.
+                  Add your first expense to begin tracking personal spending, item consumption habits, and category trends.
                 </p>
               </div>
               <button
@@ -384,13 +456,13 @@ export const Insights: React.FC<InsightsProps> = ({
             </div>
           )}
 
-          {/* 1. Summary Metrics Grid */}
+          {/* 1. Summary Metrics Grid (4 Key Measures) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Metric 1: Total Personal Spending */}
+            {/* Metric 1: Personal Spending Share */}
             <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#94A3B8] transition-colors">
               <div className="space-y-1">
                 <span className="block text-xs font-bold text-[#4B5563] tracking-wider uppercase">
-                  TOTAL PERSONAL SPENDING
+                  Personal Spending Share
                 </span>
                 <p className="text-2xl font-extrabold text-[#111827] font-mono tracking-tight">
                   {formatRupees(insightsData.summary.totalPersonalSpendingInRupees)}
@@ -400,94 +472,240 @@ export const Insights: React.FC<InsightsProps> = ({
                 <span>{insightsData.period.label}</span>
                 {insightsData.summary.totalBillTurnoverInRupees > insightsData.summary.totalPersonalSpendingInRupees && (
                   <span className="text-[11px] text-[#059669] font-medium" title="Gross turnover before splitting with counterparties">
-                    Bill vol: {formatShortRupees(insightsData.summary.totalBillTurnoverInRupees)}
+                    Gross: {formatShortRupees(insightsData.summary.totalBillTurnoverInRupees)}
                   </span>
                 )}
               </div>
             </div>
 
-            {/* Metric 2: Average Monthly Spending */}
+            {/* Metric 2: Cash Paid (Out-of-Pocket Volume) */}
             <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#94A3B8] transition-colors">
               <div className="space-y-1">
-                <span className="block text-xs font-bold text-[#4B5563] tracking-wider uppercase">
-                  AVERAGE MONTHLY SPENDING
-                </span>
+                <div className="flex items-center justify-between text-[#4B5563]">
+                  <span className="text-xs font-bold tracking-wider uppercase">
+                    Cash Paid
+                  </span>
+                  <Wallet className="w-4 h-4 text-[#9CA3AF]" />
+                </div>
                 <p className="text-2xl font-extrabold text-[#111827] font-mono tracking-tight">
-                  {insightsData.summary.isAverageMonthlyAvailable
-                    ? formatRupees(insightsData.summary.averageMonthlySpendingInRupees)
-                    : 'N/A'}
+                  {formatRupees(insightsData.summary.totalCashPaidInRupees)}
                 </p>
               </div>
               <div className="mt-3 pt-2.5 border-t border-[#F1F5F9] text-xs text-[#4B5563]">
-                {insightsData.summary.isAverageMonthlyAvailable ? (
-                  <span>Calculated for active period</span>
-                ) : (
-                  <span className="italic text-[#6B7280]">Requires at least 28 days</span>
-                )}
+                <span>Paid at checkout by you</span>
               </div>
             </div>
 
-            {/* Metric 3: Highest-Spending Category */}
+            {/* Metric 3: Average Daily Spending */}
             <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#94A3B8] transition-colors">
               <div className="space-y-1">
-                <span className="block text-xs font-bold text-[#4B5563] tracking-wider uppercase">
-                  TOP SPENDING CATEGORY
-                </span>
-                <p className="text-xl font-extrabold text-[#111827] tracking-tight truncate">
-                  {insightsData.summary.highestCategory
-                    ? insightsData.summary.highestCategory.category
-                    : 'None'}
+                <div className="flex items-center justify-between text-[#4B5563]">
+                  <span className="text-xs font-bold tracking-wider uppercase">
+                    Average Daily Spend
+                  </span>
+                  <CalendarDays className="w-4 h-4 text-[#9CA3AF]" />
+                </div>
+                <p className="text-2xl font-extrabold text-[#111827] font-mono tracking-tight">
+                  {formatRupees(insightsData.summary.averageDailySpendingInRupees)}
                 </p>
               </div>
-              <div className="mt-3 pt-2.5 border-t border-[#F1F5F9] text-xs text-[#4B5563] font-medium flex items-center justify-between">
-                {insightsData.summary.highestCategory ? (
-                  <>
-                    <span className="font-mono text-[#111827]">
-                      {formatRupees(insightsData.summary.highestCategory.amountInRupees)}
-                    </span>
-                    <span className="text-[#059669] font-bold">
-                      {insightsData.summary.highestCategory.percentage}%
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-[#6B7280]">No category records</span>
-                )}
+              <div className="mt-3 pt-2.5 border-t border-[#F1F5F9] text-xs text-[#4B5563]">
+                <span>Over {insightsData.period.elapsedDays} calendar day{insightsData.period.elapsedDays === 1 ? '' : 's'}</span>
               </div>
             </div>
 
-            {/* Metric 4: Period Comparison */}
+            {/* Metric 4: Budget Performance */}
             <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#94A3B8] transition-colors">
               <div className="space-y-1">
-                <span className="block text-xs font-bold text-[#4B5563] tracking-wider uppercase">
-                  VS PREVIOUS PERIOD
-                </span>
-                <div className="flex items-center gap-2">
-                  {insightsData.summary.comparison.direction === 'increased' ? (
-                    <TrendingUp className="w-5 h-5 text-[#DC2626]" />
-                  ) : insightsData.summary.comparison.direction === 'decreased' ? (
-                    <TrendingDown className="w-5 h-5 text-[#059669]" />
-                  ) : (
-                    <Minus className="w-5 h-5 text-[#6B7280]" />
-                  )}
-                  <span className="text-xl font-extrabold text-[#111827] font-mono tracking-tight">
-                    {insightsData.summary.comparison.percentageChange !== null ? (
-                      <>
-                        {insightsData.summary.comparison.percentageChange > 0 ? '+' : ''}
-                        {insightsData.summary.comparison.percentageChange}%
-                      </>
-                    ) : (
-                      formatRupees(insightsData.summary.comparison.differenceInRupees)
-                    )}
+                <div className="flex items-center justify-between text-[#4B5563]">
+                  <span className="text-xs font-bold tracking-wider uppercase">
+                    Budget Consumed
                   </span>
+                  <PieChart className="w-4 h-4 text-[#9CA3AF]" />
                 </div>
+                {insightsData.budget?.isConfigured && insightsData.budget.budgetLimitInRupees ? (
+                  <div className="flex items-baseline gap-2">
+                    <span
+                      className={`text-2xl font-extrabold font-mono tracking-tight ${
+                        insightsData.budget.status === 'exceeded'
+                          ? 'text-[#DC2626]'
+                          : insightsData.budget.status === 'warning'
+                          ? 'text-[#D97706]'
+                          : 'text-[#059669]'
+                      }`}
+                    >
+                      {insightsData.budget.percentageConsumed}%
+                    </span>
+                    <span className="text-xs text-[#6B7280]">
+                      of {formatShortRupees(insightsData.budget.budgetLimitInRupees)}
+                    </span>
+                  </div>
+                ) : (
+                  <p className="text-sm font-semibold text-[#6B7280] py-1 italic">
+                    No budget target set
+                  </p>
+                )}
               </div>
-              <div className="mt-3 pt-2.5 border-t border-[#F1F5F9] text-xs text-[#4B5563] truncate">
-                <span>vs {insightsData.previousPeriod.label}</span>
+              <div className="mt-3 pt-2.5 border-t border-[#F1F5F9] text-xs text-[#4B5563] flex items-center justify-between">
+                {insightsData.budget?.isConfigured && insightsData.budget.budgetLimitInRupees ? (
+                  <>
+                    <span className="truncate">
+                      {insightsData.budget.status === 'exceeded'
+                        ? `Over by ${formatShortRupees(Math.abs(insightsData.budget.remainingInRupees || 0))}`
+                        : `${formatShortRupees(insightsData.budget.remainingInRupees || 0)} left`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsBudgetModalOpen(true)}
+                      className="text-[11px] font-bold text-[#064E3B] hover:underline cursor-pointer ml-1 shrink-0"
+                    >
+                      Edit
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsBudgetModalOpen(true)}
+                    className="text-[11px] font-bold text-[#064E3B] hover:underline cursor-pointer"
+                  >
+                    Set monthly budget →
+                  </button>
+                )}
               </div>
             </div>
           </div>
 
-          {/* 2. Spending Comparison Detail Box */}
+          {/* 2. AI-Powered Grounded Financial Insights & Recommendations */}
+          {insightsData.aiInsights?.items && insightsData.aiInsights.items.length > 0 && (
+            <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#F1F5F9]">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[#E8F5ED] text-[#064E3B] flex items-center justify-center">
+                    <Sparkles className="w-4 h-4 text-[#064E3B]" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-[#111827]">
+                      Financial Insights & Recommendations
+                    </h3>
+                    <p className="text-xs text-[#6B7280]">
+                      Data-grounded analysis explaining your spending patterns and budget trajectory
+                    </p>
+                  </div>
+                </div>
+
+                <span className="text-[11px] font-semibold text-[#064E3B] bg-[#ECFDF5] px-2.5 py-1 rounded border border-[#A7F3D0]">
+                  {insightsData.aiInsights.source === 'ai' ? 'AI Grounded Analysis' : 'Verified Calculations'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {insightsData.aiInsights.items.map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-4 bg-[#FAFDFB] border border-[#E2E8F0] rounded-xl space-y-2 hover:border-[#A7F3D0] transition-colors"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-xs font-bold text-[#111827]">
+                        {item.title}
+                      </h4>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#064E3B] bg-[#ECFDF5] px-2 py-0.5 rounded border border-[#A7F3D0] shrink-0">
+                        {item.type.replace('_', ' ')}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-[#374151] leading-relaxed">
+                      {item.observation}
+                    </p>
+
+                    {item.whyItMatters && (
+                      <p className="text-[11px] text-[#4B5563] italic">
+                        <span className="font-semibold text-[#1F2937] not-italic">Context: </span>
+                        {item.whyItMatters}
+                      </p>
+                    )}
+
+                    {item.suggestion && (
+                      <div className="pt-2 border-t border-[#E8F3EE] flex items-start gap-1.5 text-xs text-[#064E3B] font-medium">
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                        <span>{item.suggestion}</span>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 3. Item Consumption & Frequent Habits Breakdown (User Feature) */}
+          {insightsData.itemHabits && insightsData.itemHabits.length > 0 && (
+            <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-4 hover:border-[#94A3B8] transition-colors">
+              <div className="flex items-start justify-between">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <ShoppingBag className="w-4 h-4 text-[#064E3B]" />
+                    <h3 className="text-base font-bold text-[#111827]">
+                      Frequent Item & Habit Breakdown
+                    </h3>
+                  </div>
+                  <p className="text-xs text-[#6B7280] mt-0.5">
+                    Extracted from your logged items (quantities and costs prorated by your personal split share)
+                  </p>
+                </div>
+
+                <span className="text-xs bg-[#F3F4F6] text-[#4B5563] px-2.5 py-0.5 rounded border border-[#CBD5E1] font-semibold">
+                  {insightsData.itemHabits.length} item{insightsData.itemHabits.length === 1 ? '' : 's'} tracked
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+                {insightsData.itemHabits.map((item) => (
+                  <div
+                    key={item.normalizedName}
+                    className="p-3.5 bg-[#F8FAF9] border border-[#E2E8F0] rounded-lg space-y-2 hover:border-[#CBD5E1] transition-colors"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold text-[#111827] truncate">
+                        {item.displayName}
+                      </span>
+                      <span className="text-xs font-mono font-bold text-[#064E3B]">
+                        {formatRupees(item.totalPersonalSpendInRupees)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs text-[#4B5563]">
+                      <span>
+                        <span className="font-semibold text-[#111827]">
+                          {item.formattedQuantity ||
+                            (item.totalEffectiveQuantity === 1
+                              ? `1 ${item.displayName.toLowerCase()}`
+                              : `${item.totalEffectiveQuantity} ${item.unit || item.displayName.toLowerCase() + 's'}`)}
+                        </span>{' '}
+                        consumed
+                      </span>
+                      <span className="text-[11px] text-[#6B7280]">
+                        Across {item.transactionCount} txn{item.transactionCount === 1 ? '' : 's'}
+                      </span>
+                    </div>
+
+                    {item.averageUnitCostInRupees > 0 && item.totalEffectiveQuantity > 1 && (
+                      <div className="pt-1.5 border-t border-[#E2E8F0] text-[11px] text-[#6B7280] flex justify-between">
+                        <span>Avg cost per unit:</span>
+                        <span className="font-mono font-medium text-[#374151]">
+                          {formatRupees(item.averageUnitCostInRupees)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <p className="text-[11px] text-[#6B7280] pt-1">
+                Note: When you split an expense, your consumed quantity and personal cost reflect your exact allocated portion, even when a friend paid upfront.
+              </p>
+            </div>
+          )}
+
+          {/* 4. Period Comparison Overview */}
           <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -526,18 +744,27 @@ export const Insights: React.FC<InsightsProps> = ({
                 <span className="text-xs text-[#6B7280] font-medium block">
                   Absolute Variance
                 </span>
-                <p
-                  className={`text-lg font-bold font-mono ${
-                    insightsData.summary.comparison.direction === 'increased'
-                      ? 'text-[#DC2626]'
-                      : insightsData.summary.comparison.direction === 'decreased'
-                      ? 'text-[#059669]'
-                      : 'text-[#111827]'
-                  }`}
-                >
-                  {insightsData.summary.comparison.direction === 'increased' ? '+' : insightsData.summary.comparison.direction === 'decreased' ? '-' : ''}
-                  {formatRupees(insightsData.summary.comparison.differenceInRupees)}
-                </p>
+                <div className="flex items-center gap-1.5">
+                  {insightsData.summary.comparison.direction === 'increased' ? (
+                    <TrendingUp className="w-4 h-4 text-[#DC2626] shrink-0" />
+                  ) : insightsData.summary.comparison.direction === 'decreased' ? (
+                    <TrendingDown className="w-4 h-4 text-[#059669] shrink-0" />
+                  ) : (
+                    <Minus className="w-4 h-4 text-[#6B7280] shrink-0" />
+                  )}
+                  <p
+                    className={`text-lg font-bold font-mono ${
+                      insightsData.summary.comparison.direction === 'increased'
+                        ? 'text-[#DC2626]'
+                        : insightsData.summary.comparison.direction === 'decreased'
+                        ? 'text-[#059669]'
+                        : 'text-[#111827]'
+                    }`}
+                  >
+                    {insightsData.summary.comparison.direction === 'increased' ? '+' : insightsData.summary.comparison.direction === 'decreased' ? '-' : ''}
+                    {formatRupees(insightsData.summary.comparison.differenceInRupees)}
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -546,7 +773,7 @@ export const Insights: React.FC<InsightsProps> = ({
             </p>
           </div>
 
-          {/* 3. Charts & Analytics Grid */}
+          {/* 5. Charts & Analytics Grid (Category Breakdown & Monthly Trend) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Category Breakdown Card */}
             <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-4 hover:border-[#94A3B8] transition-colors">
@@ -556,7 +783,7 @@ export const Insights: React.FC<InsightsProps> = ({
                     Category Breakdown
                   </h3>
                   <p className="text-xs text-[#6B7280] mt-0.5">
-                    Personal spending grouped by classified category
+                    Click any category to filter the transaction list below
                   </p>
                 </div>
                 <span className="text-sm font-extrabold font-mono text-[#111827]">
@@ -570,12 +797,15 @@ export const Insights: React.FC<InsightsProps> = ({
                   insightsData.categoryBreakdown.map((cat, idx) => (
                     <div
                       key={idx}
-                      title={`${cat.category}: ${formatRupees(cat.amountInRupees)} (${cat.percentage}%)`}
+                      onClick={() =>
+                        setSelectedCategoryFilter((prev) => (prev === cat.category ? null : cat.category))
+                      }
+                      title={`${cat.category}: ${formatRupees(cat.amountInRupees)} (${cat.percentage}%) - Click to filter`}
                       style={{
                         width: `${cat.percentage}%`,
                         backgroundColor: cat.color,
                       }}
-                      className="h-full transition-all duration-300"
+                      className="h-full transition-all duration-300 cursor-pointer hover:opacity-80"
                     />
                   ))
                 ) : (
@@ -585,34 +815,44 @@ export const Insights: React.FC<InsightsProps> = ({
 
               {/* Category Details List */}
               {insightsData.categoryBreakdown.length > 0 ? (
-                <div className="space-y-2.5 pt-1">
-                  {insightsData.categoryBreakdown.map((cat, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center justify-between text-xs py-1 border-b border-[#F8FAF9] last:border-0"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          className="w-3 h-3 rounded-xs shrink-0"
-                          style={{ backgroundColor: cat.color }}
-                        />
-                        <span className="font-semibold text-[#1F2937] truncate">
-                          {cat.category}
-                        </span>
-                        <span className="text-[11px] text-[#6B7280]">
-                          ({cat.transactionCount} txn{cat.transactionCount === 1 ? '' : 's'})
-                        </span>
+                <div className="space-y-1.5 pt-1">
+                  {insightsData.categoryBreakdown.map((cat, idx) => {
+                    const isSelected = selectedCategoryFilter === cat.category;
+                    return (
+                      <div
+                        key={idx}
+                        onClick={() =>
+                          setSelectedCategoryFilter((prev) => (prev === cat.category ? null : cat.category))
+                        }
+                        className={`flex items-center justify-between text-xs py-1.5 px-2 rounded-lg cursor-pointer transition-colors ${
+                          isSelected
+                            ? 'bg-[#E8F5ED] border border-[#6EE7B7]'
+                            : 'hover:bg-[#F8FAF9] border border-transparent'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className="w-3 h-3 rounded-xs shrink-0"
+                            style={{ backgroundColor: cat.color }}
+                          />
+                          <span className="font-semibold text-[#1F2937] truncate">
+                            {cat.category}
+                          </span>
+                          <span className="text-[11px] text-[#6B7280]">
+                            ({cat.transactionCount} txn{cat.transactionCount === 1 ? '' : 's'})
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0 ml-2">
+                          <span className="font-mono font-bold text-[#111827]">
+                            {formatRupees(cat.amountInRupees)}
+                          </span>
+                          <span className="font-mono text-[#6B7280] w-12 text-right">
+                            {cat.percentage}%
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-3 shrink-0 ml-2">
-                        <span className="font-mono font-bold text-[#111827]">
-                          {formatRupees(cat.amountInRupees)}
-                        </span>
-                        <span className="font-mono text-[#6B7280] w-12 text-right">
-                          {cat.percentage}%
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <p className="text-xs text-[#6B7280] text-center py-6">
@@ -692,13 +932,29 @@ export const Insights: React.FC<InsightsProps> = ({
             </div>
           </div>
 
-          {/* 4. Recent Spending Summary Table */}
+          {/* 6. Recent Spending Summary Table with Drill-down Support */}
           <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-[#111827]">
-                  Recent Spending Summary
-                </h3>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-bold text-[#111827]">
+                    Recent Spending Summary
+                  </h3>
+                  {selectedCategoryFilter && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#064E3B] bg-[#ECFDF5] px-2.5 py-0.5 rounded border border-[#A7F3D0]">
+                      <Layers className="w-3 h-3" />
+                      Filter: {selectedCategoryFilter}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCategoryFilter(null)}
+                        className="ml-1 hover:text-[#DC2626] cursor-pointer"
+                        title="Clear filter"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  )}
+                </div>
                 <p className="text-xs text-[#6B7280] mt-0.5">
                   Latest recorded expense entries in {insightsData.period.label}
                 </p>
@@ -708,7 +964,7 @@ export const Insights: React.FC<InsightsProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateToTab('transactions')}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#064E3B] hover:text-[#04392B] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#064E3B] hover:text-[#04392B] transition-colors cursor-pointer self-start sm:self-auto"
                 >
                   <span>View All in Transactions</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -716,20 +972,20 @@ export const Insights: React.FC<InsightsProps> = ({
               )}
             </div>
 
-            {insightsData.recentExpenses.length > 0 ? (
+            {drillDownExpenses.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-[#CBD5E1] text-[11px] font-bold text-[#4B5563] uppercase tracking-wider bg-[#F8FAF9]">
                       <th className="py-2.5 px-3">Date</th>
                       <th className="py-2.5 px-3">Merchant / Payee</th>
-                      <th className="py-2.5 px-3">Item / Product</th>
+                      <th className="py-2.5 px-3">Item / Description</th>
                       <th className="py-2.5 px-3">Category</th>
                       <th className="py-2.5 px-3 text-right">Personal Amount</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F1F5F9] text-xs">
-                    {insightsData.recentExpenses.map((exp) => (
+                    {drillDownExpenses.map((exp) => (
                       <tr key={exp.id} className="hover:bg-[#F8FAF9] transition-colors">
                         <td className="py-2.5 px-3 text-[#4B5563] font-medium whitespace-nowrap">
                           {exp.formattedDate}
@@ -757,9 +1013,11 @@ export const Insights: React.FC<InsightsProps> = ({
                           {exp.isSplit && (
                             <span
                               className="ml-2 text-[10px] text-[#059669] font-sans font-medium"
-                              title={`Total bill: ₹${exp.totalAmountInRupees.toFixed(2)}`}
+                              title={`Total bill: ₹${exp.totalAmountInRupees.toFixed(2)}${
+                                exp.payerType === 'OTHER' ? ' (Paid by friend, added to your dues)' : ''
+                              }`}
                             >
-                              (Split)
+                              (Split{exp.payerType === 'OTHER' ? ' • Friend Paid' : ''})
                             </span>
                           )}
                         </td>
@@ -770,11 +1028,80 @@ export const Insights: React.FC<InsightsProps> = ({
               </div>
             ) : (
               <p className="text-xs text-[#6B7280] text-center py-6">
-                No individual expenses recorded in this period.
+                No expenses matching the selected category filter.
               </p>
             )}
           </div>
         </>
+      )}
+
+      {/* Budget Setup / Edit Modal */}
+      {isBudgetModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white border border-[#CBD5E1] rounded-2xl p-6 max-w-md w-full shadow-lg space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+              <div className="flex items-center gap-2">
+                <PieChart className="w-5 h-5 text-[#064E3B]" />
+                <h3 className="text-base font-bold text-[#111827]">
+                  Configure Monthly Budget Target
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBudgetModalOpen(false)}
+                className="text-[#9CA3AF] hover:text-[#111827] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-xs text-[#4B5563] leading-relaxed">
+              Set a monthly spending ceiling for your personal share. BucksBunny will track real-time consumption and remaining limits across your expenses.
+            </p>
+
+            <form onSubmit={handleSaveBudget} className="space-y-4 pt-1">
+              <div>
+                <label htmlFor="budget-amount" className="block text-xs font-bold text-[#374151] uppercase tracking-wider mb-1">
+                  Monthly Budget Limit (in ₹)
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#6B7280]">
+                    ₹
+                  </span>
+                  <input
+                    id="budget-amount"
+                    type="number"
+                    min="1"
+                    step="100"
+                    placeholder="e.g. 25000"
+                    value={budgetInputRupees}
+                    onChange={(e) => setBudgetInputRupees(e.target.value)}
+                    className="w-full pl-8 pr-3 py-2 text-base font-bold font-mono text-[#111827] border border-[#CBD5E1] rounded-lg focus:outline-none focus:border-[#064E3B] focus:ring-1 focus:ring-[#064E3B]"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsBudgetModalOpen(false)}
+                  disabled={budgetSaving}
+                  className="px-4 py-2 text-xs font-semibold text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6] rounded-lg transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={budgetSaving}
+                  className="px-5 py-2 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {budgetSaving ? 'Saving...' : 'Save Budget Target'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

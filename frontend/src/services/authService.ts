@@ -94,4 +94,19 @@ export const authService = {
       body: JSON.stringify(payload),
     });
   },
+
+  updateUsername: async (username: string): Promise<ApiResponse<{ message: string; user: AuthUserData }>> => {
+    return apiClient<ApiResponse<{ message: string; user: AuthUserData }>>('/auth/username', {
+      method: 'PATCH',
+      body: JSON.stringify({ username }),
+    });
+  },
+
+  deleteAccount: async (password: string): Promise<ApiResponse<{ message: string }>> => {
+    return apiClient<ApiResponse<{ message: string }>>('/auth/account', {
+      method: 'DELETE',
+      body: JSON.stringify({ password }),
+    });
+  },
 };
+

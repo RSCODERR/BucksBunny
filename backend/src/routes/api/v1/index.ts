@@ -5,6 +5,7 @@ import expenseRoutes from './expense.routes';
 import peopleRoutes from './people.routes';
 import insightsRoutes from './insights.routes';
 import notificationRoutes from './notification.routes';
+import budgetRoutes from './budget.routes';
 
 const router = Router();
 
@@ -15,5 +16,6 @@ router.use('/expenses', expenseRoutes);
 router.use('/people', peopleRoutes);
 router.use('/insights', insightsRoutes);
 router.use('/notifications', notificationRoutes);
+router.use('/budgets', budgetRoutes);
 
 export default router;

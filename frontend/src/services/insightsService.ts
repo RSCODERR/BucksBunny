@@ -1,6 +1,6 @@
 import { apiClient } from './apiClient';
 
-export type InsightsDateRange = 'this-month' | 'last-month' | 'last-3-months' | 'custom';
+export type InsightsDateRange = 'this-month' | 'last-month' | 'last-3-months' | 'last-6-months' | 'custom';
 
 export interface InsightsPeriod {
   startDate: string;
@@ -8,6 +8,7 @@ export interface InsightsPeriod {
   label: string;
   isPartial: boolean;
   partialNotice: string | null;
+  elapsedDays: number;
 }
 
 export interface InsightsPreviousPeriod {
@@ -36,8 +37,11 @@ export interface HighestCategoryItem {
 export interface InsightsSummary {
   totalPersonalSpendingInPaise: number;
   totalPersonalSpendingInRupees: number;
+  totalCashPaidInPaise: number;
+  totalCashPaidInRupees: number;
   totalBillTurnoverInRupees: number;
   transactionCount: number;
+  averageDailySpendingInRupees: number;
   averageMonthlySpendingInRupees: number;
   isAverageMonthlyAvailable: boolean;
   highestCategory: HighestCategoryItem | null;
@@ -50,7 +54,47 @@ export interface CategoryBreakdownItem {
   amountInRupees: number;
   percentage: number;
   transactionCount: number;
+  expenseIds: string[];
   color: string;
+}
+
+export interface ItemHabitItem {
+  normalizedName: string;
+  displayName: string;
+  totalPersonalSpendInPaise: number;
+  totalPersonalSpendInRupees: number;
+  totalEffectiveQuantity: number;
+  unit: string | null;
+  transactionCount: number;
+  averageUnitCostInRupees: number;
+  formattedQuantity?: string;
+  isDiscrete?: boolean;
+}
+
+export interface BudgetPerformanceData {
+  isConfigured: boolean;
+  budgetLimitInPaise?: number;
+  budgetLimitInRupees?: number;
+  remainingInPaise?: number;
+  remainingInRupees?: number;
+  percentageConsumed?: number;
+  status?: 'within' | 'warning' | 'exceeded';
+}
+
+export interface AiInsightItem {
+  id: string;
+  title: string;
+  observation: string;
+  whyItMatters: string;
+  suggestion: string;
+  period: string;
+  type: 'spending' | 'category' | 'budget' | 'item_habit' | 'comparison';
+  supportingMetricKeys: string[];
+}
+
+export interface AiInsightsPayload {
+  source: 'ai' | 'deterministic';
+  items: AiInsightItem[];
 }
 
 export interface MonthlyTrendMonth {
@@ -81,6 +125,7 @@ export interface RecentSpendingItem {
   totalAmountInRupees: number;
   totalAmountInPaise: number;
   isSplit: boolean;
+  payerType: 'YOU' | 'OTHER';
 }
 
 export interface InsightsData {
@@ -90,14 +135,59 @@ export interface InsightsData {
   hasAnyExpenses: boolean;
   hasPeriodExpenses: boolean;
   summary: InsightsSummary;
+  budget: BudgetPerformanceData;
   categoryBreakdown: CategoryBreakdownItem[];
+  itemHabits: ItemHabitItem[];
   monthlyTrend: MonthlyTrendData;
   recentExpenses: RecentSpendingItem[];
+  aiInsights: AiInsightsPayload;
 }
 
 export interface InsightsApiResponse {
   success: boolean;
   data: InsightsData;
+}
+
+export interface ActionableInsightCard {
+  id: string;
+  title: string;
+  text: string;
+  type: 'comparison' | 'category' | 'budget' | 'item_habit';
+  badgeText: string;
+  linkTab?: string;
+}
+
+export interface OverviewInsightsData {
+  periodLabel: string;
+  hasExpenses: boolean;
+  spendingThisMonthInRupees: number;
+  cashPaidThisMonthInRupees: number;
+  transactionCount: number;
+  comparison: {
+    previousSpendingInRupees: number;
+    differenceInRupees: number;
+    signedDifferenceInRupees: number;
+    percentageChange: number | null;
+    direction: 'increased' | 'decreased' | 'unchanged';
+  };
+  topCategory: {
+    category: string;
+    amountInRupees: number;
+    percentage: number;
+  } | null;
+  budget: {
+    isConfigured: boolean;
+    limitInRupees?: number;
+    remainingInRupees?: number;
+    percentageConsumed?: number;
+    status?: 'within' | 'warning' | 'exceeded';
+  };
+  actionableInsights: ActionableInsightCard[];
+}
+
+export interface OverviewInsightsApiResponse {
+  success: boolean;
+  data: OverviewInsightsData;
 }
 
 export const insightsService = {
@@ -114,6 +204,12 @@ export const insightsService = {
     }
 
     return apiClient<InsightsApiResponse>(`/insights?${params.toString()}`, {
+      method: 'GET',
+    });
+  },
+
+  getOverviewInsights: async (): Promise<OverviewInsightsApiResponse> => {
+    return apiClient<OverviewInsightsApiResponse>('/insights/overview', {
       method: 'GET',
     });
   },

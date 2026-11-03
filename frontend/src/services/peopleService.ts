@@ -7,6 +7,9 @@ export interface LinkedUserInfo {
   id: string;
   name?: string;
   username: string;
+  isFriend?: boolean;
+  isPendingOutgoing?: boolean;
+  isPendingIncoming?: boolean;
 }
 
 export interface PersonItem {

@@ -24,10 +24,11 @@ import {
   ExpenseOverviewData,
 } from '../services/expenseService';
 import { NeedsAttentionSection } from '../components/overview/NeedsAttentionSection';
+import { SpendingInsightsSection } from '../components/overview/SpendingInsightsSection';
 
 interface OverviewProps {
   onOpenAddExpense: () => void;
-  onNavigateToTab?: (tab: 'overview' | 'transactions' | 'debts' | 'people' | 'budgets' | 'insights' | 'import' | 'settings') => void;
+  onNavigateToTab?: (tab: 'overview' | 'transactions' | 'debts' | 'people' | 'budgets' | 'insights' | 'settings') => void;
   refreshTrigger?: number;
 }
 
@@ -335,6 +336,13 @@ export const Overview: React.FC<OverviewProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Spending Insights Section */}
+          <SpendingInsightsSection
+            onNavigateToTab={onNavigateToTab}
+            onOpenAddExpense={onOpenAddExpense}
+            refreshTrigger={refreshTrigger}
+          />
 
           {/* Middle Grid: Left ~60%, Right ~40% */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

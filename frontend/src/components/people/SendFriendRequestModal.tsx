@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Search, UserPlus, Loader2, AlertCircle } from 'lucide-react';
+import { X, Search, UserPlus, Loader2, AlertCircle, UserCheck, Clock } from 'lucide-react';
 import { peopleService, LinkedUserInfo } from '../../services/peopleService';
 
 interface SendFriendRequestModalProps {
@@ -192,24 +192,41 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
                         </div>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      disabled={isSending}
-                      onClick={() => handleSendRequest(user)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
-                    >
-                      {isSending ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Sending...</span>
-                        </>
-                      ) : (
-                        <>
-                          <UserPlus className="w-3.5 h-3.5" />
-                          <span>Send Request</span>
-                        </>
-                      )}
-                    </button>
+                    {user.isFriend ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#E8F5EC] text-[#064E3B] text-xs font-semibold rounded-lg border border-[#A7D7B9]">
+                        <UserCheck className="w-3.5 h-3.5 text-[#059669]" />
+                        <span>Already Friends</span>
+                      </span>
+                    ) : user.isPendingOutgoing ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FEF3C7] text-[#92400E] text-xs font-semibold rounded-lg border border-[#FDE68A]">
+                        <Clock className="w-3.5 h-3.5 text-[#D97706]" />
+                        <span>Request Sent</span>
+                      </span>
+                    ) : user.isPendingIncoming ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#EFF6FF] text-[#1E40AF] text-xs font-semibold rounded-lg border border-[#BFDBFE]">
+                        <UserCheck className="w-3.5 h-3.5 text-[#2563EB]" />
+                        <span>Request Pending</span>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isSending}
+                        onClick={() => handleSendRequest(user)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
+                      >
+                        {isSending ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <span>Sending...</span>
+                          </>
+                        ) : (
+                          <>
+                            <UserPlus className="w-3.5 h-3.5" />
+                            <span>Send Request</span>
+                          </>
+                        )}
+                      </button>
+                    )}
                   </div>
                 );
               })}

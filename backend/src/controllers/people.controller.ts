@@ -372,11 +372,14 @@ export const searchRegisteredUsers = async (req: Request, res: Response, next: N
       return;
     }
 
+    const currentUserId = req.user.id;
+    const currentObjId = new mongoose.Types.ObjectId(currentUserId);
+
     const safeRegex = new RegExp(escapeRegex(query), 'i');
 
     const users = await User.find(
       {
-        _id: { $ne: req.user.id },
+        _id: { $ne: currentUserId },
         isEmailVerified: true,
         username: { $regex: safeRegex },
       },
@@ -385,11 +388,60 @@ export const searchRegisteredUsers = async (req: Request, res: Response, next: N
       .limit(10)
       .lean();
 
-    const minimalUsers = users.map((u) => ({
-      id: u._id.toString(),
-      name: u.name || u.username,
-      username: u.username,
-    }));
+    if (users.length === 0) {
+      res.status(200).json({ success: true, data: { users: [] } });
+      return;
+    }
+
+    const foundUserIds = users.map((u) => u._id);
+
+    // Check existing friendships between current user and found users
+    const friendships = await Friendship.find({
+      $or: [
+        { userA: currentObjId, userB: { $in: foundUserIds } },
+        { userB: currentObjId, userA: { $in: foundUserIds } },
+      ],
+    }).lean();
+
+    const friendIdSet = new Set<string>();
+    for (const f of friendships) {
+      if (f.userA.toString() === currentUserId) {
+        friendIdSet.add(f.userB.toString());
+      } else {
+        friendIdSet.add(f.userA.toString());
+      }
+    }
+
+    // Check pending friend requests between current user and found users
+    const now = new Date();
+    const pendingRequests = await FriendRequest.find({
+      $or: [
+        { senderId: currentObjId, recipientId: { $in: foundUserIds }, status: 'pending', expiresAt: { $gt: now } },
+        { senderId: { $in: foundUserIds }, recipientId: currentObjId, status: 'pending', expiresAt: { $gt: now } },
+      ],
+    }).lean();
+
+    const outgoingSet = new Set<string>();
+    const incomingSet = new Set<string>();
+    for (const r of pendingRequests) {
+      if (r.senderId.toString() === currentUserId) {
+        outgoingSet.add(r.recipientId.toString());
+      } else {
+        incomingSet.add(r.senderId.toString());
+      }
+    }
+
+    const minimalUsers = users.map((u) => {
+      const uId = u._id.toString();
+      return {
+        id: uId,
+        name: u.name || u.username,
+        username: u.username,
+        isFriend: friendIdSet.has(uId),
+        isPendingOutgoing: outgoingSet.has(uId),
+        isPendingIncoming: incomingSet.has(uId),
+      };
+    });
 
     res.status(200).json({
       success: true,

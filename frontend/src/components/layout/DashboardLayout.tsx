@@ -6,7 +6,6 @@ import {
   Users,
   PieChart,
   TrendingUp,
-  ArrowDownToLine,
   Settings,
   LogOut,
   Menu,
@@ -23,7 +22,6 @@ export type DashboardTab =
   | 'people'
   | 'budgets'
   | 'insights'
-  | 'import'
   | 'settings';
 
 interface DashboardLayoutProps {
@@ -56,7 +54,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     { id: 'people', label: 'People', icon: Users },
     { id: 'budgets', label: 'Budgets', icon: PieChart },
     { id: 'insights', label: 'Insights', icon: TrendingUp },
-    { id: 'import', label: 'Import', icon: ArrowDownToLine },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 

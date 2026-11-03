@@ -1,10 +1,20 @@
 import { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
+import mongoose from 'mongoose';
 import { User } from '../models/User';
+import { Expense } from '../models/Expense';
+import { Debt } from '../models/Debt';
+import { Repayment } from '../models/Repayment';
+import { Budget } from '../models/Budget';
+import { Notification } from '../models/Notification';
+import { Person } from '../models/Person';
+import { Friendship } from '../models/Friendship';
+import { FriendRequest } from '../models/FriendRequest';
 import { AppError } from '../errors/AppError';
 import { hashPassword, verifyPassword } from '../utils/password';
 import { sendVerificationEmail, sendPasswordResetEmail } from '../services/email.service';
 import { generateAuthToken } from '../utils/auth.token';
+import { invalidateUserAiInsights } from '../services/ai.service';
 
 export const signUp = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
@@ -446,4 +456,182 @@ export const resetPassword = async (req: Request, res: Response, next: NextFunct
     next(error);
   }
 };
+
+/**
+ * PATCH /api/v1/auth/username
+ * Update username for authenticated user
+ */
+export const updateUsername = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    if (!req.user || !req.user.id) {
+      throw new AppError('Authentication required to change username.', 401);
+    }
+
+    const { username } = req.body;
+    if (!username || typeof username !== 'string') {
+      throw new AppError('A valid username is required.', 400);
+    }
+
+    const trimmed = username.trim().toLowerCase();
+
+    if (trimmed.length < 3 || trimmed.length > 20) {
+      throw new AppError('Username must be between 3 and 20 characters.', 400);
+    }
+
+    if (!/^[a-zA-Z0-9_]+$/.test(trimmed)) {
+      throw new AppError('Username can only contain letters, numbers, and underscores.', 400);
+    }
+
+    const reservedUsernames = ['you', 'admin', 'bucksbunny', 'system', 'root', 'support'];
+    if (reservedUsernames.includes(trimmed)) {
+      throw new AppError('This username is reserved. Please choose another.', 400);
+    }
+
+    const currentUserId = req.user.id;
+    const user = await User.findById(currentUserId);
+    if (!user) {
+      throw new AppError('User account not found.', 404);
+    }
+
+    if (user.username.toLowerCase() === trimmed) {
+      throw new AppError('New username must be different from your current username.', 400);
+    }
+
+    // Check if new username is already taken by another user
+    const existing = await User.findOne({
+      username: trimmed,
+      _id: { $ne: user._id },
+    });
+    if (existing) {
+      throw new AppError('This username is already taken. Please choose another.', 409);
+    }
+
+    const oldUsername = user.username;
+    user.username = trimmed;
+    // Keep user.name synchronized if it was matching the previous username or was empty
+    if (!user.name || user.name.toLowerCase() === oldUsername.toLowerCase()) {
+      user.name = trimmed;
+    }
+    await user.save();
+
+    // If any other users have a Person contact linked to this account where the name was the old username, update it
+    await Person.updateMany(
+      {
+        linkedUserId: user._id,
+        normalizedName: oldUsername.toLowerCase(),
+      },
+      {
+        name: trimmed,
+        normalizedName: trimmed,
+      }
+    );
+
+    // Invalidate AI insights cache for this user
+    invalidateUserAiInsights(currentUserId);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        message: 'Username updated successfully.',
+        user: {
+          id: user._id.toString(),
+          name: user.name || user.username,
+          username: user.username,
+          email: user.email,
+          agreedToTerms: user.agreedToTerms,
+          agreedToTermsAt: user.agreedToTermsAt?.toISOString(),
+          isEmailVerified: user.isEmailVerified,
+          createdAt: user.createdAt.toISOString(),
+        },
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * DELETE /api/v1/auth/account
+ * Permanently delete authenticated user's account and all associated data
+ */
+export const deleteAccount = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    if (!req.user || !req.user.id) {
+      throw new AppError('Authentication required to delete account.', 401);
+    }
+
+    const currentUserId = req.user.id;
+    const currentObjId = new mongoose.Types.ObjectId(currentUserId);
+
+    const user = await User.findById(currentObjId);
+    if (!user) {
+      throw new AppError('User account not found.', 404);
+    }
+
+    const { password } = req.body;
+    if (!password || typeof password !== 'string') {
+      throw new AppError('Your password is required to permanently delete your account.', 400);
+    }
+
+    if (!verifyPassword(password, user.password)) {
+      throw new AppError('Incorrect password. Account deletion was cancelled.', 401);
+    }
+
+    // 1. Delete all Expenses created by this user
+    await Expense.deleteMany({ userId: currentObjId });
+
+    // 2. Delete all Debts owned by this user
+    await Debt.deleteMany({ userId: currentObjId });
+
+    // 3. Delete all Repayments recorded by this user
+    await Repayment.deleteMany({ userId: currentObjId });
+
+    // 4. Delete all Budgets created by this user
+    await Budget.deleteMany({ userId: currentObjId });
+
+    // 5. Delete all Notifications for this user
+    await Notification.deleteMany({ userId: currentObjId });
+
+    // 6. Delete all Person records created by this user
+    await Person.deleteMany({ userId: currentObjId });
+
+    // 7. Unlink any Person records owned by other users that were linked to this user
+    await Person.updateMany(
+      { linkedUserId: currentObjId },
+      {
+        $set: {
+          linkedUserId: null,
+          linkedAt: null,
+          origin: 'manual',
+        },
+      }
+    );
+
+    // 8. Delete Friendships involving this user
+    await Friendship.deleteMany({
+      $or: [{ userA: currentObjId }, { userB: currentObjId }],
+    });
+
+    // 9. Delete FriendRequests involving this user
+    await FriendRequest.deleteMany({
+      $or: [{ senderId: currentObjId }, { recipientId: currentObjId }],
+    });
+
+    // 10. Clear cached AI insights
+    invalidateUserAiInsights(currentUserId);
+
+    // 11. Delete the User record itself
+    await User.deleteOne({ _id: currentObjId });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        message: 'Your account and all associated financial records have been permanently deleted.',
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 

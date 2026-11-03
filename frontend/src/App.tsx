@@ -13,6 +13,7 @@ import { Transactions } from './pages/Transactions';
 import { People } from './pages/People';
 import { DebtsAndDues } from './pages/DebtsAndDues';
 import { Insights } from './pages/Insights';
+import { Settings } from './pages/Settings';
 import { DashboardLayout, DashboardTab } from './components/layout/DashboardLayout';
 import { AddNewExpenseModal } from './components/expenses/AddNewExpenseModal';
 import { AuthUserData } from './services/authService';
@@ -67,6 +68,15 @@ export const App: React.FC = () => {
     setCurrentPage('signin');
   };
 
+  const handleUpdateUser = (updatedUser: AuthUserData) => {
+    setCurrentUser(updatedUser);
+    try {
+      localStorage.setItem('bucksbunny_user', JSON.stringify(updatedUser));
+    } catch {
+      // ignore
+    }
+  };
+
   const isAuthPage =
     currentPage === 'signin' ||
     currentPage === 'signup' ||
@@ -110,6 +120,14 @@ export const App: React.FC = () => {
             onOpenAddExpense={() => setIsModalOpen(true)}
             onNavigateToTab={(tab) => setActiveDashboardTab(tab)}
             refreshTrigger={refreshTrigger}
+          />
+        ) : activeDashboardTab === 'settings' ? (
+          <Settings
+            currentUser={currentUser}
+            onUpdateUser={handleUpdateUser}
+            onSignOut={handleSignOut}
+            onNavigateToPrivacy={() => setCurrentPage('privacy')}
+            onNavigateToTerms={() => setCurrentPage('terms')}
           />
         ) : (
           <div className="p-8 sm:p-12 max-w-2xl mx-auto text-center space-y-4">

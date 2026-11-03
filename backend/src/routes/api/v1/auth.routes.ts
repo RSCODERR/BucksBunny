@@ -6,7 +6,10 @@ import {
   resendVerification,
   forgotPassword,
   resetPassword,
+  updateUsername,
+  deleteAccount,
 } from '../../../controllers/auth.controller';
+import { authenticateUser } from '../../../middlewares/auth.middleware';
 
 const router = Router();
 
@@ -27,5 +30,11 @@ router.post('/forgot-password', forgotPassword);
 
 // POST /api/v1/auth/reset-password
 router.post('/reset-password', resetPassword);
+
+// PATCH /api/v1/auth/username
+router.patch('/username', authenticateUser, updateUsername);
+
+// DELETE /api/v1/auth/account
+router.delete('/account', authenticateUser, deleteAccount);
 
 export default router;

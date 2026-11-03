@@ -13,6 +13,11 @@ import { Person } from '../models/Person';
 import { Repayment } from '../models/Repayment';
 import { AppError } from '../errors/AppError';
 import { notificationService } from '../services/notification.service';
+import { invalidateUserAiInsights } from '../services/ai.service';
+
+function escapeRegex(text: string): string {
+  return text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
+}
 
 /**
  * Net mutual debts between authenticated user and a counterparty (or all counterparties).
@@ -24,9 +29,10 @@ export const netMutualDebts = async (userId: string, targetPersonName?: string):
   const query: Record<string, unknown> = { userId, isSettled: false, amountInPaise: { $gt: 0 } };
   if (targetPersonName && targetPersonName.trim()) {
     const norm = targetPersonName.trim().toLowerCase();
+    const safeRegex = new RegExp(`^${escapeRegex(norm)}$`, 'i');
     query.$or = [
-      { debtorName: { $regex: new RegExp(`^${norm}$`, 'i') } },
-      { creditorName: { $regex: new RegExp(`^${norm}$`, 'i') } },
+      { debtorName: { $regex: safeRegex } },
+      { creditorName: { $regex: safeRegex } },
     ];
   }
 
@@ -62,6 +68,8 @@ export const netMutualDebts = async (userId: string, targetPersonName?: string):
       primary.initialAmountInPaise = (primary.initialAmountInPaise || sumAmount) + sumPaid;
       await primary.save();
       const dupIds = receivables.slice(1).map((item) => item._id);
+      // Repoint any repayments to the primary debt before cleaning duplicates
+      await Repayment.updateMany({ debtId: { $in: dupIds } }, { debtId: primary._id });
       await Debt.deleteMany({ _id: { $in: dupIds } });
       receivables.splice(1, receivables.length - 1);
     }
@@ -75,6 +83,8 @@ export const netMutualDebts = async (userId: string, targetPersonName?: string):
       primary.initialAmountInPaise = (primary.initialAmountInPaise || sumAmount) + sumPaid;
       await primary.save();
       const dupIds = payables.slice(1).map((item) => item._id);
+      // Repoint any repayments to the primary debt before cleaning duplicates
+      await Repayment.updateMany({ debtId: { $in: dupIds } }, { debtId: primary._id });
       await Debt.deleteMany({ _id: { $in: dupIds } });
       payables.splice(1, payables.length - 1);
     }
@@ -522,6 +532,9 @@ export const createExpense = async (req: Request, res: Response, next: NextFunct
       await netMutualDebts(req.user.id);
     }
 
+    // Invalidate cached AI insights so fresh summaries reflect newly added expense
+    invalidateUserAiInsights(req.user.id);
+
     // Notify eligible friend participants about the shared expense
     await notificationService.notifyExpenseCreated(newExpense, req.user.id);
 
@@ -872,64 +885,8 @@ export const updateExpense = async (req: Request, res: Response, next: NextFunct
 
     const trimmedNotes = typeof notes === 'string' ? notes.trim() : existingExpense.notes;
 
-    // 1. RECONCILE AND ROLLBACK OLD SPLIT DEBT IMPACT
-    if (existingExpense.isSplit && existingExpense.splitDetails) {
-      if (existingExpense.splitDetails.payerType === 'YOU' && existingExpense.splitDetails.participants) {
-        for (const p of existingExpense.splitDetails.participants) {
-          if (!p.isCurrentUser && p.shareInPaise > 0) {
-            const debt = await Debt.findOne({
-              userId: req.user.id,
-              debtorName: { $regex: new RegExp(`^${p.name.trim()}$`, 'i') },
-              isReceivable: true,
-              isSettled: false,
-            });
-            if (debt) {
-              const remaining = debt.amountInPaise - p.shareInPaise;
-              if (remaining <= 0) {
-                await Debt.deleteOne({ _id: debt._id });
-              } else {
-                debt.amountInPaise = remaining;
-                await debt.save();
-              }
-            }
-          }
-        }
-      } else {
-        const payerName = existingExpense.splitDetails.payerName;
-        const userShare = existingExpense.splitDetails.personalExpenseInPaise || 0;
-        if (payerName && userShare > 0) {
-          const debt = await Debt.findOne({
-            userId: req.user.id,
-            creditorName: { $regex: new RegExp(`^${payerName.trim()}$`, 'i') },
-            isReceivable: false,
-            isSettled: false,
-          });
-          if (debt) {
-            const remaining = debt.amountInPaise - userShare;
-            if (remaining <= 0) {
-              await Debt.deleteOne({ _id: debt._id });
-            } else {
-              debt.amountInPaise = remaining;
-              await debt.save();
-            }
-          }
-        }
-      }
-    }
-
-    // Cascade delete any remaining debts directly bound to this expenseId
-    await Debt.deleteMany({ expenseId: existingExpense._id });
-
-    // 2. PROCESS NEW SPLIT DETAILS (IF SPLIT)
+    // 1. VALIDATE NEW SPLIT DETAILS (IF SPLIT)
     let validatedSplitDetails: ISplitDetails | undefined = undefined;
-    const debtsToCreate: Array<{
-      userId: string;
-      debtorName: string;
-      creditorName: string;
-      isReceivable: boolean;
-      amountInPaise: number;
-      notes: string;
-    }> = [];
 
     if (Boolean(isSplit)) {
       if (!splitDetails) {
@@ -1002,27 +959,11 @@ export const updateExpense = async (req: Request, res: Response, next: NextFunct
         for (const p of validatedParticipants) {
           if (!p.isCurrentUser && p.shareInPaise > 0) {
             owedToUserInPaise += p.shareInPaise;
-            debtsToCreate.push({
-              userId: req.user.id,
-              debtorName: p.name,
-              creditorName: trimmedPayerName,
-              isReceivable: true,
-              amountInPaise: p.shareInPaise,
-              notes: `Share for ${trimmedTitle}`,
-            });
           }
         }
       } else {
         if (personalExpenseInPaise > 0) {
           userOwesInPaise = personalExpenseInPaise;
-          debtsToCreate.push({
-            userId: req.user.id,
-            debtorName: currentUserParticipant ? currentUserParticipant.name : 'You',
-            creditorName: trimmedPayerName,
-            isReceivable: false,
-            amountInPaise: personalExpenseInPaise,
-            notes: `Share for ${trimmedTitle}`,
-          });
         }
       }
 
@@ -1037,91 +978,460 @@ export const updateExpense = async (req: Request, res: Response, next: NextFunct
       };
     }
 
-    // 3. PERSIST NEW OR UPDATED DEBTS
-    if (debtsToCreate.length > 0) {
-      for (const item of debtsToCreate) {
-        if (item.isReceivable) {
-          const normDebtor = item.debtorName.trim().toLowerCase();
-          if (!normDebtor.startsWith('you')) {
-            await Person.findOneAndUpdate(
-              { userId: req.user.id, normalizedName: normDebtor },
-              { $setOnInsert: { userId: req.user.id, name: item.debtorName.trim(), normalizedName: normDebtor } },
-              { upsert: true }
-            );
-          }
+    // 2. CHECK IF SPLIT CONFIGURATION CHANGED
+    const wasSplit = Boolean(existingExpense.isSplit);
+    const nowSplit = Boolean(isSplit);
+    const oldSd = existingExpense.splitDetails;
+    const newSd = validatedSplitDetails;
 
-          const existingDebt = await Debt.findOne({
-            userId: req.user.id,
-            debtorName: { $regex: new RegExp(`^${item.debtorName.trim()}$`, 'i') },
-            isReceivable: true,
-            isSettled: false,
-          });
-
-          if (existingDebt) {
-            existingDebt.amountInPaise += item.amountInPaise;
-            existingDebt.initialAmountInPaise =
-              (existingDebt.initialAmountInPaise || existingDebt.amountInPaise) + item.amountInPaise;
-            existingDebt.notes = `Share for ${trimmedTitle}`;
-            existingDebt.expenseId = existingExpense._id;
-            await existingDebt.save();
-          } else {
-            await Debt.create({
-              userId: req.user.id,
-              expenseId: existingExpense._id,
-              debtorName: item.debtorName.trim(),
-              creditorName: item.creditorName.trim(),
-              isReceivable: true,
-              amountInPaise: item.amountInPaise,
-              initialAmountInPaise: item.amountInPaise,
-              totalPaidInPaise: 0,
-              notes: `Share for ${trimmedTitle}`,
-              isSettled: false,
-            });
-          }
-        } else {
-          const normCreditor = item.creditorName.trim().toLowerCase();
-          if (!normCreditor.startsWith('you')) {
-            await Person.findOneAndUpdate(
-              { userId: req.user.id, normalizedName: normCreditor },
-              { $setOnInsert: { userId: req.user.id, name: item.creditorName.trim(), normalizedName: normCreditor } },
-              { upsert: true }
-            );
-          }
-
-          const existingDebt = await Debt.findOne({
-            userId: req.user.id,
-            creditorName: { $regex: new RegExp(`^${item.creditorName.trim()}$`, 'i') },
-            isReceivable: false,
-            isSettled: false,
-          });
-
-          if (existingDebt) {
-            existingDebt.amountInPaise += item.amountInPaise;
-            existingDebt.initialAmountInPaise =
-              (existingDebt.initialAmountInPaise || existingDebt.amountInPaise) + item.amountInPaise;
-            existingDebt.notes = `Share for ${trimmedTitle}`;
-            existingDebt.expenseId = existingExpense._id;
-            await existingDebt.save();
-          } else {
-            await Debt.create({
-              userId: req.user.id,
-              expenseId: existingExpense._id,
-              debtorName: item.debtorName.trim(),
-              creditorName: item.creditorName.trim(),
-              isReceivable: false,
-              amountInPaise: item.amountInPaise,
-              initialAmountInPaise: item.amountInPaise,
-              totalPaidInPaise: 0,
-              notes: `Share for ${trimmedTitle}`,
-              isSettled: false,
-            });
+    let splitConfigChanged = false;
+    if (wasSplit !== nowSplit) {
+      splitConfigChanged = true;
+    } else if (nowSplit) {
+      if (!oldSd || !newSd) {
+        splitConfigChanged = true;
+      } else if (
+        oldSd.payerType !== newSd.payerType ||
+        oldSd.payerName !== newSd.payerName ||
+        (oldSd.participants || []).length !== (newSd.participants || []).length
+      ) {
+        splitConfigChanged = true;
+      } else {
+        const oldMap = new Map(
+          (oldSd.participants || []).map((p) => [p.name.trim().toLowerCase(), p.shareInPaise])
+        );
+        for (const np of newSd.participants || []) {
+          const norm = np.name.trim().toLowerCase();
+          if (!oldMap.has(norm) || oldMap.get(norm) !== np.shareInPaise) {
+            splitConfigChanged = true;
+            break;
           }
         }
       }
     }
 
-    // Net all mutual debts
-    await netMutualDebts(req.user.id);
+    // 3. RECONCILE DEBTS IF SPLIT CONFIGURATION CHANGED
+    if (!splitConfigChanged) {
+      // Split shares did not change at all. Update debt memo if title changed, leave balances untouched.
+      if (trimmedTitle !== existingExpense.title) {
+        await Debt.updateMany(
+          { expenseId: existingExpense._id },
+          { notes: `Share for ${trimmedTitle}` }
+        );
+      }
+    } else {
+      // Split configuration did change.
+      // Strict rule: NEVER resurrect deleted contacts in Person collection.
+      // If a contact was deleted from Person, their name remains solely as text in splitDetails.
+      // Editing must NEVER bring back deleted contacts or create debts for them.
+
+      if (!wasSplit && nowSplit && newSd) {
+        // PERSONAL -> SPLIT
+        if (newSd.payerType === 'YOU') {
+          for (const p of newSd.participants) {
+            if (p.isCurrentUser || p.shareInPaise <= 0) continue;
+            const normDebtor = p.name.trim().toLowerCase();
+            if (normDebtor.startsWith('you')) continue;
+
+            await Person.findOneAndUpdate(
+              { userId: req.user.id, normalizedName: normDebtor },
+              { $setOnInsert: { userId: req.user.id, name: p.name.trim(), normalizedName: normDebtor, origin: 'manual' } },
+              { upsert: true }
+            );
+
+            const activeDebt = await Debt.findOne({
+              userId: req.user.id,
+              debtorName: { $regex: new RegExp(`^${escapeRegex(p.name.trim())}$`, 'i') },
+              isReceivable: true,
+              isSettled: false,
+            });
+
+            if (activeDebt) {
+              activeDebt.amountInPaise += p.shareInPaise;
+              activeDebt.initialAmountInPaise =
+                (activeDebt.initialAmountInPaise || activeDebt.amountInPaise) + p.shareInPaise;
+              activeDebt.notes = `Share for ${trimmedTitle}`;
+              activeDebt.expenseId = existingExpense._id;
+              await activeDebt.save();
+            } else {
+              await Debt.create({
+                userId: req.user.id,
+                expenseId: existingExpense._id,
+                debtorName: p.name.trim(),
+                creditorName: newSd.payerName,
+                isReceivable: true,
+                amountInPaise: p.shareInPaise,
+                initialAmountInPaise: p.shareInPaise,
+                totalPaidInPaise: 0,
+                notes: `Share for ${trimmedTitle}`,
+                isSettled: false,
+              });
+            }
+          }
+        } else {
+          // OTHER paid
+          const personalShare = newSd.personalExpenseInPaise || 0;
+          if (personalShare > 0) {
+            const normCreditor = newSd.payerName.trim().toLowerCase();
+            if (!normCreditor.startsWith('you')) {
+              await Person.findOneAndUpdate(
+                { userId: req.user.id, normalizedName: normCreditor },
+                { $setOnInsert: { userId: req.user.id, name: newSd.payerName.trim(), normalizedName: normCreditor, origin: 'manual' } },
+                { upsert: true }
+              );
+
+              const activeDebt = await Debt.findOne({
+                userId: req.user.id,
+                creditorName: { $regex: new RegExp(`^${escapeRegex(newSd.payerName.trim())}$`, 'i') },
+                isReceivable: false,
+                isSettled: false,
+              });
+
+              if (activeDebt) {
+                activeDebt.amountInPaise += personalShare;
+                activeDebt.initialAmountInPaise =
+                  (activeDebt.initialAmountInPaise || activeDebt.amountInPaise) + personalShare;
+                activeDebt.notes = `Share for ${trimmedTitle}`;
+                activeDebt.expenseId = existingExpense._id;
+                await activeDebt.save();
+              } else {
+                await Debt.create({
+                  userId: req.user.id,
+                  expenseId: existingExpense._id,
+                  debtorName: 'You',
+                  creditorName: newSd.payerName.trim(),
+                  isReceivable: false,
+                  amountInPaise: personalShare,
+                  initialAmountInPaise: personalShare,
+                  totalPaidInPaise: 0,
+                  notes: `Share for ${trimmedTitle}`,
+                  isSettled: false,
+                });
+              }
+            }
+          }
+        }
+      } else if (wasSplit && !nowSplit && oldSd) {
+        // SPLIT -> PERSONAL (un-splitting)
+        if (oldSd.payerType === 'YOU' && oldSd.participants) {
+          for (const oldP of oldSd.participants) {
+            if (oldP.isCurrentUser || oldP.shareInPaise <= 0) continue;
+            const activeDebt = await Debt.findOne({
+              userId: req.user.id,
+              debtorName: { $regex: new RegExp(`^${escapeRegex(oldP.name.trim())}$`, 'i') },
+              isReceivable: true,
+              isSettled: false,
+            });
+            if (activeDebt) {
+              const reduction = Math.min(activeDebt.amountInPaise, oldP.shareInPaise);
+              activeDebt.amountInPaise -= reduction;
+              if (activeDebt.amountInPaise === 0) {
+                activeDebt.isSettled = true;
+              }
+              await activeDebt.save();
+            }
+          }
+        } else if (oldSd.payerName) {
+          const oldShare = oldSd.personalExpenseInPaise || 0;
+          if (oldShare > 0) {
+            const activeDebt = await Debt.findOne({
+              userId: req.user.id,
+              creditorName: { $regex: new RegExp(`^${escapeRegex(oldSd.payerName.trim())}$`, 'i') },
+              isReceivable: false,
+              isSettled: false,
+            });
+            if (activeDebt) {
+              const reduction = Math.min(activeDebt.amountInPaise, oldShare);
+              activeDebt.amountInPaise -= reduction;
+              if (activeDebt.amountInPaise === 0) {
+                activeDebt.isSettled = true;
+              }
+              await activeDebt.save();
+            }
+          }
+        }
+      } else if (wasSplit && nowSplit && oldSd && newSd) {
+        // SPLIT -> SPLIT (participants or shares changed)
+        if (oldSd.payerType === 'YOU' && newSd.payerType === 'YOU') {
+          // Both times user paid. Calculate delta per participant.
+          for (const p of newSd.participants) {
+            if (p.isCurrentUser || p.shareInPaise <= 0) continue;
+            const normDebtor = p.name.trim().toLowerCase();
+            if (normDebtor.startsWith('you')) continue;
+
+            const personExists = await Person.exists({
+              userId: req.user.id,
+              normalizedName: normDebtor,
+            });
+
+            // If contact is not in Person collection (deleted), DO NOT resurrect contact or debt
+            if (!personExists) {
+              continue;
+            }
+
+            const prevP = (oldSd.participants || []).find(
+              (old) => old.name.trim().toLowerCase() === normDebtor
+            );
+            const prevShare = prevP ? prevP.shareInPaise : 0;
+            const delta = p.shareInPaise - prevShare;
+
+            if (delta === 0) continue;
+
+            if (delta > 0) {
+              const activeDebt = await Debt.findOne({
+                userId: req.user.id,
+                debtorName: { $regex: new RegExp(`^${escapeRegex(p.name.trim())}$`, 'i') },
+                isReceivable: true,
+                isSettled: false,
+              });
+
+              if (activeDebt) {
+                activeDebt.amountInPaise += delta;
+                activeDebt.initialAmountInPaise =
+                  (activeDebt.initialAmountInPaise || activeDebt.amountInPaise) + delta;
+                activeDebt.notes = `Share for ${trimmedTitle}`;
+                activeDebt.expenseId = existingExpense._id;
+                await activeDebt.save();
+              } else {
+                await Debt.create({
+                  userId: req.user.id,
+                  expenseId: existingExpense._id,
+                  debtorName: p.name.trim(),
+                  creditorName: newSd.payerName,
+                  isReceivable: true,
+                  amountInPaise: delta,
+                  initialAmountInPaise: delta,
+                  totalPaidInPaise: 0,
+                  notes: `Share for ${trimmedTitle}`,
+                  isSettled: false,
+                });
+              }
+            } else {
+              // delta < 0
+              const activeDebt = await Debt.findOne({
+                userId: req.user.id,
+                debtorName: { $regex: new RegExp(`^${escapeRegex(p.name.trim())}$`, 'i') },
+                isReceivable: true,
+                isSettled: false,
+              });
+
+              if (activeDebt) {
+                const reduction = Math.min(activeDebt.amountInPaise, Math.abs(delta));
+                activeDebt.amountInPaise -= reduction;
+                if (activeDebt.amountInPaise === 0) {
+                  activeDebt.isSettled = true;
+                }
+                await activeDebt.save();
+              }
+            }
+          }
+
+          // Handle participants removed from the split
+          if (oldSd.participants) {
+            for (const oldP of oldSd.participants) {
+              if (oldP.isCurrentUser || oldP.shareInPaise <= 0) continue;
+              const oldNorm = oldP.name.trim().toLowerCase();
+              const stillPresent = newSd.participants.some(
+                (np) => np.name.trim().toLowerCase() === oldNorm
+              );
+              if (!stillPresent) {
+                const activeDebt = await Debt.findOne({
+                  userId: req.user.id,
+                  debtorName: { $regex: new RegExp(`^${escapeRegex(oldP.name.trim())}$`, 'i') },
+                  isReceivable: true,
+                  isSettled: false,
+                });
+                if (activeDebt) {
+                  const reduction = Math.min(activeDebt.amountInPaise, oldP.shareInPaise);
+                  activeDebt.amountInPaise -= reduction;
+                  if (activeDebt.amountInPaise === 0) {
+                    activeDebt.isSettled = true;
+                  }
+                  await activeDebt.save();
+                }
+              }
+            }
+          }
+        } else if (oldSd.payerType === 'OTHER' && newSd.payerType === 'OTHER') {
+          // Both times someone else paid
+          const oldUserShare = oldSd.personalExpenseInPaise || 0;
+          const newUserShare = newSd.personalExpenseInPaise || 0;
+          const delta = newUserShare - oldUserShare;
+          const normCreditor = newSd.payerName.trim().toLowerCase();
+
+          if (!normCreditor.startsWith('you')) {
+            const personExists = await Person.exists({
+              userId: req.user.id,
+              normalizedName: normCreditor,
+            });
+
+            if (personExists && delta !== 0) {
+              const activeDebt = await Debt.findOne({
+                userId: req.user.id,
+                creditorName: { $regex: new RegExp(`^${escapeRegex(newSd.payerName.trim())}$`, 'i') },
+                isReceivable: false,
+                isSettled: false,
+              });
+
+              if (delta > 0) {
+                if (activeDebt) {
+                  activeDebt.amountInPaise += delta;
+                  activeDebt.initialAmountInPaise =
+                    (activeDebt.initialAmountInPaise || activeDebt.amountInPaise) + delta;
+                  activeDebt.notes = `Share for ${trimmedTitle}`;
+                  activeDebt.expenseId = existingExpense._id;
+                  await activeDebt.save();
+                } else {
+                  await Debt.create({
+                    userId: req.user.id,
+                    expenseId: existingExpense._id,
+                    debtorName: 'You',
+                    creditorName: newSd.payerName.trim(),
+                    isReceivable: false,
+                    amountInPaise: delta,
+                    initialAmountInPaise: delta,
+                    totalPaidInPaise: 0,
+                    notes: `Share for ${trimmedTitle}`,
+                    isSettled: false,
+                  });
+                }
+              } else {
+                if (activeDebt) {
+                  const reduction = Math.min(activeDebt.amountInPaise, Math.abs(delta));
+                  activeDebt.amountInPaise -= reduction;
+                  if (activeDebt.amountInPaise === 0) {
+                    activeDebt.isSettled = true;
+                  }
+                  await activeDebt.save();
+                }
+              }
+            }
+          }
+        } else {
+          // Payer type switched between YOU and OTHER
+          // Rollback old debts
+          if (oldSd.payerType === 'YOU' && oldSd.participants) {
+            for (const oldP of oldSd.participants) {
+              if (oldP.isCurrentUser || oldP.shareInPaise <= 0) continue;
+              const activeDebt = await Debt.findOne({
+                userId: req.user.id,
+                debtorName: { $regex: new RegExp(`^${escapeRegex(oldP.name.trim())}$`, 'i') },
+                isReceivable: true,
+                isSettled: false,
+              });
+              if (activeDebt) {
+                const reduction = Math.min(activeDebt.amountInPaise, oldP.shareInPaise);
+                activeDebt.amountInPaise -= reduction;
+                if (activeDebt.amountInPaise === 0) activeDebt.isSettled = true;
+                await activeDebt.save();
+              }
+            }
+          } else if (oldSd.payerName) {
+            const oldShare = oldSd.personalExpenseInPaise || 0;
+            if (oldShare > 0) {
+              const activeDebt = await Debt.findOne({
+                userId: req.user.id,
+                creditorName: { $regex: new RegExp(`^${escapeRegex(oldSd.payerName.trim())}$`, 'i') },
+                isReceivable: false,
+                isSettled: false,
+              });
+              if (activeDebt) {
+                const reduction = Math.min(activeDebt.amountInPaise, oldShare);
+                activeDebt.amountInPaise -= reduction;
+                if (activeDebt.amountInPaise === 0) activeDebt.isSettled = true;
+                await activeDebt.save();
+              }
+            }
+          }
+
+          // Apply new debts (respecting existing contacts)
+          if (newSd.payerType === 'YOU') {
+            for (const p of newSd.participants) {
+              if (p.isCurrentUser || p.shareInPaise <= 0) continue;
+              const normDebtor = p.name.trim().toLowerCase();
+              if (normDebtor.startsWith('you')) continue;
+
+              const personExists = await Person.exists({
+                userId: req.user.id,
+                normalizedName: normDebtor,
+              });
+              if (!personExists) continue;
+
+              const activeDebt = await Debt.findOne({
+                userId: req.user.id,
+                debtorName: { $regex: new RegExp(`^${escapeRegex(p.name.trim())}$`, 'i') },
+                isReceivable: true,
+                isSettled: false,
+              });
+              if (activeDebt) {
+                activeDebt.amountInPaise += p.shareInPaise;
+                activeDebt.initialAmountInPaise =
+                  (activeDebt.initialAmountInPaise || activeDebt.amountInPaise) + p.shareInPaise;
+                activeDebt.notes = `Share for ${trimmedTitle}`;
+                activeDebt.expenseId = existingExpense._id;
+                await activeDebt.save();
+              } else {
+                await Debt.create({
+                  userId: req.user.id,
+                  expenseId: existingExpense._id,
+                  debtorName: p.name.trim(),
+                  creditorName: newSd.payerName,
+                  isReceivable: true,
+                  amountInPaise: p.shareInPaise,
+                  initialAmountInPaise: p.shareInPaise,
+                  totalPaidInPaise: 0,
+                  notes: `Share for ${trimmedTitle}`,
+                  isSettled: false,
+                });
+              }
+            }
+          } else {
+            const personalShare = newSd.personalExpenseInPaise || 0;
+            if (personalShare > 0) {
+              const normCreditor = newSd.payerName.trim().toLowerCase();
+              if (!normCreditor.startsWith('you')) {
+                const personExists = await Person.exists({
+                  userId: req.user.id,
+                  normalizedName: normCreditor,
+                });
+                if (personExists) {
+                  const activeDebt = await Debt.findOne({
+                    userId: req.user.id,
+                    creditorName: { $regex: new RegExp(`^${escapeRegex(newSd.payerName.trim())}$`, 'i') },
+                    isReceivable: false,
+                    isSettled: false,
+                  });
+                  if (activeDebt) {
+                    activeDebt.amountInPaise += personalShare;
+                    activeDebt.initialAmountInPaise =
+                      (activeDebt.initialAmountInPaise || activeDebt.amountInPaise) + personalShare;
+                    activeDebt.notes = `Share for ${trimmedTitle}`;
+                    activeDebt.expenseId = existingExpense._id;
+                    await activeDebt.save();
+                  } else {
+                    await Debt.create({
+                      userId: req.user.id,
+                      expenseId: existingExpense._id,
+                      debtorName: 'You',
+                      creditorName: newSd.payerName.trim(),
+                      isReceivable: false,
+                      amountInPaise: personalShare,
+                      initialAmountInPaise: personalShare,
+                      totalPaidInPaise: 0,
+                      notes: `Share for ${trimmedTitle}`,
+                      isSettled: false,
+                    });
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Net all mutual debts
+      await netMutualDebts(req.user.id);
+    }
 
     // 4. SAVE UPDATED EXPENSE
     existingExpense.amountInPaise = newAmountInPaise;
@@ -1137,6 +1447,9 @@ export const updateExpense = async (req: Request, res: Response, next: NextFunct
     existingExpense.splitDetails = validatedSplitDetails;
 
     await existingExpense.save();
+
+    // Invalidate cached AI insights so fresh summaries reflect the edit
+    invalidateUserAiInsights(req.user.id);
 
     // Notify affected friend participants about share or expense updates
     await notificationService.notifyExpenseUpdated(existingExpense, req.user.id, previousParticipants);
@@ -1642,11 +1955,6 @@ export const getRepayments = async (req: Request, res: Response, next: NextFunct
       throw new AppError('Authentication required to retrieve repayment audit log.', 401);
     }
 
-    // Auto-clean orphaned repayments where the associated debt was deleted
-    const allUserDebts = await Debt.find({ userId: req.user.id }, { _id: 1 });
-    const userDebtIds = allUserDebts.map((d) => d._id);
-    await Repayment.deleteMany({ userId: req.user.id, debtId: { $nin: userDebtIds } });
-
     const repayments = await Repayment.find({ userId: req.user.id }).sort({ date: -1, createdAt: -1 });
 
     const formatted = repayments.map((r) => ({
@@ -1691,13 +1999,18 @@ export const deleteExpense = async (req: Request, res: Response, next: NextFunct
     // Check if it's an Expense
     const deletedExpense = await Expense.findOneAndDelete({ _id: expenseId, userId: req.user.id });
     if (deletedExpense) {
-      // 1. Find all debts directly tied to this expenseId (both settled and unsettled)
+      // 1. Process debts directly tied to this expenseId without wiping audit repayments
       const tiedDebts = await Debt.find({ expenseId, userId: req.user.id });
-      const tiedDebtIds = tiedDebts.map((d) => d._id);
-
-      // Cascade delete repayments linked to these tied debts
-      if (tiedDebtIds.length > 0) {
-        await Repayment.deleteMany({ debtId: { $in: tiedDebtIds } });
+      for (const d of tiedDebts) {
+        const hasRepayments = await Repayment.exists({ debtId: d._id });
+        if (hasRepayments) {
+          d.amountInPaise = 0;
+          d.isSettled = true;
+          d.notes = 'Associated expense deleted';
+          await d.save();
+        } else {
+          await Debt.deleteOne({ _id: d._id });
+        }
       }
 
       // 2. If the expense was split, reduce the corresponding debts from each participant
@@ -1707,28 +2020,17 @@ export const deleteExpense = async (req: Request, res: Response, next: NextFunct
             if (!p.isCurrentUser && p.shareInPaise > 0) {
               const debt = await Debt.findOne({
                 userId: req.user.id,
-                debtorName: { $regex: new RegExp(`^${p.name.trim()}$`, 'i') },
+                debtorName: { $regex: new RegExp(`^${escapeRegex(p.name.trim())}$`, 'i') },
                 isReceivable: true,
+                isSettled: false,
               });
               if (debt) {
-                const remaining = debt.amountInPaise - p.shareInPaise;
-                if (remaining <= 0) {
-                  await Repayment.deleteMany({ debtId: debt._id });
-                  await Debt.deleteOne({ _id: debt._id });
-                } else {
-                  debt.amountInPaise = remaining;
-                  debt.initialAmountInPaise = Math.max(remaining, (debt.initialAmountInPaise || remaining) - p.shareInPaise);
-                  await debt.save();
+                const remaining = Math.max(0, debt.amountInPaise - p.shareInPaise);
+                debt.amountInPaise = remaining;
+                if (remaining === 0) {
+                  debt.isSettled = true;
                 }
-              }
-
-              // Also delete any repayments whose memo references this expense title or counterparty
-              if (deletedExpense.title) {
-                await Repayment.deleteMany({
-                  userId: req.user.id,
-                  counterpartyName: { $regex: new RegExp(`^${p.name.trim()}$`, 'i') },
-                  memo: { $regex: new RegExp(deletedExpense.title.trim(), 'i') },
-                });
+                await debt.save();
               }
             }
           }
@@ -1738,42 +2040,27 @@ export const deleteExpense = async (req: Request, res: Response, next: NextFunct
           if (payerName && userShare > 0) {
             const debt = await Debt.findOne({
               userId: req.user.id,
-              creditorName: { $regex: new RegExp(`^${payerName.trim()}$`, 'i') },
+              creditorName: { $regex: new RegExp(`^${escapeRegex(payerName.trim())}$`, 'i') },
               isReceivable: false,
+              isSettled: false,
             });
             if (debt) {
-              const remaining = debt.amountInPaise - userShare;
-              if (remaining <= 0) {
-                await Repayment.deleteMany({ debtId: debt._id });
-                await Debt.deleteOne({ _id: debt._id });
-              } else {
-                debt.amountInPaise = remaining;
-                debt.initialAmountInPaise = Math.max(remaining, (debt.initialAmountInPaise || remaining) - userShare);
-                await debt.save();
+              const remaining = Math.max(0, debt.amountInPaise - userShare);
+              debt.amountInPaise = remaining;
+              if (remaining === 0) {
+                debt.isSettled = true;
               }
-            }
-
-            if (deletedExpense.title) {
-              await Repayment.deleteMany({
-                userId: req.user.id,
-                counterpartyName: { $regex: new RegExp(`^${payerName.trim()}$`, 'i') },
-                memo: { $regex: new RegExp(deletedExpense.title.trim(), 'i') },
-              });
+              await debt.save();
             }
           }
         }
       }
 
-      // Cascade delete any remaining debts directly bound to this expenseId
-      await Debt.deleteMany({ expenseId });
-
-      // Clean up any orphaned repayments whose debtId no longer exists in Debt
-      const allActiveDebts = await Debt.find({ userId: req.user.id }, { _id: 1 });
-      const validDebtIds = allActiveDebts.map((d) => d._id);
-      await Repayment.deleteMany({ userId: req.user.id, debtId: { $nin: validDebtIds } });
-
       // Re-net debts after deletion
       await netMutualDebts(req.user.id);
+
+      // Invalidate cached AI insights so fresh summaries reflect the deletion
+      invalidateUserAiInsights(req.user.id);
 
       // Notify previously eligible friend participants that shared expense was removed
       await notificationService.notifyExpenseDeleted(deletedExpense, req.user.id);
@@ -1839,11 +2126,6 @@ export const deleteDebt = async (req: Request, res: Response, next: NextFunction
 
     // Cascade delete any repayments linked to this deleted debt
     await Repayment.deleteMany({ debtId: deletedDebt._id });
-
-    // Clean any orphaned repayments
-    const allUserDebts = await Debt.find({ userId: req.user.id }, { _id: 1 });
-    const userDebtIds = allUserDebts.map((d) => d._id);
-    await Repayment.deleteMany({ userId: req.user.id, debtId: { $nin: userDebtIds } });
 
     await netMutualDebts(req.user.id);
 
