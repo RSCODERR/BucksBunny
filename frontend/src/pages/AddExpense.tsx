@@ -80,7 +80,10 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
       } else {
         const num = parseFloat(amount);
         if (isNaN(num) || num <= 0) {
-          setErrors((prev) => ({ ...prev, amount: 'Enter a valid amount greater than zero.' }));
+          setErrors((prev) => ({
+            ...prev,
+            amount: 'Enter a valid amount greater than zero.',
+          }));
         } else {
           setErrors((prev) => {
             const copy = { ...prev };
@@ -93,7 +96,15 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
 
     if (field === 'title') {
       if (!title.trim()) {
-        setErrors((prev) => ({ ...prev, title: 'Expense title is required.' }));
+        setErrors((prev) => ({
+          ...prev,
+          title: 'Expense title or description is required.',
+        }));
+      } else if (title.trim().length > 100) {
+        setErrors((prev) => ({
+          ...prev,
+          title: 'Title cannot exceed 100 characters.',
+        }));
       } else {
         setErrors((prev) => {
           const copy = { ...prev };
@@ -104,12 +115,24 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
     }
 
     if (field === 'category') {
-      if (!category) {
+      if (!category || !category.trim()) {
         setErrors((prev) => ({ ...prev, category: 'Please select a category.' }));
       } else {
         setErrors((prev) => {
           const copy = { ...prev };
           delete copy.category;
+          return copy;
+        });
+      }
+    }
+
+    if (field === 'date') {
+      if (!date) {
+        setErrors((prev) => ({ ...prev, date: 'Expense date is required.' }));
+      } else {
+        setErrors((prev) => {
+          const copy = { ...prev };
+          delete copy.date;
           return copy;
         });
       }
@@ -173,25 +196,25 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
   };
 
   return (
-    <div className="min-h-[calc(100vh-72px)] w-full flex items-center justify-center py-10 px-4 sm:px-6 bg-[#F7F8F5]">
-      <div className="w-full max-w-[540px] bg-white border border-[#E1E6E1] rounded-lg shadow-sm p-7 sm:p-9 space-y-7">
+    <div className="min-h-[calc(100vh-72px)] w-full flex items-center justify-center py-10 px-4 sm:px-6 bg-[#F6F8F7]">
+      <div className="w-full max-w-[540px] bg-white border border-[#E2E8E4] rounded-2xl shadow-xs p-6 sm:p-8 space-y-6">
         {/* Header */}
-        <div className="space-y-1.5 border-b border-[#F0F2EE] pb-5">
+        <div className="space-y-1.5 border-b border-[#E2E8E4] pb-5">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl sm:text-[28px] font-bold text-[#17211D] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#141C17] tracking-tight">
               Add Expense
             </h1>
             {onCancel && (
               <button
                 type="button"
                 onClick={onCancel}
-                className="text-sm font-medium text-[#66716B] hover:text-[#17211D] transition-colors cursor-pointer"
+                className="text-sm font-medium text-[#556159] hover:text-[#141C17] transition-colors cursor-pointer"
               >
                 Close
               </button>
             )}
           </div>
-          <p className="text-base text-[#66716B]">
+          <p className="text-sm text-[#556159]">
             Record a new expense to track your personal spending.
           </p>
         </div>
@@ -200,12 +223,12 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
         {serverError && (
           <div
             role="alert"
-            className="p-3.5 bg-[#FDF2F2] border border-[#F3B7B7] rounded-[4px] text-sm text-[#C24141] flex items-start gap-2.5"
+            className="p-3.5 bg-[#FDF2F2] border border-[#F9D2D2] rounded-xl text-sm text-[#C24141] flex items-start gap-2.5"
           >
             <AlertCircle className="w-4.5 h-4.5 text-[#C24141] shrink-0 mt-0.5" />
             <div className="flex-1">
               <p className="font-semibold">Unable to save expense</p>
-              <p className="mt-0.5 text-[#66716B]">{serverError}</p>
+              <p className="mt-0.5 text-[#556159]">{serverError}</p>
             </div>
           </div>
         )}
@@ -214,23 +237,23 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
         {savedExpense && (
           <div
             role="status"
-            className="p-4 bg-[#E8F5EC] border border-[#A6DEC0] rounded-[6px] space-y-3"
+            className="p-4 bg-[#EAF5EF] border border-[#D0E7DA] rounded-xl space-y-3"
           >
             <div className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-5 h-5 text-[#16A765] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-[#1B6E4A] shrink-0 mt-0.5" />
               <div className="flex-1 text-sm">
-                <p className="font-semibold text-[#064E3B]">Expense saved successfully</p>
+                <p className="font-semibold text-[#145639]">Expense saved successfully</p>
                 <p className="mt-0.5 text-[#2D4A3E]">
                   Recorded <strong>₹{savedExpense.amountInRupees.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> for "{savedExpense.title}" in {savedExpense.category}.
                 </p>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#C7E9D5] flex items-center gap-3">
+            <div className="pt-2 border-t border-[#D0E7DA] flex items-center gap-3">
               <button
                 type="button"
                 onClick={handleResetForm}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#064E3B] hover:bg-[#04392B] rounded transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#1B6E4A] hover:bg-[#145639] rounded-xl transition-colors cursor-pointer"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
                 <span>Add another expense</span>
@@ -239,7 +262,7 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="px-3 py-1.5 text-xs font-medium text-[#064E3B] hover:bg-[#D1EEDD] rounded transition-colors cursor-pointer"
+                  className="px-3 py-1.5 text-xs font-medium text-[#1B6E4A] hover:bg-[#D0E7DA]/50 rounded-xl transition-colors cursor-pointer"
                 >
                   Done
                 </button>
@@ -252,11 +275,11 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
           {/* Row 1: Amount */}
           <div className="space-y-2">
-            <label htmlFor="expense-amount" className="block text-sm font-semibold text-[#17211D]">
+            <label htmlFor="expense-amount" className="block text-sm font-semibold text-[#141C17]">
               Amount (INR) <span className="text-[#C24141]">*</span>
             </label>
             <div className="relative flex items-center">
-              <div className="absolute left-3.5 pointer-events-none text-[#064E3B] font-bold text-lg select-none">
+              <div className="absolute left-3.5 pointer-events-none text-[#1B6E4A] font-bold text-lg select-none">
                 ₹
               </div>
               <input
@@ -280,10 +303,10 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
                 placeholder="0.00"
                 aria-invalid={touched.amount && !!errors.amount}
                 aria-describedby={errors.amount ? 'amount-error' : undefined}
-                className={`w-full h-12 pl-8 pr-3.5 text-xl font-bold font-mono bg-white border rounded-[4px] text-[#17211D] placeholder:text-[#9BA39E] focus:outline-none transition-colors disabled:bg-[#F7F8F5] ${
+                className={`w-full h-11 pl-8 pr-3.5 text-xl font-bold font-mono bg-white border rounded-xl text-[#141C17] placeholder:text-[#87938B] focus:outline-none transition-colors disabled:bg-[#F8FAFC] ${
                   touched.amount && errors.amount
                     ? 'border-[#C24141] focus:border-[#C24141] focus:ring-1 focus:ring-[#C24141]'
-                    : 'border-[#E1E6E1] focus:border-[#16A765] focus:ring-1 focus:ring-[#16A765]'
+                    : 'border-[#E2E8E4] focus:border-[#1B6E4A] focus:ring-1 focus:ring-[#1B6E4A]'
                 }`}
               />
             </div>
@@ -296,7 +319,7 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
 
           {/* Row 2: Title or description */}
           <div className="space-y-2">
-            <label htmlFor="expense-title" className="block text-sm font-semibold text-[#17211D]">
+            <label htmlFor="expense-title" className="block text-sm font-semibold text-[#141C17]">
               Title or description <span className="text-[#C24141]">*</span>
             </label>
             <input
@@ -319,10 +342,10 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
               placeholder="e.g. Grocery store, Metro pass, Electric bill"
               aria-invalid={touched.title && !!errors.title}
               aria-describedby={errors.title ? 'title-error' : undefined}
-              className={`w-full h-11 px-3.5 text-base bg-white border rounded-[4px] text-[#17211D] placeholder:text-[#9BA39E] focus:outline-none transition-colors disabled:bg-[#F7F8F5] ${
+              className={`w-full h-11 px-3.5 text-sm bg-white border rounded-xl text-[#141C17] placeholder:text-[#87938B] focus:outline-none transition-colors disabled:bg-[#F8FAFC] ${
                 touched.title && errors.title
                   ? 'border-[#C24141] focus:border-[#C24141] focus:ring-1 focus:ring-[#C24141]'
-                  : 'border-[#E1E6E1] focus:border-[#16A765] focus:ring-1 focus:ring-[#16A765]'
+                  : 'border-[#E2E8E4] focus:border-[#1B6E4A] focus:ring-1 focus:ring-[#1B6E4A]'
               }`}
             />
             {touched.title && errors.title && (
@@ -336,7 +359,7 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Category */}
             <div className="space-y-2">
-              <label htmlFor="expense-category" className="block text-sm font-semibold text-[#17211D]">
+              <label htmlFor="expense-category" className="block text-sm font-semibold text-[#141C17]">
                 Category <span className="text-[#C24141]">*</span>
               </label>
               <select
@@ -356,10 +379,10 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
                 onBlur={() => handleBlur('category')}
                 aria-invalid={touched.category && !!errors.category}
                 aria-describedby={errors.category ? 'category-error' : undefined}
-                className={`w-full h-11 px-3 text-base bg-white border rounded-[4px] text-[#17211D] focus:outline-none transition-colors cursor-pointer disabled:bg-[#F7F8F5] ${
+                className={`w-full h-11 px-3 text-sm bg-white border rounded-xl text-[#141C17] focus:outline-none transition-colors cursor-pointer disabled:bg-[#F8FAFC] ${
                   touched.category && errors.category
                     ? 'border-[#C24141] focus:border-[#C24141] focus:ring-1 focus:ring-[#C24141]'
-                    : 'border-[#E1E6E1] focus:border-[#16A765] focus:ring-1 focus:ring-[#16A765]'
+                    : 'border-[#E2E8E4] focus:border-[#1B6E4A] focus:ring-1 focus:ring-[#1B6E4A]'
                 }`}
               >
                 <option value="">Select a category</option>
@@ -378,7 +401,7 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
 
             {/* Date */}
             <div className="space-y-2">
-              <label htmlFor="expense-date" className="block text-sm font-semibold text-[#17211D]">
+              <label htmlFor="expense-date" className="block text-sm font-semibold text-[#141C17]">
                 Expense date <span className="text-[#C24141]">*</span>
               </label>
               <input
@@ -387,22 +410,22 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
                 disabled={isLoading}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full h-11 px-3 text-base bg-white border border-[#E1E6E1] rounded-[4px] text-[#17211D] focus:outline-none focus:border-[#16A765] focus:ring-1 focus:ring-[#16A765] transition-colors disabled:bg-[#F7F8F5]"
+                className="w-full h-11 px-3 text-sm bg-white border border-[#E2E8E4] rounded-xl text-[#141C17] focus:outline-none focus:border-[#1B6E4A] focus:ring-1 focus:ring-[#1B6E4A] transition-colors disabled:bg-[#F8FAFC]"
               />
             </div>
           </div>
 
           {/* Row 4: Payment Method (Optional) */}
           <div className="space-y-2">
-            <label htmlFor="expense-payment-method" className="block text-sm font-semibold text-[#17211D]">
-              Payment method <span className="text-xs font-normal text-[#66716B]">(optional)</span>
+            <label htmlFor="expense-payment-method" className="block text-sm font-semibold text-[#141C17]">
+              Payment method <span className="text-xs font-normal text-[#556159]">(optional)</span>
             </label>
             <select
               id="expense-payment-method"
               disabled={isLoading}
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}
-              className="w-full h-11 px-3 text-base bg-white border border-[#E1E6E1] rounded-[4px] text-[#17211D] focus:outline-none focus:border-[#16A765] focus:ring-1 focus:ring-[#16A765] transition-colors cursor-pointer disabled:bg-[#F7F8F5]"
+              className="w-full h-11 px-3 text-sm bg-white border border-[#E2E8E4] rounded-xl text-[#141C17] focus:outline-none focus:border-[#1B6E4A] focus:ring-1 focus:ring-[#1B6E4A] transition-colors cursor-pointer disabled:bg-[#F8FAFC]"
             >
               <option value="">Not specified</option>
               {PAYMENT_METHODS.map((pm) => (
@@ -415,8 +438,8 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
 
           {/* Row 5: Notes (Optional) */}
           <div className="space-y-2">
-            <label htmlFor="expense-notes" className="block text-sm font-semibold text-[#17211D]">
-              Notes <span className="text-xs font-normal text-[#66716B]">(optional, max 500 characters)</span>
+            <label htmlFor="expense-notes" className="block text-sm font-semibold text-[#141C17]">
+              Notes <span className="text-xs font-normal text-[#556159]">(optional, max 500 characters)</span>
             </label>
             <textarea
               id="expense-notes"
@@ -426,18 +449,18 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Add any additional context or reference..."
-              className="w-full p-3 text-base bg-white border border-[#E1E6E1] rounded-[4px] text-[#17211D] placeholder:text-[#9BA39E] focus:outline-none focus:border-[#16A765] focus:ring-1 focus:ring-[#16A765] transition-colors resize-none disabled:bg-[#F7F8F5]"
+              className="w-full p-3 text-sm bg-white border border-[#E2E8E4] rounded-xl text-[#141C17] placeholder:text-[#87938B] focus:outline-none focus:border-[#1B6E4A] focus:ring-1 focus:ring-[#1B6E4A] transition-colors resize-none disabled:bg-[#F8FAFC]"
             />
           </div>
 
           {/* Action Buttons Row */}
-          <div className="pt-3 flex flex-col-reverse sm:flex-row items-center justify-end gap-3 border-t border-[#F0F2EE]">
+          <div className="pt-3 flex flex-col-reverse sm:flex-row items-center justify-end gap-3 border-t border-[#E2E8E4]">
             {onCancel && (
               <button
                 type="button"
                 onClick={onCancel}
                 disabled={isLoading}
-                className="w-full sm:w-auto px-5 h-11 text-sm font-medium text-[#66716B] hover:text-[#17211D] hover:bg-neutral-100 rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full sm:w-auto px-5 h-11 text-sm font-medium text-[#556159] hover:text-[#141C17] hover:bg-[#EFF3F1] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -446,7 +469,7 @@ export const AddExpense: React.FC<AddExpenseProps> = ({ onSuccess, onCancel }) =
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full sm:w-auto px-6 h-11 bg-[#064E3B] hover:bg-[#04392B] text-white font-semibold text-base rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+              className="w-full sm:w-auto px-6 h-11 bg-[#1B6E4A] hover:bg-[#145639] text-white font-semibold text-sm rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-xs cursor-pointer"
             >
               {isLoading ? (
                 <>

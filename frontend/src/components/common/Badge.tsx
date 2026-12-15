@@ -10,11 +10,11 @@ interface BadgeProps {
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
-  success: 'bg-emerald-950/40 text-emerald-300 border-emerald-800/60',
-  warning: 'bg-amber-950/40 text-amber-300 border-amber-800/60',
-  error: 'bg-rose-950/40 text-rose-300 border-rose-800/60',
-  info: 'bg-slate-800/70 text-slate-300 border-slate-700',
-  neutral: 'bg-neutral-900 text-neutral-300 border-neutral-800',
+  success: 'bg-[#EAF5EF] text-[#1B6E4A] border-[#D0E7DA]',
+  warning: 'bg-[#FEF6EE] text-[#C26118] border-[#FDE68A]',
+  error: 'bg-[#FDF2F2] text-[#C24141] border-[#F9D2D2]',
+  info: 'bg-[#F0F4FA] text-[#2563EB] border-[#D4E2F5]',
+  neutral: 'bg-[#EFF3F1] text-[#556159] border-[#E2E8E4]',
 };
 
 export const Badge: React.FC<BadgeProps> = ({
@@ -25,7 +25,7 @@ export const Badge: React.FC<BadgeProps> = ({
 }) => {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-md border ${variantStyles[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border ${variantStyles[variant]} ${className}`}
     >
       {icon && <span className="w-3.5 h-3.5 flex items-center justify-center shrink-0">{icon}</span>}
       {children}

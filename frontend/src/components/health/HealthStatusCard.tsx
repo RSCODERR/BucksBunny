@@ -46,18 +46,18 @@ export const HealthStatusCard: React.FC = () => {
   const isDbConnected = data?.database?.isConnected ?? false;
 
   return (
-    <div className="surface-card p-5 sm:p-6">
+    <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 sm:p-6 shadow-xs">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-neutral-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E2E8E4]">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-md bg-neutral-900 border border-neutral-800 text-emerald-400">
+          <div className="p-2 rounded-xl bg-[#EAF5EF] border border-[#D0E7DA] text-[#1B6E4A]">
             <Activity className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-neutral-100">
+            <h2 className="text-sm font-semibold text-[#141C17]">
               System Service Status
             </h2>
-            <p className="text-xs text-neutral-400">
+            <p className="text-xs text-[#556159]">
               Real-time connectivity verification between client and server.
             </p>
           </div>
@@ -66,7 +66,7 @@ export const HealthStatusCard: React.FC = () => {
         <button
           onClick={fetchHealth}
           disabled={loading}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 transition-colors disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl bg-[#EFF3F1] hover:bg-[#E2E8E4] text-[#141C17] border border-[#E2E8E4] transition-colors disabled:opacity-50 cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           {loading ? 'Checking...' : 'Check Status'}
@@ -75,11 +75,11 @@ export const HealthStatusCard: React.FC = () => {
 
       {/* Error Notice */}
       {error && (
-        <div className="mt-4 p-3 rounded-md bg-rose-950/30 border border-rose-900/60 text-rose-300 text-xs flex items-start gap-2.5">
-          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+        <div className="mt-4 p-3 rounded-xl bg-[#FDF2F2] border border-[#F9D2D2] text-[#C24141] text-xs flex items-start gap-2.5">
+          <AlertCircle className="w-4 h-4 text-[#C24141] shrink-0 mt-0.5" />
           <div className="space-y-0.5">
-            <p className="font-medium text-rose-200">Backend connection unavailable</p>
-            <p className="text-neutral-300">{error}</p>
+            <p className="font-medium text-[#C24141]">Backend connection unavailable</p>
+            <p className="text-[#556159]">{error}</p>
           </div>
         </div>
       )}
@@ -87,10 +87,10 @@ export const HealthStatusCard: React.FC = () => {
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
         {/* API Server */}
-        <div className="surface-card-subtle p-3.5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs text-neutral-400">
+        <div className="bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl p-3.5 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs text-[#556159]">
             <span className="flex items-center gap-1.5">
-              <Server className="w-3.5 h-3.5 text-neutral-300" />
+              <Server className="w-3.5 h-3.5 text-[#556159]" />
               API Server
             </span>
             <StatusIndicator
@@ -98,18 +98,16 @@ export const HealthStatusCard: React.FC = () => {
               label={loading ? 'Checking' : data?.status === 'ok' ? 'Online' : 'Offline'}
             />
           </div>
-          <div className="mt-2">
-            <p className="text-sm font-medium text-neutral-100">
-              {loading ? 'Checking...' : data?.status === 'ok' ? 'Operational' : 'Unavailable'}
-            </p>
+          <div className="mt-2 text-xs font-mono text-[#141C17]">
+            {loading ? 'Checking...' : data?.environment ? `env: ${data.environment}` : 'No response'}
           </div>
         </div>
 
         {/* Database */}
-        <div className="surface-card-subtle p-3.5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs text-neutral-400">
+        <div className="bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl p-3.5 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs text-[#556159]">
             <span className="flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-neutral-300" />
+              <Database className="w-3.5 h-3.5 text-[#556159]" />
               Database
             </span>
             <StatusIndicator
@@ -117,61 +115,66 @@ export const HealthStatusCard: React.FC = () => {
               label={loading ? 'Checking' : isDbConnected ? 'Connected' : 'Disconnected'}
             />
           </div>
-          <div className="mt-2">
-            <p className="text-sm font-medium text-neutral-100">
-              {loading
-                ? 'Checking...'
-                : isDbConnected
-                ? 'Connected'
-                : 'Disconnected'}
-            </p>
+          <div className="mt-2 text-xs font-mono text-[#141C17]">
+            {loading ? 'Checking...' : data?.database?.status ? `status: ${data.database.status}` : 'Unknown'}
           </div>
         </div>
 
-        {/* Uptime */}
-        <div className="surface-card-subtle p-3.5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs text-neutral-400">
+        {/* Timestamp */}
+        <div className="bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl p-3.5 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs text-[#556159]">
             <span className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-neutral-300" />
-              Uptime
+              <Clock className="w-3.5 h-3.5 text-[#556159]" />
+              Last Checked
             </span>
-            {lastChecked && (
-              <span className="text-[10px] text-neutral-400 font-mono">
-                {lastChecked.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-              </span>
-            )}
           </div>
-          <div className="mt-2">
-            <p className="text-sm font-medium text-neutral-100 font-mono">
-              {data?.uptimeSeconds !== undefined ? `${data.uptimeSeconds}s active` : 'Unknown'}
-            </p>
+          <div className="mt-2 text-xs text-[#556159]">
+            {lastChecked ? lastChecked.toLocaleTimeString() : 'Not yet checked'}
           </div>
         </div>
       </div>
 
-      {/* Collapsible Technical Details */}
-      <div className="mt-4 pt-3 border-t border-neutral-800">
+      {/* Expandable Details Toggle */}
+      <div className="mt-4 pt-3 border-t border-[#E2E8E4]">
         <button
           onClick={() => setShowDetails(!showDetails)}
-          className="text-xs text-neutral-400 hover:text-neutral-200 flex items-center gap-1 transition-colors"
+          className="flex items-center gap-1.5 text-xs text-[#556159] hover:text-[#141C17] transition-colors cursor-pointer"
         >
-          {showDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-          <span>{showDetails ? 'Hide' : 'Show'} connection details</span>
+          {showDetails ? (
+            <>
+              <ChevronUp className="w-3.5 h-3.5" />
+              Hide configuration details
+            </>
+          ) : (
+            <>
+              <ChevronDown className="w-3.5 h-3.5" />
+              Show configuration details
+            </>
+          )}
         </button>
 
         {showDetails && (
-          <div className="mt-3 space-y-2">
-            <div className="text-xs text-neutral-400 flex items-center gap-2">
-              <span>Endpoint:</span>
-              <code className="text-neutral-200 font-mono bg-neutral-900 px-2 py-0.5 rounded border border-neutral-800">
-                {env.apiBaseUrl}/health
-              </code>
+          <div className="mt-3 p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8E4] text-xs font-mono space-y-1.5 text-[#556159]">
+            <div className="flex justify-between">
+              <span className="text-[#87938B]">API Base URL:</span>
+              <span className="text-[#141C17] break-all">{env.apiBaseUrl}</span>
             </div>
-            {data && (
-              <div className="p-3 rounded-md bg-neutral-950 border border-neutral-800 text-[11px] font-mono text-neutral-300 overflow-x-auto">
-                <pre>{JSON.stringify(data, null, 2)}</pre>
-              </div>
-            )}
+            <div className="flex justify-between">
+              <span className="text-[#87938B]">App Mode:</span>
+              <span className="text-[#141C17]">{env.mode}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#87938B]">Uptime:</span>
+              <span className="text-[#141C17]">
+                {data?.uptimeSeconds !== undefined ? `${Math.round(data.uptimeSeconds)}s` : 'N/A'}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#87938B]">Server Timestamp:</span>
+              <span className="text-[#141C17]">
+                {data?.timestamp ? new Date(data.timestamp).toLocaleString() : 'N/A'}
+              </span>
+            </div>
           </div>
         )}
       </div>

@@ -11,6 +11,8 @@ import {
   ChevronRight,
   Clock,
   Loader2,
+  AlertTriangle,
+  PieChart,
 } from 'lucide-react';
 import {
   notificationService,
@@ -20,7 +22,7 @@ import { NotificationsModal } from './NotificationsModal';
 import { NotificationDetailsModal } from './NotificationDetailsModal';
 
 interface NotificationBellProps {
-  onNavigateToTab?: (tab: 'overview' | 'transactions' | 'debts' | 'people') => void;
+  onNavigateToTab?: (tab: 'overview' | 'transactions' | 'debts' | 'people' | 'budgets') => void;
 }
 
 export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateToTab }) => {
@@ -131,6 +133,10 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTo
         return <UserPlus className="w-3.5 h-3.5 text-[#064E3B]" />;
       case 'friend_request_accepted':
         return <UserCheck className="w-3.5 h-3.5 text-[#059669]" />;
+      case 'budget_warning':
+        return <PieChart className="w-3.5 h-3.5 text-[#C26118]" />;
+      case 'budget_exceeded':
+        return <AlertTriangle className="w-3.5 h-3.5 text-[#C24141]" />;
       default:
         return <Bell className="w-3.5 h-3.5 text-[#4B5563]" />;
     }
@@ -149,11 +155,11 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTo
         }}
         title="Notifications"
         aria-label="Notifications"
-        className="relative p-2 rounded-lg text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6] border border-[#CBD5E1] transition-colors cursor-pointer"
+        className="relative p-2 rounded-xl text-[#556159] hover:text-[#141C17] hover:bg-[#EFF3F1] border border-[#E2E8E4] bg-white transition-colors cursor-pointer shadow-xs"
       >
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-2xs">
+          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C24141] text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -162,20 +168,20 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTo
       {/* Mobile Backdrop Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/20 z-40 sm:hidden"
+          className="fixed inset-0 bg-black/30 z-40 sm:hidden backdrop-blur-xs"
           onClick={() => setIsOpen(false)}
         />
       )}
 
       {/* Popover Dropdown Panel */}
       {isOpen && (
-        <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white border border-[#CBD5E1] rounded-xl shadow-xl z-50 flex flex-col overflow-hidden animate-fade-in max-h-[80vh]">
+        <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white border border-[#E2E8E4] rounded-2xl shadow-xl z-50 flex flex-col overflow-hidden animate-fade-in max-h-[80vh]">
           {/* Header */}
-          <div className="p-3.5 border-b border-[#E2E8F0] flex items-center justify-between">
+          <div className="p-3.5 border-b border-[#E2E8E4] bg-[#F8FAFC] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-[#111827]">Notifications</span>
+              <span className="text-xs font-bold text-[#141C17]">Notifications</span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F3EE] text-[#064E3B]">
+                <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
                   {unreadCount} new
                 </span>
               )}
@@ -186,7 +192,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTo
                 type="button"
                 onClick={handleMarkAllAsRead}
                 disabled={isLoading}
-                className="text-[11px] font-semibold text-[#064E3B] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                className="text-[11px] font-semibold text-[#1B6E4A] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50"
               >
                 <CheckCheck className="w-3 h-3" />
                 <span>Mark all read</span>
@@ -195,16 +201,16 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTo
           </div>
 
           {/* Quick List */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-[#F1F5F9]">
+          <div className="max-h-80 overflow-y-auto divide-y divide-[#EFF3F1]">
             {isLoading && notifications.length === 0 ? (
               <div className="p-8 text-center flex flex-col items-center justify-center space-y-2">
-                <Loader2 className="w-5 h-5 animate-spin text-[#064E3B]" />
-                <p className="text-xs text-[#6B7280]">Loading updates...</p>
+                <Loader2 className="w-5 h-5 animate-spin text-[#1B6E4A]" />
+                <p className="text-xs text-[#556159]">Loading updates...</p>
               </div>
             ) : notifications.length === 0 ? (
               <div className="p-8 text-center space-y-1.5">
-                <p className="text-xs font-semibold text-[#111827]">All caught up</p>
-                <p className="text-[11px] text-[#6B7280]">
+                <p className="text-xs font-semibold text-[#141C17]">All caught up</p>
+                <p className="text-[11px] text-[#556159]">
                   No notifications in the last 24 hours.
                 </p>
               </div>
@@ -213,35 +219,35 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTo
                 <div
                   key={notif.id}
                   onClick={() => handleNotificationClick(notif)}
-                  className={`p-3 flex items-start gap-2.5 transition-colors cursor-pointer ${
+                  className={`p-3.5 flex items-start gap-3 transition-colors cursor-pointer ${
                     notif.isRead
-                      ? 'hover:bg-[#F8FAF9]'
-                      : 'bg-[#F4F9F6] hover:bg-[#EBF5EF]'
+                      ? 'hover:bg-[#F8FAFC]'
+                      : 'bg-[#F8FAFC]/60 hover:bg-[#F8FAFC]'
                   }`}
                 >
-                  <div className="w-7 h-7 rounded-md bg-white border border-[#CBD5E1] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                  <div className="w-7 h-7 rounded-xl bg-white border border-[#E2E8E4] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                     {getNotificationIcon(notif.type)}
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
-                      <p className="text-xs font-bold text-[#111827] truncate">
+                      <p className="text-xs font-bold text-[#141C17] truncate">
                         {notif.title}
                       </p>
-                      <span className="text-[10px] text-[#9CA3AF] shrink-0 whitespace-nowrap flex items-center gap-0.5">
+                      <span className="text-[10px] text-[#8A958E] shrink-0 whitespace-nowrap flex items-center gap-0.5">
                         <Clock className="w-2.5 h-2.5" />
                         {formatRelativeTime(notif.createdAt)}
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-[#4B5563] mt-0.5 line-clamp-2 leading-relaxed">
+                    <p className="text-[11px] text-[#556159] mt-0.5 line-clamp-2 leading-relaxed">
                       {notif.message}
                     </p>
 
                     {!notif.isRead && (
-                      <div className="flex items-center gap-1 mt-1.5">
-                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#064E3B]" />
-                        <span className="text-[10px] font-semibold text-[#064E3B]">Unread</span>
+                      <div className="flex items-center gap-1.5 mt-1.5">
+                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#1B6E4A]" />
+                        <span className="text-[10px] font-semibold text-[#1B6E4A]">Unread</span>
                       </div>
                     )}
                   </div>
@@ -251,14 +257,14 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTo
           </div>
 
           {/* Footer */}
-          <div className="p-2 border-t border-[#E2E8F0] bg-[#F8FAF9] flex items-center justify-between text-xs">
+          <div className="p-2 border-t border-[#E2E8E4] bg-[#F8FAFC] flex items-center justify-between text-xs">
             <button
               type="button"
               onClick={() => {
                 setIsOpen(false);
                 setIsModalOpen(true);
               }}
-              className="w-full py-1.5 text-center font-semibold text-[#064E3B] hover:bg-white rounded-md border border-transparent hover:border-[#CBD5E1] transition-all cursor-pointer flex items-center justify-center gap-1"
+              className="w-full py-2 text-center font-semibold text-[#1B6E4A] hover:bg-white rounded-xl border border-transparent hover:border-[#E2E8E4] transition-all cursor-pointer flex items-center justify-center gap-1"
             >
               <span>View all notifications</span>
               <ChevronRight className="w-3.5 h-3.5" />

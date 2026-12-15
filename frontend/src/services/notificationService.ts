@@ -6,7 +6,9 @@ export type NotificationType =
   | 'expense_deleted'
   | 'repayment_recorded'
   | 'friend_request_received'
-  | 'friend_request_accepted';
+  | 'friend_request_accepted'
+  | 'budget_warning'
+  | 'budget_exceeded';
 
 export interface NotificationItem {
   id: string;

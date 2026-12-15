@@ -97,22 +97,22 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
       <div
-        className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-[#CBD5E1] overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-[#E2E8E4] overflow-hidden flex flex-col max-h-[90vh] text-[#141C17]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="send-request-title"
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F8FAF9]">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[#E8F3EE] flex items-center justify-center text-[#064E3B]">
+        <div className="px-6 py-4.5 border-b border-[#E2E8E4] flex items-center justify-between bg-[#F8FAFC]">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#EAF7EE] flex items-center justify-center text-[#1B6E4A]">
               <UserPlus className="w-4 h-4" />
             </div>
             <div>
-              <h3 id="send-request-title" className="text-sm font-bold text-[#111827]">
+              <h3 id="send-request-title" className="text-sm font-bold text-[#141C17]">
                 Send Friend Request
               </h3>
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="text-[11px] text-[#556159]">
                 Search registered BucksBunny users by username
               </p>
             </div>
@@ -120,7 +120,7 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-[#9CA3AF] hover:text-[#111827] rounded-md transition-colors cursor-pointer"
+            className="p-1.5 text-[#8A958E] hover:text-[#141C17] hover:bg-[#EFF3F1] rounded-xl transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -128,12 +128,12 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
         </div>
 
         {/* Search Input */}
-        <div className="p-5 border-b border-[#E2E8F0] space-y-2">
-          <label htmlFor="user-search-input" className="block text-xs font-semibold text-[#374151]">
+        <div className="p-5 border-b border-[#E2E8E4] space-y-2">
+          <label htmlFor="user-search-input" className="block text-xs font-semibold text-[#141C17]">
             Username
           </label>
           <div className="relative">
-            <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#8A958E] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               id="user-search-input"
               type="text"
@@ -141,20 +141,20 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="e.g. rahul, ananya, mohan"
-              className="w-full pl-9 pr-8 py-2 text-sm text-[#111827] placeholder-[#9CA3AF] bg-white border border-[#CBD5E1] rounded-lg focus:outline-none focus:border-[#064E3B] font-medium"
+              className="w-full pl-9 pr-9 py-2.5 text-sm text-[#141C17] placeholder-[#8A958E] bg-white border border-[#D5DDD8] rounded-xl shadow-2xs focus:outline-none focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15 font-medium"
             />
             {isSearching && (
-              <Loader2 className="w-4 h-4 animate-spin text-[#064E3B] absolute right-3 top-1/2 -translate-y-1/2" />
+              <Loader2 className="w-4 h-4 animate-spin text-[#1B6E4A] absolute right-3.5 top-1/2 -translate-y-1/2" />
             )}
           </div>
-          <p className="text-[11px] text-[#6B7280]">
+          <p className="text-[11px] text-[#556159]">
             Enter at least 2 characters to search for registered accounts.
           </p>
         </div>
 
         {/* Error Notification */}
         {error && (
-          <div className="mx-5 mt-4 p-3 bg-[#FDF2F2] border border-[#F3B7B7] rounded-lg text-xs text-[#C24141] flex items-center gap-2">
+          <div className="mx-5 mt-4 p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-xl text-xs text-[#C24141] flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 text-[#C24141]" />
             <span>{error}</span>
           </div>
@@ -163,13 +163,13 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
         {/* Results Area */}
         <div className="p-5 flex-1 overflow-y-auto space-y-2.5 min-h-[160px]">
           {isSearching ? (
-            <div className="py-8 text-center flex flex-col items-center justify-center space-y-2 text-[#6B7280]">
-              <Loader2 className="w-5 h-5 animate-spin text-[#064E3B]" />
+            <div className="py-8 text-center flex flex-col items-center justify-center space-y-2 text-[#556159]">
+              <Loader2 className="w-5 h-5 animate-spin text-[#1B6E4A]" />
               <p className="text-xs">Searching registered users...</p>
             </div>
           ) : results.length > 0 ? (
             <div className="space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#556159]">
                 Matching Accounts ({results.length})
               </span>
               {results.map((user) => {
@@ -177,33 +177,33 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
                 return (
                   <div
                     key={user.id}
-                    className="p-3 bg-[#F8FAF9] border border-[#E2E8F0] rounded-xl flex items-center justify-between gap-3 hover:border-[#CBD5E1] transition-colors"
+                    className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex items-center justify-between gap-3 hover:border-[#D1C9BD] transition-colors"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-full bg-[#E8F3EE] border border-[#A7F3D0] flex items-center justify-center text-xs font-bold text-[#064E3B]">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-[#EAF7EE] border border-[#CDEED6] flex items-center justify-center text-xs font-bold text-[#1B6E4A]">
                         {getInitials(user.name || user.username)}
                       </div>
                       <div>
-                        <div className="text-sm font-bold text-[#111827]">
+                        <div className="text-sm font-bold text-[#141C17]">
                           {user.name || user.username}
                         </div>
-                        <div className="text-[11px] text-[#6B7280]">
+                        <div className="text-[11px] text-[#556159]">
                           @{user.username}
                         </div>
                       </div>
                     </div>
                     {user.isFriend ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#E8F5EC] text-[#064E3B] text-xs font-semibold rounded-lg border border-[#A7D7B9]">
-                        <UserCheck className="w-3.5 h-3.5 text-[#059669]" />
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EAF7EE] text-[#1B6E4A] text-xs font-semibold rounded-lg border border-[#CDEED6]">
+                        <UserCheck className="w-3.5 h-3.5 text-[#1B6E4A]" />
                         <span>Already Friends</span>
                       </span>
                     ) : user.isPendingOutgoing ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FEF3C7] text-[#92400E] text-xs font-semibold rounded-lg border border-[#FDE68A]">
-                        <Clock className="w-3.5 h-3.5 text-[#D97706]" />
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FFFBEB] text-[#B86200] text-xs font-semibold rounded-lg border border-[#FAD9B5]">
+                        <Clock className="w-3.5 h-3.5 text-[#B86200]" />
                         <span>Request Sent</span>
                       </span>
                     ) : user.isPendingIncoming ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#EFF6FF] text-[#1E40AF] text-xs font-semibold rounded-lg border border-[#BFDBFE]">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EAF4FB] text-[#2563EB] text-xs font-semibold rounded-lg border border-[#BEDCF5]">
                         <UserCheck className="w-3.5 h-3.5 text-[#2563EB]" />
                         <span>Request Pending</span>
                       </span>
@@ -212,7 +212,7 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
                         type="button"
                         disabled={isSending}
                         onClick={() => handleSendRequest(user)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs font-semibold rounded-xl transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
                       >
                         {isSending ? (
                           <>
@@ -232,15 +232,15 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
               })}
             </div>
           ) : hasSearched ? (
-            <div className="py-8 text-center space-y-1 text-[#6B7280]">
-              <p className="text-xs font-semibold text-[#374151]">No registered users found</p>
+            <div className="py-8 text-center space-y-1 text-[#556159]">
+              <p className="text-xs font-semibold text-[#141C17]">No registered users found</p>
               <p className="text-[11px]">
                 No verified accounts matched your search for "{query}".
               </p>
             </div>
           ) : (
-            <div className="py-8 text-center space-y-1 text-[#6B7280]">
-              <p className="text-xs font-medium text-[#4B5563]">
+            <div className="py-8 text-center space-y-1 text-[#556159]">
+              <p className="text-xs font-medium text-[#141C17]">
                 Connect with friends on BucksBunny
               </p>
               <p className="text-[11px] max-w-xs mx-auto">
@@ -251,11 +251,11 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-[#E2E8F0] bg-[#F8FAF9] flex justify-end">
+        <div className="px-6 py-3.5 border-t border-[#E2E8E4] bg-[#F8FAFC] flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-[#4B5563] hover:text-[#111827] bg-white border border-[#CBD5E1] rounded-lg transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-[#556159] hover:text-[#141C17] bg-white border border-[#E2E8E4] rounded-xl transition-colors cursor-pointer shadow-xs"
           >
             Close
           </button>

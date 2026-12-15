@@ -6,9 +6,11 @@ export type NotificationType =
   | 'expense_deleted'
   | 'repayment_recorded'
   | 'friend_request_received'
-  | 'friend_request_accepted';
+  | 'friend_request_accepted'
+  | 'budget_warning'
+  | 'budget_exceeded';
 
-export type RelatedEntityType = 'expense' | 'friend_request' | 'repayment' | 'user' | 'other';
+export type RelatedEntityType = 'expense' | 'friend_request' | 'repayment' | 'user' | 'budget' | 'other';
 
 export interface INotification extends Document {
   recipientUserId: mongoose.Types.ObjectId;
@@ -48,6 +50,8 @@ const NotificationSchema = new Schema<INotification>(
         'repayment_recorded',
         'friend_request_received',
         'friend_request_accepted',
+        'budget_warning',
+        'budget_exceeded',
       ],
       required: [true, 'Notification type is required'],
     },
@@ -65,7 +69,7 @@ const NotificationSchema = new Schema<INotification>(
     },
     relatedEntityType: {
       type: String,
-      enum: ['expense', 'friend_request', 'repayment', 'user', 'other'],
+      enum: ['expense', 'friend_request', 'repayment', 'user', 'budget', 'other'],
       default: 'other',
     },
     relatedEntityId: {

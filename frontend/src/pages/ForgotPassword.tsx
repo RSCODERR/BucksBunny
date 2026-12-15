@@ -62,26 +62,26 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
   };
 
   return (
-    <div className="min-h-[calc(100vh-72px)] w-full flex items-center justify-center py-12 px-4 sm:px-6 bg-[#F7F8F5]">
-      <div className="w-full max-w-[440px] bg-white border border-[#E1E6E1] rounded-lg shadow-sm p-7 sm:p-9 space-y-7">
+    <div className="min-h-[calc(100vh-72px)] w-full flex items-center justify-center py-12 px-4 sm:px-6 bg-[#F6F8F7]">
+      <div className="w-full max-w-[440px] bg-white border border-[#E2E8E4] rounded-2xl shadow-xs p-7 sm:p-9 space-y-6 text-[#141C17]">
         {/* Top Header and Logo */}
-        <div className="space-y-3.5">
+        <div className="space-y-3">
           <div className="flex items-center gap-3">
             <img
               src="/logo.png"
               alt="BucksBunny"
               className="h-9 w-9 object-contain"
             />
-            <span className="font-bold text-xl text-[#17211D] tracking-tight">
+            <span className="font-bold text-xl text-[#141C17] tracking-tight">
               BucksBunny
             </span>
           </div>
 
-          <div className="space-y-1.5">
-            <h1 className="text-2xl sm:text-[28px] font-bold text-[#17211D] tracking-tight">
+          <div className="space-y-1">
+            <h1 className="text-2xl sm:text-[28px] font-bold text-[#141C17] tracking-tight">
               Forgot password?
             </h1>
-            <p className="text-base text-[#66716B]">
+            <p className="text-sm text-[#556159]">
               Enter the email address registered with your account. We will send you a 6-digit code to reset your password.
             </p>
           </div>
@@ -91,12 +91,12 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
         {serverError && (
           <div
             role="alert"
-            className="p-3.5 bg-[#FDF2F2] border border-[#F3B7B7] rounded-[4px] text-sm text-[#C24141] flex items-start gap-2.5"
+            className="p-3.5 bg-[#FEF2F2] border border-[#FECACA] rounded-xl text-sm text-[#C24141] flex items-start gap-2.5"
           >
             <AlertCircle className="w-4.5 h-4.5 text-[#C24141] shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="font-semibold">Request failed</p>
-              <p className="mt-0.5 text-[#66716B]">{serverError}</p>
+              <p className="font-semibold text-[#A63523]">Request failed</p>
+              <p className="mt-0.5 text-[#556159]">{serverError}</p>
             </div>
           </div>
         )}
@@ -105,20 +105,20 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
         {successMessage && (
           <div
             role="status"
-            className="p-3.5 bg-[#E8F5EC] border border-[#A6DEC0] rounded-[4px] text-sm text-[#064E3B] flex items-start gap-2.5"
+            className="p-3.5 bg-[#EAF7EE] border border-[#CDEED6] rounded-xl text-sm text-[#1B6E4A] flex items-start gap-2.5"
           >
-            <CheckCircle2 className="w-4.5 h-4.5 text-[#16A765] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-4.5 h-4.5 text-[#1B6E4A] shrink-0 mt-0.5" />
             <div className="flex-1">
               <p className="font-semibold">Reset code sent</p>
-              <p className="mt-0.5 text-[#66716B]">{successMessage}</p>
+              <p className="mt-0.5 text-[#556159]">{successMessage}</p>
             </div>
           </div>
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} noValidate className="space-y-5">
-          <div className="space-y-2">
-            <label htmlFor="reset-email" className="block text-sm font-semibold text-[#17211D]">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="reset-email" className="block text-xs font-semibold uppercase tracking-wider text-[#141C17]">
               Email address
             </label>
             <div className="relative">
@@ -139,43 +139,45 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
                 placeholder="name@example.com"
                 aria-invalid={touched && !!error}
                 aria-describedby={error ? 'email-error' : undefined}
-                className={`w-full h-11 px-3.5 text-base bg-white border rounded-[4px] text-[#17211D] placeholder:text-[#9BA39E] transition-colors focus:outline-none disabled:bg-[#F7F8F5] disabled:cursor-not-allowed ${
+                className={`w-full h-11 px-3.5 text-sm bg-white border rounded-xl text-[#141C17] placeholder:text-[#8A958E] shadow-2xs transition-colors focus:outline-none disabled:bg-[#EFF3F1] disabled:cursor-not-allowed ${
                   touched && error
-                    ? 'border-[#C24141] focus:border-[#C24141] focus:ring-1 focus:ring-[#C24141]'
-                    : 'border-[#E1E6E1] focus:border-[#16A765] focus:ring-1 focus:ring-[#16A765]'
+                    ? 'border-[#C24141] focus:border-[#C24141] focus:ring-2 focus:ring-[#C24141]/15'
+                    : 'border-[#D5DDD8] focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15'
                 }`}
               />
             </div>
             {touched && error && (
-              <p id="email-error" className="text-sm text-[#C24141]">
+              <p id="email-error" className="text-xs text-[#C24141]">
                 {error}
               </p>
             )}
           </div>
 
-          <button
-            type="submit"
-            disabled={isLoading || !!successMessage}
-            className="w-full h-11 px-4 bg-[#064E3B] hover:bg-[#043629] text-white text-base font-semibold rounded-[4px] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#16A765] focus:ring-offset-1 cursor-pointer shadow-xs"
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="w-4.5 h-4.5 animate-spin" />
-                <span>Sending code...</span>
-              </>
-            ) : (
-              <span>Send Reset Code</span>
-            )}
-          </button>
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={isLoading || !!successMessage}
+              className="w-full h-11 px-4 bg-[#1B6E4A] hover:bg-[#145639] text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4.5 h-4.5 animate-spin" />
+                  <span>Sending code...</span>
+                </>
+              ) : (
+                <span>Send Reset Code</span>
+              )}
+            </button>
+          </div>
         </form>
 
         {/* Footer Navigation */}
-        <div className="pt-2 border-t border-[#F0F2EE] text-center">
+        <div className="pt-2 border-t border-[#E2E8E4] text-center">
           {onNavigateToSignIn && (
             <button
               type="button"
               onClick={onNavigateToSignIn}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#17211D] hover:text-[#064E3B] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#141C17] hover:text-[#1B6E4A] transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Sign In</span>

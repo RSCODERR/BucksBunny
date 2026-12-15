@@ -168,78 +168,77 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
   const getChannelIcon = (channel: string) => {
     const lower = channel.toLowerCase();
     if (lower.includes('upi') || lower.includes('google') || lower.includes('phonepe') || lower.includes('paytm')) {
-      return <Smartphone className="w-3.5 h-3.5 text-[#059669]" />;
+      return <Smartphone className="w-3.5 h-3.5 text-[#1B6E4A]" />;
     }
     if (lower.includes('bank') || lower.includes('transfer')) {
-      return <Building2 className="w-3.5 h-3.5 text-[#2563EB]" />;
+      return <Building2 className="w-3.5 h-3.5 text-[#1E6EA7]" />;
     }
     if (lower.includes('cash')) {
-      return <Banknote className="w-3.5 h-3.5 text-[#D97706]" />;
+      return <Banknote className="w-3.5 h-3.5 text-[#B87A00]" />;
     }
-    return <CreditCard className="w-3.5 h-3.5 text-[#4B5563]" />;
+    return <CreditCard className="w-3.5 h-3.5 text-[#556159]" />;
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6 text-[#111827]">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6 text-[#141C17]">
       {/* Page Title & Add Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#E2E8E4]">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#141C17] tracking-tight">
             Debts & Dues
-          </h2>
-          <p className="text-xs text-[#6B7280] mt-0.5">
-            Settlement ledgers, partial repayments, and mutual audit balance tracking
+          </h1>
+          <p className="text-xs sm:text-sm font-medium text-[#7A867E] mt-0.5">
+            Settlement ledgers, repayments, and mutual balance tracking.
           </p>
         </div>
 
         <button
           type="button"
           onClick={onOpenAddExpense}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer shadow-xs self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer shadow-xs self-start sm:self-auto"
         >
-          <Plus className="w-4 h-4" />
-          <span>Add Expense</span>
+          <Plus className="w-4 h-4 stroke-[2.5]" />
+          <span>Add expense</span>
         </button>
       </div>
 
       {/* Toast Notification */}
       {successToast && (
-        <div className="p-3.5 bg-[#E8F5EC] border border-[#A6DEC0] rounded-xl text-xs font-semibold text-[#064E3B] flex items-center gap-2 shadow-xs">
-          <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
+        <div className="p-3.5 bg-[#EAF7EE] border border-[#CDEED6] rounded-xl text-xs font-semibold text-[#1B6E4A] flex items-center gap-2 shadow-2xs">
+          <CheckCircle2 className="w-4 h-4 text-[#1B6E4A] shrink-0" />
           <span>{successToast}</span>
         </div>
       )}
 
-
       {/* Error Alert */}
       {error && (
-        <div className="p-3.5 bg-[#FDF2F2] border border-[#F3B7B7] rounded-xl text-xs text-[#C24141] flex items-center gap-2">
+        <div className="p-3.5 bg-[#FEF2F2] border border-[#FECACA] rounded-xl text-xs text-[#C24141] flex items-center gap-2 shadow-2xs">
           <AlertCircle className="w-4 h-4 text-[#C24141] shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Top Summary Cards */}
+      {/* Top Summary Cards (UXpilot aesthetic) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Card 1: Owed to Me */}
-        <div className="p-4 sm:p-5 bg-white border border-[#CBD5E1] rounded-xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-5 bg-white border border-[#E2E8E4] rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[#CBD5D0] transition-colors">
           <div className="flex items-start gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center text-[#059669] shrink-0">
-              <ArrowDownLeft className="w-5 h-5" />
+            <div className="w-11 h-11 rounded-xl bg-[#EAF7EE] border border-[#CDEED6] flex items-center justify-center text-[#1B6E4A] shrink-0 shadow-2xs">
+              <ArrowDownLeft className="w-5 h-5 rotate-180" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-[#111827]">Owed to Me</h3>
-              <p className="text-xs text-[#6B7280] mt-0.5 leading-relaxed">
-                Outstanding money friends and colleagues need to return
+              <h3 className="text-sm font-bold text-[#141C17]">Owed to You</h3>
+              <p className="text-xs text-[#7A867E] mt-0.5 leading-relaxed">
+                Outstanding money friends need to return
               </p>
             </div>
           </div>
-          <div className="flex sm:flex-col items-baseline sm:items-end justify-between sm:justify-center pt-2 sm:pt-0 border-t sm:border-t-0 border-[#F1F5F9] shrink-0">
-            <span className="text-xl sm:text-2xl font-mono font-extrabold text-[#111827]">
-              ₹{totalOwedToMe.toFixed(2)}
+          <div className="flex sm:flex-col items-baseline sm:items-end justify-between sm:justify-center pt-2 sm:pt-0 border-t sm:border-t-0 border-[#EDF1EF] shrink-0">
+            <span className="text-2xl sm:text-[28px] font-mono font-extrabold text-[#1B6E4A]">
+              +₹{totalOwedToMe.toFixed(2)}
             </span>
             <div className="sm:mt-1">
-              <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] px-2 py-0.5 rounded whitespace-nowrap">
+              <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4] px-2.5 py-0.5 rounded-lg whitespace-nowrap">
                 {owedToMe.length} {owedToMe.length === 1 ? 'BALANCE' : 'BALANCES'}
               </span>
             </div>
@@ -247,24 +246,24 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
         </div>
 
         {/* Card 2: I Owe */}
-        <div className="p-4 sm:p-5 bg-white border border-[#CBD5E1] rounded-xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-5 bg-white border border-[#E2E8E4] rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[#CBD5D0] transition-colors">
           <div className="flex items-start gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[#DC2626] shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[#C24141] shrink-0 shadow-2xs">
               <ArrowUpRight className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-[#111827]">I Owe</h3>
-              <p className="text-xs text-[#6B7280] mt-0.5 leading-relaxed">
-                Pending liabilities you need to return
+              <h3 className="text-sm font-bold text-[#141C17]">You Owe</h3>
+              <p className="text-xs text-[#7A867E] mt-0.5 leading-relaxed">
+                Pending liabilities you need to settle
               </p>
             </div>
           </div>
-          <div className="flex sm:flex-col items-baseline sm:items-end justify-between sm:justify-center pt-2 sm:pt-0 border-t sm:border-t-0 border-[#F1F5F9] shrink-0">
-            <span className="text-xl sm:text-2xl font-mono font-extrabold text-[#DC2626]">
-              ₹{totalIOwe.toFixed(2)}
+          <div className="flex sm:flex-col items-baseline sm:items-end justify-between sm:justify-center pt-2 sm:pt-0 border-t sm:border-t-0 border-[#EDF1EF] shrink-0">
+            <span className="text-2xl sm:text-[28px] font-mono font-extrabold text-[#C24141]">
+              -₹{totalIOwe.toFixed(2)}
             </span>
             <div className="sm:mt-1">
-              <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] px-2 py-0.5 rounded whitespace-nowrap">
+              <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4] px-2.5 py-0.5 rounded-lg whitespace-nowrap">
                 {iOwe.length} {iOwe.length === 1 ? 'BALANCE' : 'BALANCES'}
               </span>
             </div>
@@ -273,83 +272,91 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
       </div>
 
       {/* Main Two-Column Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left Column (8 cols): Owed to Me */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Column (7 cols): Owed to Me */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#4B5563]">
+          <div className="flex items-center justify-between px-1">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#7A867E]">
               RECEIVABLES (OWED TO ME)
             </h4>
-            <span className="text-xs font-medium text-[#6B7280]">
+            <span className="text-xs font-medium text-[#7A867E]">
               {owedToMe.length} active ledger items
             </span>
           </div>
 
           {isLoading ? (
-            <div className="p-8 text-center flex flex-col items-center justify-center space-y-2 bg-white border border-[#CBD5E1] rounded-xl">
-              <Loader2 className="w-5 h-5 animate-spin text-[#064E3B]" />
-              <p className="text-xs text-[#6B7280]">Loading ledger balances...</p>
+            <div className="p-8 text-center flex flex-col items-center justify-center space-y-2 bg-white border border-[#E2E8E4] rounded-2xl">
+              <Loader2 className="w-5 h-5 animate-spin text-[#1B6E4A]" />
+              <p className="text-xs text-[#7A867E]">Loading ledger balances...</p>
             </div>
           ) : owedToMe.length === 0 ? (
-            <div className="p-8 bg-white border border-[#CBD5E1] rounded-xl text-center space-y-2 shadow-xs">
-              <CheckCircle2 className="w-8 h-8 text-[#059669] mx-auto" />
-              <h5 className="text-sm font-bold text-[#111827]">No one owes you money</h5>
-              <p className="text-xs text-[#6B7280]">
+            <div className="p-8 bg-white border border-[#E2E8E4] rounded-2xl text-center space-y-2 shadow-xs">
+              <CheckCircle2 className="w-8 h-8 text-[#1B6E4A] mx-auto" />
+              <h5 className="text-sm font-bold text-[#141C17]">No one owes you money</h5>
+              <p className="text-xs text-[#7A867E]">
                 All friend shares and split expenses are settled up.
               </p>
             </div>
           ) : (
-            owedToMe.map((debt) => {
+            owedToMe.map((debt, idx) => {
               const initialAmt = debt.initialAmountInRupees || debt.amountInRupees;
               const paidAmt = debt.totalPaidInRupees || 0;
               const isPartiallyRepaid = paidAmt > 0;
               const percentageRepaid =
                 initialAmt > 0 ? Math.min(100, Math.round((paidAmt / initialAmt) * 100)) : 0;
 
+              const pastelAvatars = [
+                'bg-[#EBF5FB] text-[#1E6EA7]',
+                'bg-[#EAF7EE] text-[#1B6E4A]',
+                'bg-[#FFFBEB] text-[#B87A00]',
+                'bg-[#F1F5F9] text-[#334155]',
+              ];
+              const avatarClass = pastelAvatars[idx % pastelAvatars.length];
+
               return (
                 <div
                   key={debt.id}
-                  className="p-4 sm:p-5 bg-white border border-[#CBD5E1] rounded-xl shadow-xs space-y-3.5 hover:border-[#94A3B8] transition-colors"
+                  className="p-5 bg-white border border-[#E2E8E4] rounded-2xl shadow-xs space-y-3.5 hover:border-[#CBD5D0] transition-colors"
                 >
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-[#E8F3EE] border border-[#A7F3D0] flex items-center justify-center text-xs font-bold text-[#064E3B] shrink-0">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className={`w-10 h-10 rounded-full ${avatarClass} flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs`}>
                         {getInitials(debt.debtorName)}
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-bold text-[#111827]">
+                          <h4 className="text-sm font-bold text-[#141C17] truncate">
                             {debt.debtorName}
                           </h4>
                           {isPartiallyRepaid ? (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
                               Partially Repaid
                             </span>
                           ) : (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A]">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[#FFFBEB] text-[#B87A00] border border-[#FCE6BE]">
                               Unsettled
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-[#6B7280] mt-0.5">
+                        <p className="text-xs text-[#7A867E] mt-0.5 truncate">
                           Origin: {debt.notes || 'Shared split expense'}
                         </p>
                       </div>
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] block whitespace-nowrap">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A867E] block whitespace-nowrap">
                         REMAINING DUE
                       </span>
-                      <span className="text-base sm:text-lg font-mono font-extrabold text-[#059669] whitespace-nowrap">
-                        ₹{debt.amountInRupees.toFixed(2)}
+                      <span className="text-base sm:text-lg font-mono font-extrabold text-[#1B6E4A] whitespace-nowrap">
+                        +₹{debt.amountInRupees.toFixed(2)}
                       </span>
                     </div>
                   </div>
 
                   {/* Summary context */}
-                  <p className="text-xs text-[#4B5563]">
+                  <p className="text-xs text-[#556159]">
                     {isPartiallyRepaid
                       ? `Original total ₹${initialAmt.toFixed(2)}. Received ₹${paidAmt.toFixed(2)} in partial settlements.`
                       : `Awaiting full settlement of ₹${debt.amountInRupees.toFixed(2)}.`}
@@ -358,13 +365,13 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                   {/* Progress Bar for Partial Repayment */}
                   {isPartiallyRepaid && (
                     <div className="space-y-1.5 pt-1">
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-[#6B7280]">
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-[#7A867E]">
                         <span>Repaid: ₹{paidAmt.toFixed(2)} ({percentageRepaid}%)</span>
                         <span>Total Split: ₹{initialAmt.toFixed(2)}</span>
                       </div>
-                      <div className="w-full h-2 bg-[#F1F5F9] rounded-full overflow-hidden border border-[#E2E8F0]">
+                      <div className="w-full h-2 bg-[#EFF3F1] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#059669] rounded-full transition-all duration-300"
+                          className="h-full bg-[#1B6E4A] rounded-full transition-all duration-300"
                           style={{ width: `${percentageRepaid}%` }}
                         />
                       </div>
@@ -372,8 +379,8 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                   )}
 
                   {/* Footer actions */}
-                  <div className="pt-2 border-t border-[#F1F5F9] flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-1 text-[#6B7280]">
+                  <div className="pt-2 border-t border-[#EDF1EF] flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-1 text-[#7A867E]">
                       <Clock className="w-3.5 h-3.5" />
                       <span>
                         {debt.dueDate
@@ -388,17 +395,17 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                       <button
                         type="button"
                         onClick={() => setFilterQuery(debt.debtorName)}
-                        className="px-2.5 py-1 text-xs font-semibold text-[#374151] bg-white border border-[#CBD5E1] hover:bg-gray-50 rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+                        className="px-3 py-1.5 text-xs font-semibold text-[#556159] bg-white border border-[#E2E8E4] hover:bg-[#F8FAFC] rounded-xl transition-colors cursor-pointer flex items-center gap-1"
                       >
-                        <History className="w-3 h-3 text-[#6B7280]" />
-                        <span>View History</span>
+                        <History className="w-3 h-3 text-[#7A867E]" />
+                        <span>History</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => handleOpenRepaymentModal(debt)}
-                        className="px-3 py-1 text-xs font-bold text-[#064E3B] bg-[#E8F3EE] hover:bg-[#D5EADB] border border-[#A7D7B9] rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+                        className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#18231E] hover:bg-[#283730] rounded-xl transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
                       >
-                        <Check className="w-3.5 h-3.5 text-[#064E3B]" />
+                        <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>Record Repayment</span>
                       </button>
                     </div>
@@ -409,83 +416,90 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
           )}
         </div>
 
-        {/* Right Column (5 cols): I Owe & Guarantee */}
+        {/* Right Column (5 cols): I Owe & Payables */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#4B5563]">
+          <div className="flex items-center justify-between px-1">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#7A867E]">
               PAYABLES (I OWE)
             </h4>
-            <span className="text-xs font-medium text-[#6B7280]">
+            <span className="text-xs font-medium text-[#7A867E]">
               {iOwe.length} liabilities
             </span>
           </div>
 
           {isLoading ? (
-            <div className="p-8 text-center flex flex-col items-center justify-center space-y-2 bg-white border border-[#CBD5E1] rounded-xl">
-              <Loader2 className="w-5 h-5 animate-spin text-[#064E3B]" />
-              <p className="text-xs text-[#6B7280]">Loading pending payables...</p>
+            <div className="p-8 text-center flex flex-col items-center justify-center space-y-2 bg-white border border-[#E2E8E4] rounded-2xl">
+              <Loader2 className="w-5 h-5 animate-spin text-[#1B6E4A]" />
+              <p className="text-xs text-[#7A867E]">Loading pending payables...</p>
             </div>
           ) : iOwe.length === 0 ? (
-            <div className="p-8 bg-white border border-[#CBD5E1] rounded-xl text-center space-y-2 shadow-xs">
-              <CheckCircle2 className="w-8 h-8 text-[#059669] mx-auto" />
-              <h5 className="text-sm font-bold text-[#111827]">You owe nothing</h5>
-              <p className="text-xs text-[#6B7280]">
+            <div className="p-8 bg-white border border-[#E2E8E4] rounded-2xl text-center space-y-2 shadow-xs">
+              <CheckCircle2 className="w-8 h-8 text-[#1B6E4A] mx-auto" />
+              <h5 className="text-sm font-bold text-[#141C17]">You owe nothing</h5>
+              <p className="text-xs text-[#7A867E]">
                 All shared bills you were liable for are settled.
               </p>
             </div>
           ) : (
-            iOwe.map((debt) => {
+            iOwe.map((debt, idx) => {
+              const pastelAvatars = [
+                'bg-[#FEF2F2] text-[#C24141]',
+                'bg-[#F1F5F9] text-[#334155]',
+                'bg-[#FFFBEB] text-[#B87A00]',
+              ];
+              const avatarClass = pastelAvatars[idx % pastelAvatars.length];
+
               return (
                 <div
                   key={debt.id}
-                  className="p-4 sm:p-5 bg-white border border-[#CBD5E1] rounded-xl shadow-xs space-y-3.5 hover:border-[#94A3B8] transition-colors"
+                  className="p-5 bg-white border border-[#E2E8E4] rounded-2xl shadow-xs space-y-3.5 hover:border-[#CBD5D0] transition-colors"
                 >
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-xs font-bold text-[#DC2626] shrink-0">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className={`w-10 h-10 rounded-full ${avatarClass} flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs`}>
                         {getInitials(debt.creditorName)}
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-bold text-[#111827]">
+                          <h4 className="text-sm font-bold text-[#141C17] truncate">
                             {debt.creditorName}
                           </h4>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[#FEF2F2] text-[#C24141] border border-[#FECACA]">
                             Unsettled
                           </span>
                         </div>
-                        <p className="text-xs text-[#6B7280] mt-0.5">
+                        <p className="text-xs text-[#7A867E] mt-0.5 truncate">
                           Origin: {debt.notes || 'Shared invoice split'}
                         </p>
                       </div>
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] block whitespace-nowrap">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A867E] block whitespace-nowrap">
                         YOU PAY
                       </span>
-                      <span className="text-base sm:text-lg font-mono font-extrabold text-[#DC2626] whitespace-nowrap">
-                        ₹{debt.amountInRupees.toFixed(2)}
+                      <span className="text-base sm:text-lg font-mono font-extrabold text-[#C24141] whitespace-nowrap">
+                        -₹{debt.amountInRupees.toFixed(2)}
                       </span>
                     </div>
                   </div>
 
                   {/* Actions */}
-                  <div className="pt-2 border-t border-[#F1F5F9] flex flex-wrap items-center justify-end gap-2">
+                  <div className="pt-2 border-t border-[#EDF1EF] flex flex-wrap items-center justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setFilterQuery(debt.creditorName)}
-                      className="px-3 py-1.5 text-xs font-semibold text-[#374151] bg-white border border-[#CBD5E1] hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
+                      className="px-3 py-1.5 text-xs font-semibold text-[#556159] bg-white border border-[#E2E8E4] hover:bg-[#F8FAFC] rounded-xl transition-colors cursor-pointer"
                     >
-                      View Details
+                      History
                     </button>
                     <button
                       type="button"
                       onClick={() => handleOpenRepaymentModal(debt)}
-                      className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#064E3B] hover:bg-[#04392B] rounded-lg transition-colors cursor-pointer shadow-xs flex items-center gap-1.5"
+                      className="px-4 py-1.5 text-xs font-bold text-white bg-[#18231E] hover:bg-[#283730] rounded-xl transition-colors cursor-pointer shadow-xs flex items-center gap-1.5"
                     >
-                      <Check className="w-3.5 h-3.5" />
+                      <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                       <span>Settle Up</span>
                     </button>
                   </div>
@@ -493,19 +507,18 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
               );
             })
           )}
-
         </div>
       </div>
 
       {/* Repayment Audit Log Section */}
-      <div className="bg-white border border-[#CBD5E1] rounded-xl shadow-xs overflow-hidden space-y-0">
+      <div className="bg-white border border-[#E2E8E4] rounded-2xl shadow-xs overflow-hidden space-y-0 hover:border-[#CBD5D0] transition-colors">
         {/* Audit Log Header */}
-        <div className="p-4 sm:p-5 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 border-b border-[#EDF1EF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-[#111827]">
+            <h3 className="text-base font-bold text-[#141C17]">
               Repayment Audit Log
             </h3>
-            <p className="text-xs text-[#6B7280] mt-0.5">
+            <p className="text-xs text-[#7A867E] mt-0.5">
               Chronological ledger verification of adjustments and settlements
             </p>
           </div>
@@ -514,10 +527,10 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
             <button
               type="button"
               onClick={() => setShowFilterBar(!showFilterBar)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors cursor-pointer flex items-center gap-1.5 ${
                 showFilterBar || filterQuery
-                  ? 'bg-[#E8F3EE] text-[#064E3B] border-[#A7D7B9]'
-                  : 'bg-white text-[#374151] border-[#CBD5E1] hover:bg-gray-50'
+                  ? 'bg-[#18231E] text-white border-[#18231E]'
+                  : 'bg-[#F8FAFC] text-[#556159] border-[#E2E8E4] hover:bg-[#EFF3F1]'
               }`}
             >
               <Filter className="w-3.5 h-3.5" />
@@ -527,9 +540,9 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
               type="button"
               disabled={repayments.length === 0}
               onClick={handleExportCSV}
-              className="px-3 py-1.5 text-xs font-semibold text-[#374151] bg-white border border-[#CBD5E1] hover:bg-gray-50 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+              className="px-3 py-1.5 text-xs font-semibold text-[#556159] bg-white border border-[#E2E8E4] hover:bg-[#F8FAFC] rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
             >
-              <Download className="w-3.5 h-3.5 text-[#6B7280]" />
+              <Download className="w-3.5 h-3.5 text-[#7A867E]" />
               <span>Export CSV</span>
             </button>
           </div>
@@ -537,19 +550,19 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
 
         {/* Filter bar */}
         {(showFilterBar || filterQuery) && (
-          <div className="p-3 bg-[#F8FAF9] border-b border-[#E2E8F0] flex items-center justify-between gap-3">
+          <div className="p-3 bg-[#F8FAFC] border-b border-[#EDF1EF] flex items-center justify-between gap-3">
             <input
               type="text"
               value={filterQuery}
               onChange={(e) => setFilterQuery(e.target.value)}
               placeholder="Filter audit log by person name, channel, or memo..."
-              className="flex-1 max-w-md px-3 py-1 text-xs font-semibold text-[#111827] bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:border-[#064E3B]"
+              className="flex-1 max-w-md px-3 py-1.5 text-xs font-semibold text-[#141C17] bg-white border border-[#E2E8E4] rounded-xl focus:outline-none focus:border-[#1B6E4A]"
             />
             {filterQuery && (
               <button
                 type="button"
                 onClick={() => setFilterQuery('')}
-                className="text-xs text-[#6B7280] hover:text-[#111827] cursor-pointer"
+                className="text-xs text-[#7A867E] hover:text-[#141C17] cursor-pointer"
               >
                 Clear
               </button>
@@ -559,8 +572,8 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
 
         {/* Audit Log Table */}
         {filteredRepayments.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#6B7280] space-y-1">
-            <p className="font-semibold text-[#111827]">No repayment records found</p>
+          <div className="p-8 text-center text-xs text-[#7A867E] space-y-1">
+            <p className="font-semibold text-[#141C17]">No repayment records found</p>
             <p>
               {filterQuery
                 ? 'No log entries match your filter.'
@@ -568,20 +581,20 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto no-scrollbar">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAF9] text-[11px] font-bold text-[#4B5563] uppercase tracking-wider">
-                  <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-4">Counterparty</th>
-                  <th className="py-3 px-4">Channel / Instrument</th>
-                  <th className="py-3 px-4">Audit Impact</th>
-                  <th className="py-3 px-4 text-right">Amount</th>
-                  <th className="py-3 px-4">Ledger Memo</th>
-                  <th className="py-3 px-4 text-center">Action</th>
+                <tr className="border-b border-[#E2E8E4] bg-[#F8FAFC] text-[11px] font-bold text-[#7A867E] uppercase tracking-wider">
+                  <th className="py-3 px-4 whitespace-nowrap">Date</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Counterparty</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Channel</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Audit Impact</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">Amount</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Ledger Memo</th>
+                  <th className="py-3 px-4 text-center whitespace-nowrap">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9] text-xs font-medium">
+              <tbody className="divide-y divide-[#EDF1EF] text-xs font-medium">
                 {filteredRepayments.map((r) => {
                   const dateStr = new Date(r.date).toLocaleDateString('en-US', {
                     month: 'short',
@@ -590,40 +603,40 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                   });
 
                   return (
-                    <tr key={r.id} className="hover:bg-[#F8FAF9] transition-colors">
-                      <td className="py-3 px-4 whitespace-nowrap text-[#6B7280] font-mono">
+                    <tr key={r.id} className="hover:bg-[#F8FAFC] transition-colors">
+                      <td className="py-3 px-4 whitespace-nowrap text-[#7A867E] font-mono">
                         {dateStr}
                       </td>
-                      <td className="py-3 px-4 font-bold text-[#111827] whitespace-nowrap">
+                      <td className="py-3 px-4 font-bold text-[#141C17] whitespace-nowrap">
                         {r.counterpartyName}
                         {!r.isReceivable && (
-                          <span className="text-[10px] text-[#6B7280] font-normal ml-1">
+                          <span className="text-[10px] text-[#7A867E] font-normal ml-1">
                             (Paid by You)
                           </span>
                         )}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1]">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4]">
                           {getChannelIcon(r.channel)}
                           <span>{r.channel}</span>
                         </span>
                       </td>
-                      <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-[#4B5563]">
+                      <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-[#556159]">
                         Balance: ₹{r.previousBalanceInRupees.toFixed(2)} →{' '}
                         {r.newBalanceInRupees === 0 ? (
-                          <span className="text-[#059669] font-bold">₹0.00 (Settled)</span>
+                          <span className="text-[#1B6E4A] font-bold">₹0.00 (Settled)</span>
                         ) : (
-                          <span className="font-bold text-[#111827]">
+                          <span className="font-bold text-[#141C17]">
                             ₹{r.newBalanceInRupees.toFixed(2)}
                           </span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-right font-mono font-bold whitespace-nowrap">
-                        <span className={r.isReceivable ? 'text-[#059669]' : 'text-[#DC2626]'}>
+                        <span className={r.isReceivable ? 'text-[#1B6E4A]' : 'text-[#C24141]'}>
                           {r.isReceivable ? '+' : '-'} ₹{r.amountInRupees.toFixed(2)}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-[#4B5563] max-w-xs truncate">
+                      <td className="py-3 px-4 text-[#556159] max-w-xs truncate">
                         {r.memo || 'Settlement'}
                       </td>
                       <td className="py-3 px-4 text-center whitespace-nowrap">
@@ -632,7 +645,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                           disabled={deletingRepaymentId === r.id}
                           onClick={() => handleDeleteRepayment(r.id, r.counterpartyName)}
                           title="Delete repayment entry"
-                          className="p-1.5 text-[#9CA3AF] hover:text-[#DC2626] hover:bg-[#FEF2F2] rounded transition-colors cursor-pointer disabled:opacity-50"
+                          className="p-1.5 text-[#8C9890] hover:text-[#DC2626] hover:bg-[#FEF2F2] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                         >
                           {deletingRepaymentId === r.id ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin text-[#DC2626]" />
@@ -650,9 +663,9 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
         )}
 
         {/* Footer Audit Guarantee Note */}
-        <div className="p-3.5 border-t border-[#E2E8F0] bg-[#F8FAF9] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#6B7280]">
+        <div className="p-3.5 border-t border-[#EDF1EF] bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#7A867E]">
           <div className="flex items-center gap-1.5">
-            <span className="font-bold text-[#064E3B]">ⓘ</span>
+            <span className="font-bold text-[#1B6E4A]">ⓘ</span>
             <span>Recording a repayment updates ledger journals and dues balances without transmitting physical currency.</span>
           </div>
         </div>

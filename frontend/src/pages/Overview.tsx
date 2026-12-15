@@ -1,9 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
-  CreditCard,
-  User,
-  Check,
   ArrowUpRight,
+  ArrowDownLeft,
   Plus,
   RefreshCw,
   AlertCircle,
@@ -18,11 +16,15 @@ import {
   Receipt,
   ShoppingBag,
   Zap,
+  ArrowLeftRight,
+  Check,
+  PieChart,
 } from 'lucide-react';
 import {
   expenseService,
   ExpenseOverviewData,
 } from '../services/expenseService';
+import { budgetService, BudgetData } from '../services/budgetService';
 import { NeedsAttentionSection } from '../components/overview/NeedsAttentionSection';
 import { SpendingInsightsSection } from '../components/overview/SpendingInsightsSection';
 
@@ -60,17 +62,29 @@ export const Overview: React.FC<OverviewProps> = ({
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [overviewData, setOverviewData] = useState<ExpenseOverviewData | null>(null);
+  const [budgetSummary, setBudgetSummary] = useState<BudgetData | null>(null);
   const [deletingTxId, setDeletingTxId] = useState<string | null>(null);
   const [actionSuccessMsg, setActionSuccessMsg] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [transactionFilter, setTransactionFilter] = useState<'all' | 'personal' | 'shared'>('all');
 
   const fetchOverview = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const res = await expenseService.getOverview();
+      const now = new Date();
+      const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const [res, budgetRes] = await Promise.all([
+        expenseService.getOverview(),
+        budgetService.getBudget(currentMonthKey).catch(() => null),
+      ]);
       if (res.data) {
         setOverviewData(res.data);
+      }
+      if (budgetRes?.data) {
+        setBudgetSummary(budgetRes.data);
+      } else {
+        setBudgetSummary(null);
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Unable to load overview data.';
@@ -116,32 +130,32 @@ export const Overview: React.FC<OverviewProps> = ({
     });
   };
 
-  const getTransactionIcon = (category: string, title: string) => {
+  const getTransactionVisual = (category: string, title: string) => {
     const lowTitle = (title || '').toLowerCase();
     const lowCat = (category || '').toLowerCase();
 
     if (lowTitle.includes('coffee') || lowTitle.includes('tea') || lowTitle.includes('cafe')) {
-      return Coffee;
+      return { Icon: Coffee, bg: 'bg-[#FFFBEB]', text: 'text-[#C26700]', border: 'border-[#FCE6CE]' };
     }
     if (lowTitle.includes('instamart') || lowTitle.includes('grocery') || lowTitle.includes('blinkit') || lowCat.includes('groceries')) {
-      return ShoppingCart;
+      return { Icon: ShoppingCart, bg: 'bg-[#EAF7EE]', text: 'text-[#1B6E4A]', border: 'border-[#CDEED6]' };
     }
     if (lowTitle.includes('uber') || lowTitle.includes('ola') || lowTitle.includes('fuel') || lowCat.includes('transport')) {
-      return Car;
+      return { Icon: Car, bg: 'bg-[#EAF4FB]', text: 'text-[#1E6EA7]', border: 'border-[#CFE6F7]' };
     }
     if (lowTitle.includes('wifi') || lowTitle.includes('broadband') || lowTitle.includes('airtel') || lowCat.includes('bills')) {
-      return Wifi;
+      return { Icon: Wifi, bg: 'bg-[#F1F5F9]', text: 'text-[#475569]', border: 'border-[#E2E8F0]' };
     }
     if (lowCat.includes('food') || lowTitle.includes('dinner') || lowTitle.includes('lunch') || lowTitle.includes('restaurant')) {
-      return Utensils;
+      return { Icon: Utensils, bg: 'bg-[#FFFBEB]', text: 'text-[#C26700]', border: 'border-[#FCE6CE]' };
     }
     if (lowCat.includes('shopping')) {
-      return ShoppingBag;
+      return { Icon: ShoppingBag, bg: 'bg-[#FDF2F4]', text: 'text-[#C0392B]', border: 'border-[#F8D7DA]' };
     }
     if (lowCat.includes('utilities')) {
-      return Zap;
+      return { Icon: Zap, bg: 'bg-[#F1F5F9]', text: 'text-[#475569]', border: 'border-[#E2E8F0]' };
     }
-    return Receipt;
+    return { Icon: Receipt, bg: 'bg-[#F8FAFC]', text: 'text-[#556159]', border: 'border-[#E2E8E4]' };
   };
 
   const data: ExpenseOverviewData = overviewData || emptyOverviewData;
@@ -153,23 +167,30 @@ export const Overview: React.FC<OverviewProps> = ({
   );
 
   const filteredTransactions = useMemo(() => {
-    if (!searchQuery.trim()) return data.recentTransactions;
+    let list = data.recentTransactions;
+    if (transactionFilter === 'personal') {
+      list = list.filter((tx) => tx.splitStatus.toLowerCase().includes('personal') || !tx.splitStatus.toLowerCase().includes('split'));
+    } else if (transactionFilter === 'shared') {
+      list = list.filter((tx) => tx.splitStatus.toLowerCase().includes('split') || tx.splitStatus.toLowerCase().includes('owe'));
+    }
+
+    if (!searchQuery.trim()) return list;
     const query = searchQuery.toLowerCase().trim();
-    return data.recentTransactions.filter(
+    return list.filter(
       (tx) =>
         tx.title.toLowerCase().includes(query) ||
         (tx.merchant && tx.merchant.toLowerCase().includes(query)) ||
         tx.category.toLowerCase().includes(query) ||
         tx.splitStatus.toLowerCase().includes(query)
     );
-  }, [data.recentTransactions, searchQuery]);
+  }, [data.recentTransactions, searchQuery, transactionFilter]);
 
   if (loading && !overviewData) {
     return (
       <div className="p-8 sm:p-12 flex flex-col items-center justify-center min-h-[400px] text-center">
-        <RefreshCw className="w-8 h-8 text-[#064E3B] animate-spin mb-3" />
-        <p className="text-sm font-semibold text-[#111827]">Loading financial ledger...</p>
-        <p className="text-xs text-[#6B7280] mt-1">Retrieving spending summaries and settlement balances.</p>
+        <RefreshCw className="w-8 h-8 text-[#1B6E4A] animate-spin mb-3" />
+        <p className="text-sm font-semibold text-[#141C17]">Loading financial ledger...</p>
+        <p className="text-xs text-[#7A867E] mt-1">Retrieving spending summaries and settlement balances.</p>
       </div>
     );
   }
@@ -177,15 +198,15 @@ export const Overview: React.FC<OverviewProps> = ({
   if (error && !overviewData) {
     return (
       <div className="p-8 sm:p-12 max-w-lg mx-auto text-center space-y-4">
-        <div className="w-12 h-12 rounded-full bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 rounded-full bg-[#FEF2F2] text-[#C24141] flex items-center justify-center mx-auto">
           <AlertCircle className="w-6 h-6" />
         </div>
-        <h3 className="text-lg font-bold text-[#111827]">Could not load overview</h3>
-        <p className="text-sm text-[#4B5563]">{error}</p>
+        <h3 className="text-lg font-bold text-[#141C17]">Could not load overview</h3>
+        <p className="text-sm text-[#556159]">{error}</p>
         <button
           type="button"
           onClick={fetchOverview}
-          className="px-4 py-2 bg-[#064E3B] text-white text-xs font-semibold rounded-lg hover:bg-[#04392B] transition-colors cursor-pointer"
+          className="px-4 py-2 bg-[#1B6E4A] text-white text-xs font-semibold rounded-xl hover:bg-[#145639] transition-colors cursor-pointer"
         >
           Try Again
         </button>
@@ -197,35 +218,11 @@ export const Overview: React.FC<OverviewProps> = ({
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
       {/* Action Success Notification Banner */}
       {actionSuccessMsg && (
-        <div className="flex items-center gap-2 px-4 py-2.5 bg-[#ECFDF5] border border-[#6EE7B7] rounded-lg text-xs font-semibold text-[#065F46] animate-fade-in">
-          <Check className="w-4 h-4 text-[#059669] shrink-0" />
+        <div className="flex items-center gap-2 px-4 py-2.5 bg-[#EAF7EE] border border-[#CDEED6] rounded-xl text-xs font-semibold text-[#1B6E4A] animate-fade-in shadow-2xs">
+          <Check className="w-4 h-4 text-[#1B6E4A] shrink-0" />
           <span>{actionSuccessMsg}</span>
         </div>
       )}
-
-      {/* Overview Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111827]">
-            Overview
-          </h2>
-          <p className="text-xs sm:text-sm font-medium text-[#4B5563] mt-0.5">
-            Your spending at a glance.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {/* + Add expense Button */}
-          <button
-            type="button"
-            onClick={onOpenAddExpense}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors shadow-xs cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add expense</span>
-          </button>
-        </div>
-      </div>
 
       {/* Needs Your Attention Section (only visible when actionable items exist) */}
       <NeedsAttentionSection
@@ -235,15 +232,15 @@ export const Overview: React.FC<OverviewProps> = ({
 
       {!hasExpensesOrDebts ? (
         /* Empty State when no expense exists */
-        <div className="bg-white border border-[#CBD5E1] rounded-xl p-8 sm:p-16 text-center max-w-xl mx-auto shadow-xs space-y-4 my-8">
-          <div className="w-16 h-16 rounded-full bg-[#E8F3EE] border border-[#A7F3D0] flex items-center justify-center text-[#064E3B] mx-auto">
+        <div className="bg-white border border-[#E2E8E4] rounded-2xl p-8 sm:p-16 text-center max-w-xl mx-auto shadow-xs space-y-4 my-8">
+          <div className="w-16 h-16 rounded-2xl bg-[#EAF7EE] border border-[#CDEED6] flex items-center justify-center text-[#1B6E4A] mx-auto shadow-2xs">
             <Plus className="w-8 h-8 stroke-[2.5]" />
           </div>
           <div className="space-y-1.5">
-            <h3 className="text-xl font-bold text-[#111827]">
+            <h3 className="text-xl font-bold text-[#141C17]">
               No expenses recorded yet
             </h3>
-            <p className="text-sm text-[#4B5563] max-w-sm mx-auto">
+            <p className="text-sm text-[#556159] max-w-sm mx-auto">
               Your personal ledger is empty. Add your first expense or split costs with friends to see your overview.
             </p>
           </div>
@@ -251,7 +248,7 @@ export const Overview: React.FC<OverviewProps> = ({
             <button
               type="button"
               onClick={onOpenAddExpense}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#064E3B] hover:bg-[#04392B] text-white text-sm font-semibold rounded-lg transition-colors shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#1B6E4A] hover:bg-[#145639] text-white text-sm font-semibold rounded-xl transition-colors shadow-xs cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Expense</span>
@@ -260,113 +257,124 @@ export const Overview: React.FC<OverviewProps> = ({
         </div>
       ) : (
         <>
-          {/* 4 Metric Cards Grid */}
+          {/* 4 Metric Cards Grid (Matches UXpilot screenshot top row) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Metric 1: Total Spending */}
-            <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#94A3B8] transition-colors">
-              <div className="flex items-center justify-between text-[#4B5563]">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#4B5563]">
-                  TOTAL SPENDING
+            {/* Metric 1: Featured Dark Card (Total Spending / Net Volume) */}
+            <div className="bg-[#15241C] text-white border border-[#23352A] rounded-2xl p-5 shadow-xs relative overflow-hidden flex flex-col justify-between min-h-[135px]">
+              {/* Subtle top right decorative arc */}
+              <div className="w-24 h-24 rounded-full bg-[#1F3D2E] opacity-50 absolute -top-6 -right-6 pointer-events-none" />
+
+              <div className="relative z-10">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#8B9D93]">
+                  Total Spending
                 </span>
-                <CreditCard className="w-4 h-4 text-[#9CA3AF]" />
+                <div className="my-1.5">
+                  <span className="text-2xl sm:text-[30px] font-extrabold text-white font-mono tracking-tight">
+                    {formatRupees(data.totalSpendingInRupees)}
+                  </span>
+                </div>
               </div>
-              <div className="my-2">
-                <span className="text-2xl sm:text-[28px] font-extrabold text-[#111827] font-mono tracking-tight">
-                  {formatRupees(data.totalSpendingInRupees)}
-                </span>
-              </div>
-              <div className="text-xs font-medium text-[#6B7280]">
-                Across {data.transactionCount} {data.transactionCount === 1 ? 'transaction' : 'transactions'}
+
+              <div className="relative z-10 text-xs text-[#8B9D93] flex items-center gap-2">
+                <span>{formatRupees(data.personalShareInRupees)} personal</span>
+                <span>•</span>
+                <span>{data.transactionCount} entries</span>
               </div>
             </div>
 
             {/* Metric 2: Your Personal Share */}
-            <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#94A3B8] transition-colors">
-              <div className="flex items-center justify-between text-[#4B5563]">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#4B5563]">
-                  YOUR PERSONAL SHARE
+            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#CBD5D0] transition-colors min-h-[135px]">
+              <div className="flex items-center justify-between text-[#7A867E]">
+                <span className="text-xs font-bold uppercase tracking-wider">
+                  Personal Share
                 </span>
-                <User className="w-4 h-4 text-[#9CA3AF]" />
+                <div className="w-7 h-7 rounded-full bg-[#FEF2F2] text-[#C24141] flex items-center justify-center">
+                  <ArrowDownLeft className="w-3.5 h-3.5" />
+                </div>
               </div>
-              <div className="my-2">
-                <span className="text-2xl sm:text-[28px] font-extrabold text-[#111827] font-mono tracking-tight">
+              <div className="my-1.5">
+                <span className="text-2xl sm:text-[28px] font-extrabold text-[#141C17] font-mono tracking-tight">
                   {formatRupees(data.personalShareInRupees)}
                 </span>
               </div>
-              <div className="text-xs font-medium text-[#6B7280]">
+              <div className="text-xs font-medium text-[#7A867E]">
                 Excludes friends shares
               </div>
             </div>
 
             {/* Metric 3: Money Owed to You */}
-            <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#94A3B8] transition-colors">
-              <div className="flex items-center justify-between text-[#4B5563]">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#4B5563]">
-                  MONEY OWED TO YOU
+            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#CBD5D0] transition-colors min-h-[135px]">
+              <div className="flex items-center justify-between text-[#7A867E]">
+                <span className="text-xs font-bold uppercase tracking-wider">
+                  You're Owed
                 </span>
-                <Check className="w-4 h-4 text-[#059669] stroke-[2.5]" />
+                <div className="w-7 h-7 rounded-full bg-[#EAF7EE] text-[#1B6E4A] flex items-center justify-center">
+                  <ArrowDownLeft className="w-3.5 h-3.5 rotate-180" />
+                </div>
               </div>
-              <div className="my-2">
-                <span className="text-2xl sm:text-[28px] font-extrabold text-[#059669] font-mono tracking-tight">
+              <div className="my-1.5">
+                <span className="text-2xl sm:text-[28px] font-extrabold text-[#1B6E4A] font-mono tracking-tight">
                   +{formatRupees(data.moneyOwedToUserInRupees)}
                 </span>
               </div>
-              <div className="text-xs font-medium text-[#6B7280]">
-                {data.peopleOwedToUserCount}{' '}
-                {data.peopleOwedToUserCount === 1 ? 'person pending' : 'people pending'}
+              <div className="text-xs font-medium text-[#7A867E]">
+                from {data.peopleOwedToUserCount}{' '}
+                {data.peopleOwedToUserCount === 1 ? 'person' : 'people'}
               </div>
             </div>
 
             {/* Metric 4: Money You Owe */}
-            <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#94A3B8] transition-colors">
-              <div className="flex items-center justify-between text-[#4B5563]">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#4B5563]">
-                  MONEY YOU OWE
+            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#CBD5D0] transition-colors min-h-[135px]">
+              <div className="flex items-center justify-between text-[#7A867E]">
+                <span className="text-xs font-bold uppercase tracking-wider">
+                  You Owe
                 </span>
-                <ArrowUpRight className="w-4 h-4 text-[#DC2626] stroke-[2.5]" />
+                <div className="w-7 h-7 rounded-full bg-[#FEF2F2] text-[#C24141] flex items-center justify-center">
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </div>
               </div>
-              <div className="my-2">
-                <span className="text-2xl sm:text-[28px] font-extrabold text-[#DC2626] font-mono tracking-tight">
+              <div className="my-1.5">
+                <span className="text-2xl sm:text-[28px] font-extrabold text-[#C24141] font-mono tracking-tight">
                   -{formatRupees(data.moneyUserOwesInRupees)}
                 </span>
               </div>
-              <div className="text-xs font-medium text-[#6B7280]">
-                {data.peopleUserOwesCount}{' '}
-                {data.peopleUserOwesCount === 1 ? 'person to settle' : 'people to settle'}
+              <div className="text-xs font-medium text-[#7A867E]">
+                to {data.peopleUserOwesCount}{' '}
+                {data.peopleUserOwesCount === 1 ? 'friend' : 'friends'} • settle anytime
               </div>
             </div>
           </div>
 
-          {/* Spending Insights Section */}
+          {/* Spending Insights Section (Quick Indicators + Bunny's Take) */}
           <SpendingInsightsSection
             onNavigateToTab={onNavigateToTab}
             onOpenAddExpense={onOpenAddExpense}
             refreshTrigger={refreshTrigger}
           />
 
-          {/* Middle Grid: Left ~60%, Right ~40% */}
+          {/* Middle Grid: Left ~60% (7 cols), Right ~40% (5 cols) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Column: Spending Breakdown & Monthly Trend */}
             <div className="lg:col-span-7 space-y-6">
               {/* Card: Spending Breakdown */}
-              <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-5 hover:border-[#94A3B8] transition-colors">
+              <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs space-y-4 hover:border-[#CBD5D0] transition-colors">
                 {/* Header */}
                 <div className="flex items-start justify-between">
                   <div>
-                    <h3 className="text-base font-bold text-[#111827]">
+                    <h3 className="text-sm sm:text-base font-bold text-[#141C17]">
                       Spending Breakdown
                     </h3>
-                    <p className="text-xs text-[#6B7280] mt-0.5">
+                    <p className="text-xs text-[#7A867E] mt-0.5">
                       Classified ledger distribution for current cycle
                     </p>
                   </div>
-                  <span className="text-base font-extrabold text-[#111827] font-mono">
+                  <span className="text-sm sm:text-base font-extrabold text-[#141C17] font-mono">
                     {formatRupees(data.totalSpendingInRupees)}
                   </span>
                 </div>
 
                 {/* Horizontal Segmented Progress Bar */}
-                <div className="h-3.5 w-full rounded-md overflow-hidden flex bg-[#E5E7EB]">
+                <div className="h-3 w-full rounded-full overflow-hidden flex bg-[#EFF3F1]">
                   {data.categoryBreakdown.length > 0 ? (
                     data.categoryBreakdown.map((cat, idx) => (
                       <div
@@ -380,60 +388,60 @@ export const Overview: React.FC<OverviewProps> = ({
                       />
                     ))
                   ) : (
-                    <div className="w-full h-full bg-[#E5E7EB]" />
+                    <div className="w-full h-full bg-[#EFF3F1]" />
                   )}
                 </div>
 
                 {/* Category Legend Grid (2 columns) */}
                 {data.categoryBreakdown.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-1">
                     {data.categoryBreakdown.map((cat, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center justify-between text-xs py-0.5"
+                        className="flex items-center justify-between text-xs py-1"
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <span
-                            className="w-2.5 h-2.5 rounded-xs shrink-0"
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
                             style={{ backgroundColor: cat.color }}
                           />
-                          <span className="font-semibold text-[#1F2937] truncate">
+                          <span className="font-semibold text-[#141C17] truncate">
                             {cat.category}
                           </span>
                         </div>
-                        <span className="font-mono font-medium text-[#374151] shrink-0 ml-2">
+                        <span className="font-mono font-medium text-[#556159] shrink-0 ml-2">
                           {formatRupees(cat.totalInRupees)} ({cat.percentage}%)
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-[#6B7280] text-center py-2">
+                  <p className="text-xs text-[#7A867E] text-center py-2">
                     No categorized spending recorded for this cycle.
                   </p>
                 )}
               </div>
 
               {/* Card: Monthly Trend Comparison */}
-              <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-4 hover:border-[#94A3B8] transition-colors">
+              <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs space-y-4 hover:border-[#CBD5D0] transition-colors">
                 {/* Header */}
                 <div className="flex items-start justify-between">
                   <div>
-                    <h3 className="text-base font-bold text-[#111827]">
-                      Monthly Trend Comparison
+                    <h3 className="text-sm sm:text-base font-bold text-[#141C17]">
+                      Monthly Trajectory
                     </h3>
-                    <p className="text-xs text-[#6B7280] mt-0.5">
-                      Three-month expenditure trajectory
+                    <p className="text-xs text-[#7A867E] mt-0.5">
+                      Recent expenditure trend across ledger
                     </p>
                   </div>
-                  <span className="text-xs bg-[#F3F4F6] text-[#4B5563] px-2.5 py-0.5 rounded border border-[#CBD5E1] font-semibold">
-                    Quarter Q3-Q4
+                  <span className="text-[11px] bg-[#F8FAFC] text-[#556159] px-2.5 py-0.5 rounded-lg border border-[#E2E8E4] font-semibold">
+                    Past Cycles
                   </span>
                 </div>
 
                 {/* Trend Trajectory Visual */}
-                <div className="pt-4 pb-2">
-                  <div className="grid grid-cols-3 gap-4 items-end h-28 border-b border-[#F1F5F9] pb-3">
+                <div className="pt-3 pb-1">
+                  <div className="grid grid-cols-3 gap-4 items-end h-28 border-b border-[#EDF1EF] pb-3">
                     {data.monthlyTrend.map((m, idx) => {
                       const isCurrent = idx === data.monthlyTrend.length - 1;
                       const heightPercent = Math.max(
@@ -442,20 +450,20 @@ export const Overview: React.FC<OverviewProps> = ({
                       );
                       return (
                         <div key={idx} className="flex flex-col items-center h-full justify-end group">
-                          <span className="text-xs font-bold font-mono text-[#111827] mb-2">
+                          <span className="text-xs font-bold font-mono text-[#141C17] mb-2">
                             ₹{m.label}
                           </span>
-                          <div className="w-full max-w-[70px] bg-[#F1F5F9] rounded-t-md h-16 flex items-end overflow-hidden p-0.5">
+                          <div className="w-full max-w-[64px] bg-[#F8FAFC] rounded-t-xl h-16 flex items-end overflow-hidden p-0.5">
                             <div
                               style={{ height: `${heightPercent}%` }}
-                              className={`w-full rounded-t-sm transition-all duration-300 ${
+                              className={`w-full rounded-t-lg transition-all duration-300 ${
                                 isCurrent
-                                  ? 'bg-[#064E3B]'
-                                  : 'bg-[#94A3B8] group-hover:bg-[#64748B]'
+                                  ? 'bg-[#1B6E4A]'
+                                  : 'bg-[#B4BEB7] group-hover:bg-[#8C9890]'
                               }`}
                             />
                           </div>
-                          <span className="text-xs font-semibold text-[#4B5563] mt-2">
+                          <span className="text-xs font-semibold text-[#556159] mt-2">
                             {m.month}
                           </span>
                         </div>
@@ -467,27 +475,27 @@ export const Overview: React.FC<OverviewProps> = ({
                   <div className="overflow-x-auto pt-3">
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="text-[#6B7280] border-b border-[#F1F5F9]">
+                        <tr className="text-[#7A867E] border-b border-[#EDF1EF]">
                           <th className="text-left py-2 font-semibold">Period</th>
                           <th className="text-center py-2 font-semibold">Spending</th>
                           <th className="text-right py-2 font-semibold">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F8FAF9]">
+                      <tbody className="divide-y divide-[#F8FAFC]">
                         {data.monthlyTable.map((row, idx) => (
-                          <tr key={idx} className="hover:bg-[#F9FAFB] transition-colors">
-                            <td className="py-2.5 font-medium text-[#111827]">
+                          <tr key={idx} className="hover:bg-[#F8FAFC] transition-colors">
+                            <td className="py-2.5 font-medium text-[#141C17]">
                               {row.period}
                             </td>
-                            <td className="py-2.5 text-center font-mono font-bold text-[#111827]">
+                            <td className="py-2.5 text-center font-mono font-bold text-[#141C17]">
                               {formatRupees(row.spending)}
                             </td>
                             <td className="py-2.5 text-right">
                               <span
-                                className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded border ${
+                                className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-lg border ${
                                   row.status === 'Active'
-                                    ? 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]'
-                                    : 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]'
+                                    ? 'bg-[#EAF7EE] text-[#1B6E4A] border-[#CDEED6]'
+                                    : 'bg-[#F8FAFC] text-[#7A867E] border-[#E2E8E4]'
                                 }`}
                               >
                                 {row.status}
@@ -502,176 +510,358 @@ export const Overview: React.FC<OverviewProps> = ({
               </div>
             </div>
 
-            {/* Right Column: Who owes whom? */}
-            <div className="lg:col-span-5">
-              <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#94A3B8] transition-colors">
+            {/* Right Column: "Debts & Dues" + Compact Budget Summary */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#CBD5D0] transition-colors space-y-4">
                 {/* Header */}
                 <div className="flex items-start justify-between">
                   <div>
-                    <h3 className="text-base font-bold text-[#111827]">
-                      Who owes whom?
+                    <h3 className="text-sm sm:text-base font-bold text-[#141C17]">
+                      Debts & Dues
                     </h3>
-                    <p className="text-xs text-[#6B7280] mt-0.5">
-                      Settlement ledger balances
+                    <p className="text-xs text-[#7A867E] mt-0.5">
+                      Settlement balances with friends
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onNavigateToTab?.('debts')}
-                    className="text-xs font-semibold text-[#064E3B] hover:underline flex items-center gap-0.5 cursor-pointer"
+                    className="text-xs font-semibold text-[#1B6E4A] hover:underline flex items-center gap-0.5 cursor-pointer"
                   >
                     <span>View all</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
-                {/* List of settlement debts */}
-                <div className="divide-y divide-[#F1F5F9] mt-3">
+                {/* Net pill strip (Matches UXpilot screenshot Net +$194.50 | Owed ... | Owe ...) */}
+                <div className="flex items-center justify-between p-2.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl text-[11px] font-medium">
+                  <div>
+                    <span className="text-[#7A867E] mr-1">Net</span>
+                    <span className={`font-bold font-mono ${
+                      data.moneyOwedToUserInRupees >= data.moneyUserOwesInRupees
+                        ? 'text-[#1B6E4A]'
+                        : 'text-[#C24141]'
+                    }`}>
+                      {data.moneyOwedToUserInRupees >= data.moneyUserOwesInRupees ? '+' : '-'}
+                      {formatRupees(Math.abs(data.moneyOwedToUserInRupees - data.moneyUserOwesInRupees))}
+                    </span>
+                  </div>
+                  <div className="text-[#7A867E]">•</div>
+                  <div>
+                    <span className="text-[#7A867E] mr-1">Owed</span>
+                    <span className="font-semibold text-[#1B6E4A] font-mono">
+                      {formatRupees(data.moneyOwedToUserInRupees)}
+                    </span>
+                  </div>
+                  <div className="text-[#7A867E]">•</div>
+                  <div>
+                    <span className="text-[#7A867E] mr-1">Owe</span>
+                    <span className="font-semibold text-[#C24141] font-mono">
+                      {formatRupees(data.moneyUserOwesInRupees)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* List of settlement debts with colored avatars */}
+                <div className="divide-y divide-[#EDF1EF]">
                   {data.debts.length > 0 ? (
-                    data.debts.map((debt) => {
+                    data.debts.slice(0, 5).map((debt, idx) => {
                       const personDisplayName = debt.isReceivable
                         ? debt.debtorName
                         : debt.creditorName;
 
+                      // Rotate soft pastel backgrounds for initials avatar
+                      const avatarColors = [
+                        'bg-[#EBF5FB] text-[#1E6EA7]',
+                        'bg-[#EAF7EE] text-[#1B6E4A]',
+                        'bg-[#FFFBEB] text-[#B87A00]',
+                        'bg-[#F1F5F9] text-[#334155]',
+                        'bg-[#F0F9FF] text-[#0369A1]',
+                      ];
+                      const avatarStyle = avatarColors[idx % avatarColors.length];
+
                       return (
                         <div
                           key={debt.id}
-                          className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                          className="py-3 flex items-center justify-between gap-3 hover:bg-[#F8FAFC] px-1 rounded-xl transition-colors"
                         >
-                          {/* Left side details */}
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-sm text-[#111827] truncate">
+                          {/* Left: Avatar + Names */}
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className={`w-9 h-9 rounded-full ${avatarStyle} flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs`}>
+                              {personDisplayName.slice(0, 2).toUpperCase()}
+                            </div>
+                            <div className="min-w-0">
+                              <span className="font-bold text-xs sm:text-sm text-[#141C17] truncate block">
                                 {personDisplayName}
                               </span>
-                              {debt.isReceivable ? (
-                                <span className="bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap">
-                                  owes you
-                                </span>
+                              {debt.notes ? (
+                                <p className="text-[11px] text-[#7A867E] truncate">
+                                  {debt.notes}
+                                </p>
                               ) : (
-                                <span className="bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap">
-                                  you owe
-                                </span>
+                                <p className="text-[11px] text-[#7A867E]">
+                                  {debt.isReceivable ? 'Pending settlement' : 'To be settled'}
+                                </p>
                               )}
-                            </div>
-
-                            {debt.notes && (
-                              <p className="text-xs text-[#6B7280] mt-0.5 truncate">
-                                {debt.notes}
-                              </p>
-                            )}
-
-                            <div className="mt-1">
-                              <span
-                                className={`font-mono font-bold text-sm ${
-                                  debt.isReceivable
-                                    ? 'text-[#059669]'
-                                    : 'text-[#DC2626]'
-                                }`}
-                              >
-                                {formatRupees(debt.amountInRupees)}
-                              </span>
                             </div>
                           </div>
 
-                          {/* Right action button redirects to Debts & Dues */}
-                          <div className="shrink-0 flex items-center gap-1.5 w-full sm:w-auto justify-end">
-                            <button
-                              type="button"
-                              onClick={() => onNavigateToTab?.('debts')}
-                              className="w-full sm:w-auto bg-white border border-[#CBD5E1] hover:bg-[#F8FAF9] text-[#064E3B] text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xs cursor-pointer transition-colors flex items-center justify-center gap-1"
+                          {/* Right: Amount & Badge */}
+                          <div className="text-right shrink-0">
+                            <span
+                              className={`font-mono font-bold text-xs sm:text-sm block ${
+                                debt.isReceivable
+                                  ? 'text-[#1B6E4A]'
+                                  : 'text-[#C24141]'
+                              }`}
                             >
-                              <span>Manage in Debts & Dues</span>
-                              <ChevronRight className="w-3.5 h-3.5 text-[#064E3B]" />
-                            </button>
+                              {debt.isReceivable ? '+' : '-'}{formatRupees(debt.amountInRupees)}
+                            </span>
+                            <span className="text-[10px] text-[#7A867E]">
+                              {debt.isReceivable ? 'owes you' : 'you owe'}
+                            </span>
                           </div>
                         </div>
                       );
                     })
                   ) : (
-                    <div className="py-8 text-center text-xs text-[#6B7280] space-y-1">
-                      <p className="font-semibold text-[#111827]">All settled up</p>
+                    <div className="py-8 text-center text-xs text-[#7A867E] space-y-1">
+                      <p className="font-semibold text-[#141C17]">All settled up</p>
                       <p>No active balances or pending debts for this cycle.</p>
                     </div>
                   )}
                 </div>
+
+                {/* Dark Action Button (Matches UXpilot screenshot Record a Repayment) */}
+                <button
+                  type="button"
+                  onClick={() => onNavigateToTab?.('debts')}
+                  className="w-full bg-[#18231E] hover:bg-[#283730] text-white rounded-xl py-2.5 px-4 font-semibold text-xs flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                  <span>Record a repayment</span>
+                </button>
+              </div>
+
+              {/* Compact Monthly Budget Summary Card */}
+              <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs space-y-4 hover:border-[#CBD5D0] transition-colors">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h3 className="text-sm sm:text-base font-bold text-[#141C17]">
+                      Monthly Budget
+                    </h3>
+                    <p className="text-xs text-[#7A867E] mt-0.5">
+                      {budgetSummary?.period?.label || 'Current month spending cap'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateToTab?.('budgets')}
+                    className="text-xs font-semibold text-[#1B6E4A] hover:underline flex items-center gap-0.5 cursor-pointer"
+                  >
+                    <span>{budgetSummary?.isConfigured ? 'Manage' : 'Set up'}</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                {budgetSummary?.isConfigured ? (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-3 gap-2 text-xs">
+                      <div>
+                        <span className="text-[11px] text-[#7A867E] block">Budget</span>
+                        <span className="font-mono font-bold text-[#141C17]">
+                          {formatRupees(budgetSummary.budgetLimitInRupees)}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-[#7A867E] block">Spent</span>
+                        <span className="font-mono font-bold text-[#141C17]">
+                          {formatRupees(budgetSummary.spentInRupees)}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[11px] text-[#7A867E] block">
+                          {budgetSummary.remainingInPaise < 0 ? 'Over by' : 'Remaining'}
+                        </span>
+                        <span
+                          className={`font-mono font-bold ${
+                            budgetSummary.remainingInPaise < 0
+                              ? 'text-[#C24141]'
+                              : budgetSummary.status === 'warning'
+                              ? 'text-[#C26118]'
+                              : 'text-[#1B6E4A]'
+                          }`}
+                        >
+                          {formatRupees(Math.abs(budgetSummary.remainingInRupees))}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="w-full h-2.5 bg-[#EFF3F1] rounded-full overflow-hidden">
+                        <div
+                          style={{
+                            width: `${Math.min(100, Math.max(0, budgetSummary.percentageConsumed))}%`,
+                          }}
+                          className={`h-full rounded-full transition-all duration-300 ${
+                            budgetSummary.status === 'exceeded'
+                              ? 'bg-[#C24141]'
+                              : budgetSummary.status === 'warning'
+                              ? 'bg-[#F59E0B]'
+                              : 'bg-[#1B6E4A]'
+                          }`}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-[#556159]">
+                        <span>{budgetSummary.percentageConsumed}% consumed</span>
+                        {budgetSummary.periodTiming && (
+                          <span>{budgetSummary.periodTiming.daysRemaining}d left</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-xl bg-[#EAF7EE] text-[#1B6E4A] flex items-center justify-center shrink-0">
+                        <PieChart className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-[#141C17]">No monthly budget yet</p>
+                        <p className="text-[11px] text-[#556159] truncate">
+                          Set one limit and let Bunny suggest category caps.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigateToTab?.('budgets')}
+                      className="px-3 py-1.5 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs font-semibold rounded-xl shrink-0 cursor-pointer"
+                    >
+                      Plan
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
 
-          {/* Bottom Section: Recent Transactions Full-Width Card */}
-          <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 sm:p-6 shadow-xs space-y-4 hover:border-[#94A3B8] transition-colors">
-            {/* Header and Search */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {/* Bottom Section: Recent Transactions Card (Matches UXpilot Recent Transactions) */}
+          <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 sm:p-6 shadow-xs space-y-4 hover:border-[#CBD5D0] transition-colors">
+            {/* Header, Filters & Search */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b border-[#EDF1EF]">
               <div>
-                <h3 className="text-base font-bold text-[#111827]">
-                  Recent Transactions
+                <h3 className="text-base font-bold text-[#141C17]">
+                  Recent transactions
                 </h3>
-                <p className="text-xs text-[#6B7280] mt-0.5">
-                  Latest postings across personal and shared ledgers
+                <p className="text-xs text-[#7A867E] mt-0.5">
+                  Personal and shared, clearly separated
                 </p>
               </div>
 
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search line items..."
-                  className="bg-[#F9FAFB] border border-[#CBD5E1] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#064E3B] focus:border-[#064E3B] w-full sm:w-60"
-                />
+              <div className="flex items-center gap-2.5 flex-wrap">
+                {/* Segmented Filter Pills (All / Personal / Shared) */}
+                <div className="p-1 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex items-center gap-1 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setTransactionFilter('all')}
+                    className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+                      transactionFilter === 'all'
+                        ? 'bg-white text-[#141C17] shadow-2xs'
+                        : 'text-[#7A867E] hover:text-[#141C17]'
+                    }`}
+                  >
+                    All
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTransactionFilter('personal')}
+                    className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+                      transactionFilter === 'personal'
+                        ? 'bg-white text-[#141C17] shadow-2xs'
+                        : 'text-[#7A867E] hover:text-[#141C17]'
+                    }`}
+                  >
+                    Personal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTransactionFilter('shared')}
+                    className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+                      transactionFilter === 'shared'
+                        ? 'bg-white text-[#141C17] shadow-2xs'
+                        : 'text-[#7A867E] hover:text-[#141C17]'
+                    }`}
+                  >
+                    Shared
+                  </button>
+                </div>
+
+                {/* Search Pill */}
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-[#8C9890] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search..."
+                    className="bg-white border border-[#D5DDD8] rounded-xl shadow-2xs pl-8 pr-3 py-1.5 text-xs text-[#141C17] placeholder-[#8C9890] focus:outline-none focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15 w-36 sm:w-44 transition-colors"
+                  />
+                </div>
               </div>
             </div>
 
             {/* Mobile / Tablet Card List View (< lg) */}
-            <div className="lg:hidden divide-y divide-[#E5E7EB] border border-[#E5E7EB] rounded-lg bg-white overflow-hidden">
+            <div className="lg:hidden divide-y divide-[#EDF1EF]">
               {filteredTransactions.length > 0 ? (
                 filteredTransactions.map((tx) => {
-                  const Icon = getTransactionIcon(tx.category, tx.title);
+                  const { Icon, bg, text, border } = getTransactionVisual(tx.category, tx.title);
                   const isDeleting = deletingTxId === tx.id;
                   const isOwed = tx.splitStatus.toLowerCase().includes('you owe');
+                  const isSplit = tx.splitStatus.toLowerCase().includes('split') || tx.splitStatus.toLowerCase().includes('owe');
 
                   return (
-                    <div key={tx.id} className="p-3.5 space-y-2 hover:bg-[#F9FAFB] transition-colors">
-                      <div className="flex items-start justify-between gap-2.5">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-[#F3F4F6] border border-[#E5E7EB] flex items-center justify-center text-[#4B5563] shrink-0">
+                    <div key={tx.id} className="py-3.5 space-y-2 hover:bg-[#F8FAFC] px-2 rounded-xl transition-colors">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className={`w-9 h-9 rounded-xl ${bg} ${text} border ${border} flex items-center justify-center shrink-0 shadow-2xs`}>
                             <Icon className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-bold text-xs text-[#111827] truncate">
+                            <div className="font-bold text-xs sm:text-sm text-[#141C17] truncate">
                               {tx.merchant || tx.title}
                             </div>
-                            <div className="text-[11px] text-[#6B7280]">
-                              {tx.date}
+                            <div className="text-[11px] text-[#7A867E] flex items-center gap-1.5 flex-wrap">
+                              <span className="font-medium">{tx.category}</span>
+                              <span>•</span>
+                              <span>{tx.date}</span>
                             </div>
                           </div>
                         </div>
 
                         <div className="text-right shrink-0">
-                          <div className="font-mono font-bold text-sm text-[#111827]">
-                            {formatRupees(tx.amountInRupees)}
+                          <div className="font-mono font-bold text-xs sm:text-sm text-[#141C17]">
+                            -{formatRupees(tx.amountInRupees)}
+                          </div>
+                          <div className="text-[11px]">
+                            {isOwed ? (
+                              <span className="text-[#C24141] font-semibold">{tx.splitStatus}</span>
+                            ) : isSplit ? (
+                              <span className="text-[#1B6E4A] font-semibold">{tx.splitStatus}</span>
+                            ) : (
+                              <span className="text-[#7A867E]">Personal</span>
+                            )}
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between text-xs pt-0.5">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="bg-[#F3F4F6] text-[#374151] border border-[#E5E7EB] text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                            {tx.category}
-                          </span>
-                          <span className={`text-[11px] ${isOwed ? 'text-[#DC2626] font-semibold' : 'text-[#4B5563]'}`}>
-                            {tx.splitStatus}
-                          </span>
-                        </div>
-
+                      <div className="flex items-center justify-end pt-0.5">
                         <button
                           type="button"
                           disabled={isDeleting}
                           onClick={() => handleDeleteExpense(tx.id, tx.title)}
                           title="Delete transaction"
-                          className="p-1 text-[#9CA3AF] hover:text-[#DC2626] rounded transition-colors cursor-pointer disabled:opacity-50"
+                          className="p-1 text-[#8C9890] hover:text-[#DC2626] rounded transition-colors cursor-pointer disabled:opacity-50"
                         >
                           {isDeleting ? (
                             <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#DC2626]" />
@@ -684,44 +874,45 @@ export const Overview: React.FC<OverviewProps> = ({
                   );
                 })
               ) : (
-                <div className="py-8 text-center text-xs text-[#6B7280]">
+                <div className="py-8 text-center text-xs text-[#7A867E]">
                   {searchQuery ? 'No transactions matching your search.' : 'No transactions recorded yet.'}
                 </div>
               )}
             </div>
 
             {/* Desktop Transactions Table (>= lg) */}
-            <div className="hidden lg:block overflow-x-auto border border-[#E5E7EB] rounded-lg no-scrollbar">
+            <div className="hidden lg:block overflow-x-auto no-scrollbar">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-[#F4F7F5] border-b border-[#E5E7EB] text-[#4B5563]">
-                    <th className="py-3 px-4 font-semibold whitespace-nowrap">Merchant / Description</th>
+                  <tr className="border-b border-[#E2E8E4] text-[#7A867E]">
+                    <th className="py-3 px-4 font-semibold whitespace-nowrap">Transaction</th>
                     <th className="py-3 px-4 font-semibold whitespace-nowrap">Category</th>
                     <th className="py-3 px-4 font-semibold whitespace-nowrap">Date</th>
-                    <th className="py-3 px-4 font-semibold whitespace-nowrap">Split Status</th>
+                    <th className="py-3 px-4 font-semibold whitespace-nowrap">Classification</th>
                     <th className="py-3 px-4 font-semibold text-right whitespace-nowrap">Amount</th>
                     <th className="py-3 px-4 font-semibold text-center whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F5F9]">
+                <tbody className="divide-y divide-[#EDF1EF]">
                   {filteredTransactions.length > 0 ? (
                     filteredTransactions.map((tx) => {
-                      const Icon = getTransactionIcon(tx.category, tx.title);
+                      const { Icon, bg, text, border } = getTransactionVisual(tx.category, tx.title);
                       const isDeleting = deletingTxId === tx.id;
                       const isOwed = tx.splitStatus.toLowerCase().includes('you owe');
+                      const isSplit = tx.splitStatus.toLowerCase().includes('split') || tx.splitStatus.toLowerCase().includes('owe');
 
                       return (
                         <tr
                           key={tx.id}
-                          className="hover:bg-[#F9FAFB] transition-colors group"
+                          className="hover:bg-[#F8FAFC] transition-colors group"
                         >
-                          {/* Merchant / Description */}
-                          <td className="py-3.5 px-4 font-medium text-[#111827]">
+                          {/* Transaction (Icon + Title) */}
+                          <td className="py-3.5 px-4 font-medium text-[#141C17]">
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-lg bg-[#F3F4F6] border border-[#E5E7EB] flex items-center justify-center text-[#4B5563] shrink-0 group-hover:border-[#CBD5E1]">
+                              <div className={`w-8 h-8 rounded-xl ${bg} ${text} border ${border} flex items-center justify-center shrink-0 shadow-2xs`}>
                                 <Icon className="w-4 h-4" />
                               </div>
-                              <span className="font-bold text-xs sm:text-sm text-[#111827]">
+                              <span className="font-bold text-xs sm:text-sm text-[#141C17]">
                                 {tx.merchant || tx.title}
                               </span>
                             </div>
@@ -729,21 +920,25 @@ export const Overview: React.FC<OverviewProps> = ({
 
                           {/* Category */}
                           <td className="py-3.5 px-4">
-                            <span className="bg-[#F3F4F6] text-[#374151] border border-[#E5E7EB] text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">
+                            <span className="bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4] text-[11px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap">
                               {tx.category}
                             </span>
                           </td>
 
                           {/* Date */}
-                          <td className="py-3.5 px-4 text-[#4B5563] whitespace-nowrap font-medium">
+                          <td className="py-3.5 px-4 text-[#7A867E] whitespace-nowrap font-medium">
                             {tx.date}
                           </td>
 
-                          {/* Split Status */}
+                          {/* Classification */}
                           <td className="py-3.5 px-4 text-xs">
                             <span
-                              className={`font-medium ${
-                                isOwed ? 'text-[#DC2626] font-semibold' : 'text-[#4B5563]'
+                              className={`font-semibold ${
+                                isOwed
+                                  ? 'text-[#C24141]'
+                                  : isSplit
+                                  ? 'text-[#1B6E4A]'
+                                  : 'text-[#7A867E]'
                               }`}
                             >
                               {tx.splitStatus}
@@ -751,18 +946,18 @@ export const Overview: React.FC<OverviewProps> = ({
                           </td>
 
                           {/* Amount */}
-                          <td className="py-3.5 px-4 text-right font-mono font-bold text-sm text-[#111827] whitespace-nowrap">
-                            {formatRupees(tx.amountInRupees)}
+                          <td className="py-3.5 px-4 text-right font-mono font-bold text-sm text-[#141C17] whitespace-nowrap">
+                            -{formatRupees(tx.amountInRupees)}
                           </td>
 
-                          {/* Action: Delete Transaction */}
+                          {/* Action: Delete */}
                           <td className="py-3.5 px-4 text-center whitespace-nowrap">
                             <button
                               type="button"
                               disabled={isDeleting}
                               onClick={() => handleDeleteExpense(tx.id, tx.title)}
                               title="Delete transaction from database"
-                              className="p-1.5 text-[#9CA3AF] hover:text-[#DC2626] hover:bg-[#FEE2E2] rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                              className="p-1.5 text-[#8C9890] hover:text-[#DC2626] hover:bg-[#FEF2F2] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                             >
                               {isDeleting ? (
                                 <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#DC2626]" />
@@ -776,7 +971,7 @@ export const Overview: React.FC<OverviewProps> = ({
                     })
                   ) : (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-xs text-[#6B7280]">
+                      <td colSpan={6} className="py-8 text-center text-xs text-[#7A867E]">
                         {searchQuery ? 'No transactions matching your search.' : 'No transactions recorded yet.'}
                       </td>
                     </tr>
@@ -785,18 +980,18 @@ export const Overview: React.FC<OverviewProps> = ({
               </table>
             </div>
 
-            {/* Table Footer */}
-            <div className="flex items-center justify-between text-xs text-[#6B7280] pt-1">
+            {/* Table Footer: "Open full ledger →" (Matches UXpilot screenshot) */}
+            <div className="flex items-center justify-between text-xs text-[#7A867E] pt-2 border-t border-[#EDF1EF]">
               <span>
-                Showing {filteredTransactions.length} of {data.transactionCount} line items
+                Showing {filteredTransactions.length} of {data.transactionCount} transactions
               </span>
               <button
                 type="button"
                 onClick={() => onNavigateToTab?.('transactions')}
-                className="font-semibold text-[#064E3B] hover:underline flex items-center gap-1 cursor-pointer"
+                className="font-bold text-[#1B6E4A] hover:text-[#145639] flex items-center gap-1 cursor-pointer transition-colors"
               >
-                <span>View all {data.transactionCount} transactions</span>
-                <ChevronRight className="w-3.5 h-3.5" />
+                <span>Open full ledger</span>
+                <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>

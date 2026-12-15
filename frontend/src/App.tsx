@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { PrivacyPolicy } from './pages/PrivacyPolicy';
@@ -12,6 +12,7 @@ import { Overview } from './pages/Overview';
 import { Transactions } from './pages/Transactions';
 import { People } from './pages/People';
 import { DebtsAndDues } from './pages/DebtsAndDues';
+import { Budgets } from './pages/Budgets';
 import { Insights } from './pages/Insights';
 import { Settings } from './pages/Settings';
 import { DashboardLayout, DashboardTab } from './components/layout/DashboardLayout';
@@ -28,14 +29,31 @@ type PageType =
   | 'terms'
   | 'dashboard';
 
+function isTokenValid(token: string | null): boolean {
+  if (!token) return false;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    const payload = JSON.parse(atob(padded)) as { exp?: number };
+    if (typeof payload.exp !== 'number') return false;
+    return payload.exp * 1000 > Date.now();
+  } catch {
+    return false;
+  }
+}
+
 export const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<AuthUserData | null>(() => {
     try {
       const token = localStorage.getItem('bucksbunny_token');
       const stored = localStorage.getItem('bucksbunny_user');
-      if (token && stored) {
+      if (isTokenValid(token) && stored) {
         return JSON.parse(stored);
       }
+      localStorage.removeItem('bucksbunny_token');
+      localStorage.removeItem('bucksbunny_user');
     } catch {
       return null;
     }
@@ -45,7 +63,8 @@ export const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<PageType>(() => {
     try {
       const token = localStorage.getItem('bucksbunny_token');
-      if (token) {
+      const stored = localStorage.getItem('bucksbunny_user');
+      if (isTokenValid(token) && stored) {
         return 'dashboard';
       }
     } catch {
@@ -60,13 +79,21 @@ export const App: React.FC = () => {
   const [verificationEmail, setVerificationEmail] = useState<string>('');
   const [resetPasswordEmail, setResetPasswordEmail] = useState<string>('');
 
-  const handleSignOut = () => {
+  const handleSignOut = useCallback(() => {
     localStorage.removeItem('bucksbunny_token');
     localStorage.removeItem('bucksbunny_user');
     setCurrentUser(null);
     setIsModalOpen(false);
     setCurrentPage('signin');
-  };
+  }, []);
+
+  useEffect(() => {
+    const onUnauthorized = () => {
+      handleSignOut();
+    };
+    window.addEventListener('bucksbunny:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('bucksbunny:unauthorized', onUnauthorized);
+  }, [handleSignOut]);
 
   const handleUpdateUser = (updatedUser: AuthUserData) => {
     setCurrentUser(updatedUser);
@@ -76,13 +103,6 @@ export const App: React.FC = () => {
       // ignore
     }
   };
-
-  const isAuthPage =
-    currentPage === 'signin' ||
-    currentPage === 'signup' ||
-    currentPage === 'verify-email' ||
-    currentPage === 'forgot-password' ||
-    currentPage === 'reset-password';
 
   // If user is authenticated and on dashboard
   if (currentUser && currentPage === 'dashboard') {
@@ -114,6 +134,11 @@ export const App: React.FC = () => {
         ) : activeDashboardTab === 'people' ? (
           <People
             onOpenAddExpense={() => setIsModalOpen(true)}
+          />
+        ) : activeDashboardTab === 'budgets' ? (
+          <Budgets
+            onOpenAddExpense={() => setIsModalOpen(true)}
+            refreshTrigger={refreshTrigger}
           />
         ) : activeDashboardTab === 'insights' ? (
           <Insights
@@ -164,9 +189,7 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen flex flex-col transition-colors ${
-        isAuthPage ? 'bg-[#F7F8F5] text-[#17211D]' : 'bg-[#0b0f14] text-[#f0f6fc]'
-      }`}
+      className="min-h-screen flex flex-col transition-colors bg-[#F6F8F7] text-[#141C17]"
     >
       <Header
         currentPage={currentPage}

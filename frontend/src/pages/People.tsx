@@ -237,15 +237,15 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
   });
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6 text-[#141C17]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#E2E8E4]">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#141C17] tracking-tight">
             Friends & Contacts
-          </h2>
-          <p className="text-xs text-[#6B7280] mt-0.5">
-            Manage your registered friends, friend requests, and manual contacts for expense splits
+          </h1>
+          <p className="text-xs sm:text-sm font-medium text-[#7A867E] mt-0.5">
+            Registered friends, friend requests, and manual contacts for expense splits.
           </p>
         </div>
 
@@ -253,41 +253,41 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
           <button
             type="button"
             onClick={() => setIsSendRequestOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-[#F8FAF9] text-[#064E3B] text-xs font-semibold rounded-lg border border-[#CBD5E1] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-[#F8FAFC] text-[#1B6E4A] text-xs font-semibold rounded-xl border border-[#E2E8E4] transition-colors cursor-pointer shadow-2xs"
           >
-            <UserPlus className="w-4 h-4 text-[#064E3B]" />
+            <UserPlus className="w-3.5 h-3.5 text-[#1B6E4A]" />
             <span>Add Friend</span>
           </button>
           <button
             type="button"
             onClick={() => setIsAddingPerson(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-[#F8FAF9] text-[#374151] text-xs font-semibold rounded-lg border border-[#CBD5E1] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-[#F8FAFC] text-[#556159] text-xs font-semibold rounded-xl border border-[#E2E8E4] transition-colors cursor-pointer shadow-2xs"
           >
-            <Plus className="w-4 h-4 text-[#4B5563]" />
+            <Plus className="w-3.5 h-3.5 text-[#7A867E]" />
             <span>Add Manual Person</span>
           </button>
           <button
             type="button"
             onClick={onOpenAddExpense}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-xs"
           >
-            <Plus className="w-4 h-4" />
-            <span>Add Expense</span>
+            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+            <span>Add expense</span>
           </button>
         </div>
       </div>
 
       {/* Success Notification */}
       {successToast && (
-        <div className="p-3.5 bg-[#E8F5EC] border border-[#A6DEC0] rounded-xl text-xs font-semibold text-[#064E3B] flex items-center gap-2 shadow-xs">
-          <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
+        <div className="p-3.5 bg-[#EAF7EE] border border-[#CDEED6] rounded-xl text-xs font-semibold text-[#1B6E4A] flex items-center gap-2 shadow-2xs">
+          <CheckCircle2 className="w-4 h-4 text-[#1B6E4A] shrink-0" />
           <span>{successToast}</span>
         </div>
       )}
 
       {/* Error Banner */}
       {error && (
-        <div className="p-3.5 bg-[#FDF2F2] border border-[#F3B7B7] rounded-lg text-xs text-[#C24141] flex items-center justify-between gap-2">
+        <div className="p-3.5 bg-[#FEF2F2] border border-[#FECACA] rounded-xl text-xs text-[#C24141] flex items-center justify-between gap-2 shadow-2xs">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 text-[#C24141]" />
             <span>{error}</span>
@@ -306,10 +306,10 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
       {isAddingPerson && (
         <form
           onSubmit={handleAddManualPerson}
-          className="p-4 bg-white border border-[#CBD5E1] rounded-xl shadow-xs space-y-3"
+          className="p-5 bg-white border border-[#E2E8E4] rounded-2xl shadow-xs space-y-3.5 animate-in fade-in duration-150"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#111827]">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#141C17]">
               Add Manual Contact
             </h3>
             <button
@@ -318,12 +318,12 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                 setIsAddingPerson(false);
                 setNewPersonName('');
               }}
-              className="text-xs text-[#6B7280] hover:text-[#111827] cursor-pointer"
+              className="text-xs text-[#7A867E] hover:text-[#141C17] cursor-pointer"
             >
               Cancel
             </button>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <input
               type="text"
               autoFocus
@@ -332,35 +332,35 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
               value={newPersonName}
               onChange={(e) => setNewPersonName(e.target.value)}
               placeholder="Enter name (e.g. Rahul Sharma, Priya Singh)"
-              className="flex-1 px-3.5 py-2 text-sm font-semibold text-[#111827] bg-white border border-[#CBD5E1] rounded-lg focus:outline-none focus:border-[#064E3B]"
+              className="flex-1 px-3.5 py-2 text-sm font-semibold text-[#141C17] bg-white border border-[#D5DDD8] rounded-xl shadow-2xs focus:outline-none focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15"
             />
             <button
               type="submit"
               disabled={isSubmittingPerson}
-              className="px-4 py-2 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs font-semibold rounded-xl transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
             >
               {isSubmittingPerson ? 'Saving...' : 'Save Contact'}
             </button>
           </div>
-          <p className="text-[11px] text-[#6B7280]">
+          <p className="text-[11px] text-[#7A867E]">
             Manual contacts can be included in split expenses immediately and linked to registered BucksBunny accounts later.
           </p>
         </form>
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex items-center border-b border-[#E2E8F0] gap-4 sm:gap-6 overflow-x-auto whitespace-nowrap pb-px">
+      <div className="flex items-center border-b border-[#E2E8E4] gap-4 sm:gap-6 overflow-x-auto whitespace-nowrap pb-px">
         <button
           type="button"
           onClick={() => setActiveTab('all')}
           className={`pb-3 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors cursor-pointer shrink-0 ${
             activeTab === 'all'
-              ? 'border-[#064E3B] text-[#064E3B]'
-              : 'border-transparent text-[#6B7280] hover:text-[#111827]'
+              ? 'border-[#1B6E4A] text-[#1B6E4A]'
+              : 'border-transparent text-[#7A867E] hover:text-[#141C17]'
           }`}
         >
           <span>All Contacts</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-[#E8F3EE] text-[#064E3B]">
+          <span className="px-2 py-0.5 rounded-lg text-[10px] bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4]">
             {people.length}
           </span>
         </button>
@@ -370,12 +370,12 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
           onClick={() => setActiveTab('friends')}
           className={`pb-3 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors cursor-pointer shrink-0 ${
             activeTab === 'friends'
-              ? 'border-[#064E3B] text-[#064E3B]'
-              : 'border-transparent text-[#6B7280] hover:text-[#111827]'
+              ? 'border-[#1B6E4A] text-[#1B6E4A]'
+              : 'border-transparent text-[#7A867E] hover:text-[#141C17]'
           }`}
         >
           <span>Registered Friends</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-[#E8F3EE] text-[#064E3B]">
+          <span className="px-2 py-0.5 rounded-lg text-[10px] bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
             {friends.length}
           </span>
         </button>
@@ -385,13 +385,13 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
           onClick={() => setActiveTab('requests')}
           className={`pb-3 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors cursor-pointer shrink-0 ${
             activeTab === 'requests'
-              ? 'border-[#064E3B] text-[#064E3B]'
-              : 'border-transparent text-[#6B7280] hover:text-[#111827]'
+              ? 'border-[#1B6E4A] text-[#1B6E4A]'
+              : 'border-transparent text-[#7A867E] hover:text-[#141C17]'
           }`}
         >
           <span>Friend Requests</span>
           {incomingRequests.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-[#DC2626] text-white font-bold">
+            <span className="px-2 py-0.5 rounded-lg text-[10px] bg-[#FEF2F2] text-[#C24141] border border-[#FECACA] font-bold">
               {incomingRequests.length}
             </span>
           )}
@@ -404,13 +404,13 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
           {/* Search & Filter Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-sm">
-              <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#8C9890] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search contacts..."
-                className="w-full pl-9 pr-3.5 py-1.5 text-xs text-[#111827] bg-white border border-[#CBD5E1] rounded-lg focus:outline-none focus:border-[#064E3B]"
+                className="w-full pl-9 pr-3.5 py-2 text-xs font-semibold text-[#141C17] bg-white border border-[#E2E8E4] rounded-xl focus:outline-none focus:border-[#1B6E4A]"
               />
             </div>
 
@@ -418,10 +418,10 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
               <button
                 type="button"
                 onClick={() => setContactFilter('all')}
-                className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 text-[11px] font-semibold rounded-xl transition-colors cursor-pointer ${
                   contactFilter === 'all'
-                    ? 'bg-[#064E3B] text-white'
-                    : 'bg-white border border-[#CBD5E1] text-[#4B5563] hover:bg-[#F8FAF9]'
+                    ? 'bg-[#18231E] text-white shadow-2xs'
+                    : 'bg-white border border-[#E2E8E4] text-[#556159] hover:bg-[#F8FAFC]'
                 }`}
               >
                 All ({people.length})
@@ -429,10 +429,10 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
               <button
                 type="button"
                 onClick={() => setContactFilter('friends')}
-                className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 text-[11px] font-semibold rounded-xl transition-colors cursor-pointer ${
                   contactFilter === 'friends'
-                    ? 'bg-[#064E3B] text-white'
-                    : 'bg-white border border-[#CBD5E1] text-[#4B5563] hover:bg-[#F8FAF9]'
+                    ? 'bg-[#18231E] text-white shadow-2xs'
+                    : 'bg-white border border-[#E2E8E4] text-[#556159] hover:bg-[#F8FAFC]'
                 }`}
               >
                 Friends ({people.filter((p) => p.origin === 'friend').length})
@@ -440,24 +440,24 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
               <button
                 type="button"
                 onClick={() => setContactFilter('manual')}
-                className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 text-[11px] font-semibold rounded-xl transition-colors cursor-pointer ${
                   contactFilter === 'manual'
-                    ? 'bg-[#064E3B] text-white'
-                    : 'bg-white border border-[#CBD5E1] text-[#4B5563] hover:bg-[#F8FAF9]'
+                    ? 'bg-[#18231E] text-white shadow-2xs'
+                    : 'bg-white border border-[#E2E8E4] text-[#556159] hover:bg-[#F8FAFC]'
                 }`}
               >
-                Manual Contacts ({people.filter((p) => p.origin === 'manual' || !p.origin).length})
+                Manual ({people.filter((p) => p.origin === 'manual' || !p.origin).length})
               </button>
               <button
                 type="button"
                 onClick={() => setContactFilter('has_balance')}
-                className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 text-[11px] font-semibold rounded-xl transition-colors cursor-pointer ${
                   contactFilter === 'has_balance'
-                    ? 'bg-[#064E3B] text-white'
-                    : 'bg-white border border-[#CBD5E1] text-[#4B5563] hover:bg-[#F8FAF9]'
+                    ? 'bg-[#18231E] text-white shadow-2xs'
+                    : 'bg-white border border-[#E2E8E4] text-[#556159] hover:bg-[#F8FAFC]'
                 }`}
               >
-                Outstanding Balance ({people.filter((p) => p.hasActiveDebt && p.balanceInRupees > 0).length})
+                Outstanding ({people.filter((p) => p.hasActiveDebt && p.balanceInRupees > 0).length})
               </button>
             </div>
           </div>
@@ -465,18 +465,18 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
           {/* People Grid */}
           {isLoading ? (
             <div className="p-12 text-center flex flex-col items-center justify-center space-y-3">
-              <Loader2 className="w-6 h-6 animate-spin text-[#064E3B]" />
-              <p className="text-xs text-[#6B7280]">Loading contacts and settlement balances...</p>
+              <Loader2 className="w-6 h-6 animate-spin text-[#1B6E4A]" />
+              <p className="text-xs text-[#7A867E]">Loading contacts and settlement balances...</p>
             </div>
           ) : filteredPeople.length === 0 ? (
-            <div className="p-12 bg-white border border-[#CBD5E1] rounded-xl text-center space-y-3 shadow-xs">
-              <div className="w-12 h-12 mx-auto rounded-full bg-[#E8F3EE] flex items-center justify-center text-[#064E3B]">
+            <div className="p-12 bg-white border border-[#E2E8E4] rounded-2xl text-center space-y-3 shadow-xs">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EAF7EE] border border-[#CDEED6] flex items-center justify-center text-[#1B6E4A]">
                 <Users className="w-6 h-6" />
               </div>
-              <h3 className="text-sm font-bold text-[#111827]">
+              <h3 className="text-sm font-bold text-[#141C17]">
                 {searchQuery ? 'No contacts found' : 'No contacts added yet'}
               </h3>
-              <p className="text-xs text-[#6B7280] max-w-sm mx-auto">
+              <p className="text-xs text-[#7A867E] max-w-sm mx-auto">
                 {searchQuery
                   ? `No contacts matched your search for "${searchQuery}".`
                   : 'Add contacts or connect with friends to easily split expenses and track debts.'}
@@ -486,7 +486,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                   <button
                     type="button"
                     onClick={() => setIsSendRequestOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-xs"
                   >
                     <UserPlus className="w-4 h-4" />
                     <span>Add Friend</span>
@@ -494,7 +494,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                   <button
                     type="button"
                     onClick={() => setIsAddingPerson(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-[#F8FAF9] text-[#374151] border border-[#CBD5E1] text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4] text-xs font-semibold rounded-xl transition-colors cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add Manual Person</span>
@@ -503,40 +503,46 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {filteredPeople.map((person) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredPeople.map((person, idx) => {
                 const hasDebt = person.hasActiveDebt && person.balanceInRupees > 0;
+                const pastelAvatars = [
+                  'bg-[#EBF5FB] text-[#1E6EA7]',
+                  'bg-[#EAF7EE] text-[#1B6E4A]',
+                  'bg-[#FFFBEB] text-[#B87A00]',
+                  'bg-[#F1F5F9] text-[#334155]',
+                  'bg-[#F0F9FF] text-[#0369A1]',
+                ];
+                const avatarClass = pastelAvatars[idx % pastelAvatars.length];
 
                 return (
                   <div
                     key={person.id}
-                    className="p-4 bg-white border border-[#CBD5E1] rounded-xl shadow-xs flex flex-col justify-between space-y-3 hover:border-[#94A3B8] transition-colors"
+                    className="p-5 bg-white border border-[#E2E8E4] rounded-2xl shadow-xs flex flex-col justify-between space-y-3.5 hover:border-[#CBD5D0] transition-colors"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-[#E8F3EE] border border-[#A7F3D0] flex items-center justify-center text-xs font-bold text-[#064E3B] shrink-0">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={`w-10 h-10 rounded-full ${avatarClass} flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs`}>
                           {getInitials(person.name)}
                         </div>
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <h4 className="text-sm font-bold text-[#111827]">{person.name}</h4>
-                          </div>
+                        <div className="min-w-0">
+                          <h4 className="text-sm font-bold text-[#141C17] truncate">{person.name}</h4>
 
                           <div className="flex items-center gap-1 mt-0.5">
                             {person.origin === 'friend' ? (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#E8F5EC] text-[#064E3B] text-[10px] font-semibold rounded border border-[#A7D7B9]">
-                                <UserCheck className="w-3 h-3 text-[#059669]" />
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#EAF7EE] text-[#1B6E4A] text-[10px] font-semibold rounded-lg border border-[#CDEED6]">
+                                <UserCheck className="w-3 h-3 text-[#1B6E4A]" />
                                 <span>Friend {person.linkedUser ? `(@${person.linkedUser.username})` : ''}</span>
                               </span>
                             ) : person.isLinked ? (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#EFF6FF] text-[#1D4ED8] text-[10px] font-semibold rounded border border-[#BFDBFE]">
-                                <Link2 className="w-3 h-3 text-[#2563EB]" />
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#EAF4FB] text-[#1E6EA7] text-[10px] font-semibold rounded-lg border border-[#CFE6F7]">
+                                <Link2 className="w-3 h-3 text-[#1E6EA7]" />
                                 <span>
                                   {person.linkedUser?.name ? `${person.linkedUser.name} ` : ''}(@{person.linkedUser?.username})
                                 </span>
                               </span>
                             ) : (
-                              <span className="inline-flex items-center px-1.5 py-0.5 bg-[#F1F5F9] text-[#475569] text-[10px] font-semibold rounded border border-[#CBD5E1]">
+                              <span className="inline-flex items-center px-2 py-0.5 bg-[#F8FAFC] text-[#7A867E] text-[10px] font-semibold rounded-lg border border-[#E2E8E4]">
                                 <span>Manual</span>
                               </span>
                             )}
@@ -549,7 +555,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                           type="button"
                           onClick={() => setSelectedPersonForDetails(person.id)}
                           title="View contact details"
-                          className="p-1 text-[#6B7280] hover:text-[#064E3B] transition-colors cursor-pointer"
+                          className="p-1.5 text-[#7A867E] hover:text-[#141C17] hover:bg-[#F8FAFC] rounded-lg transition-colors cursor-pointer"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
@@ -558,7 +564,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                             type="button"
                             onClick={() => setPersonToDelete(person)}
                             title={person.origin === 'friend' ? 'Remove friend' : 'Remove contact'}
-                            className="p-1 text-[#9CA3AF] hover:text-[#DC2626] transition-colors cursor-pointer"
+                            className="p-1.5 text-[#8C9890] hover:text-[#DC2626] hover:bg-[#FEF2F2] rounded-lg transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -567,29 +573,29 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                     </div>
 
                     {/* Balance Status */}
-                    <div className="p-3 bg-[#F8FAF9] border border-[#E2E8F0] rounded-lg flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#4B5563]">Current Balance</span>
+                    <div className="p-3 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#556159]">Current Balance</span>
                       {hasDebt ? (
                         <div className="text-right">
                           <span
                             className={`text-sm font-extrabold font-mono flex items-center gap-1 ${
-                              person.isReceivable ? 'text-[#064E3B]' : 'text-[#DC2626]'
+                              person.isReceivable ? 'text-[#1B6E4A]' : 'text-[#C24141]'
                             }`}
                           >
                             {person.isReceivable ? (
-                              <ArrowDownLeft className="w-3.5 h-3.5" />
+                              <ArrowDownLeft className="w-3.5 h-3.5 rotate-180" />
                             ) : (
                               <ArrowUpRight className="w-3.5 h-3.5" />
                             )}
                             ₹{person.balanceInRupees.toFixed(2)}
                           </span>
-                          <p className="text-[10px] text-[#6B7280] font-medium">
+                          <p className="text-[10px] text-[#7A867E] font-medium">
                             {person.isReceivable ? 'owes you' : 'you owe'}
                           </p>
                         </div>
                       ) : (
-                        <span className="text-xs font-bold text-[#064E3B] flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#064E3B]" />
+                        <span className="text-xs font-bold text-[#1B6E4A] flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#1B6E4A]" />
                           <span>₹0.00 (All settled)</span>
                         </span>
                       )}
@@ -600,7 +606,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                       <button
                         type="button"
                         onClick={() => setSelectedPersonForDetails(person.id)}
-                        className="flex-1 py-1.5 px-2 bg-white hover:bg-[#F8FAF9] text-[#374151] border border-[#CBD5E1] text-xs font-semibold rounded-lg transition-colors cursor-pointer text-center"
+                        className="flex-1 py-1.5 px-2 bg-white hover:bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4] text-xs font-semibold rounded-xl transition-colors cursor-pointer text-center"
                       >
                         Details
                       </button>
@@ -609,7 +615,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                         <button
                           type="button"
                           onClick={() => setPersonToLink(person)}
-                          className="flex-1 py-1.5 px-2 bg-white hover:bg-[#F8FAF9] text-[#064E3B] border border-[#CBD5E1] text-xs font-semibold rounded-lg transition-colors cursor-pointer text-center flex items-center justify-center gap-1"
+                          className="flex-1 py-1.5 px-2 bg-white hover:bg-[#F8FAFC] text-[#1B6E4A] border border-[#E2E8E4] text-xs font-semibold rounded-xl transition-colors cursor-pointer text-center flex items-center justify-center gap-1"
                         >
                           <Link2 className="w-3.5 h-3.5" />
                           <span>Link</span>
@@ -628,9 +634,9 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                               person.name
                             )
                           }
-                          className="flex-1 py-1.5 px-2 bg-white hover:bg-[#E8F3EE] text-[#064E3B] border border-[#A7D7B9] text-xs font-semibold rounded-lg transition-colors cursor-pointer text-center"
+                          className="flex-1 py-1.5 px-2 bg-[#18231E] hover:bg-[#283730] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer text-center shadow-2xs"
                         >
-                          Record repayment
+                          Settle
                         </button>
                       )}
                     </div>
@@ -646,13 +652,13 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
       {activeTab === 'friends' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-[#6B7280]">
-              Users who have accepted your friend request on BucksBunny
+            <p className="text-xs text-[#7A867E]">
+              Users who have connected with you on BucksBunny
             </p>
             <button
               type="button"
               onClick={() => setIsSendRequestOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-xs"
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>Add Friend</span>
@@ -661,30 +667,30 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
 
           {isLoading ? (
             <div className="p-12 text-center flex flex-col items-center justify-center space-y-3">
-              <Loader2 className="w-6 h-6 animate-spin text-[#064E3B]" />
-              <p className="text-xs text-[#6B7280]">Loading friends list...</p>
+              <Loader2 className="w-6 h-6 animate-spin text-[#1B6E4A]" />
+              <p className="text-xs text-[#7A867E]">Loading friends list...</p>
             </div>
           ) : friends.length === 0 ? (
-            <div className="p-12 bg-white border border-[#CBD5E1] rounded-xl text-center space-y-3 shadow-xs">
-              <div className="w-12 h-12 mx-auto rounded-full bg-[#E8F3EE] flex items-center justify-center text-[#064E3B]">
+            <div className="p-12 bg-white border border-[#E2E8E4] rounded-2xl text-center space-y-3 shadow-xs">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EAF7EE] border border-[#CDEED6] flex items-center justify-center text-[#1B6E4A]">
                 <UserCheck className="w-6 h-6" />
               </div>
-              <h3 className="text-sm font-bold text-[#111827]">No registered friends yet</h3>
-              <p className="text-xs text-[#6B7280] max-w-sm mx-auto">
+              <h3 className="text-sm font-bold text-[#141C17]">No registered friends yet</h3>
+              <p className="text-xs text-[#7A867E] max-w-sm mx-auto">
                 Connect with registered BucksBunny users by sending them a friend request using their username.
               </p>
               <button
                 type="button"
                 onClick={() => setIsSendRequestOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-xs"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Search & Add Friend</span>
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {friends.map((friend) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {friends.map((friend, idx) => {
                 const contactRecord = people.find(
                   (p) =>
                     p.linkedUser?.id === friend.id ||
@@ -694,35 +700,42 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                 );
 
                 const displayName = friend.name || friend.username;
+                const pastelAvatars = [
+                  'bg-[#EAF7EE] text-[#1B6E4A]',
+                  'bg-[#EBF5FB] text-[#1E6EA7]',
+                  'bg-[#FFFBEB] text-[#B87A00]',
+                  'bg-[#F1F5F9] text-[#334155]',
+                ];
+                const avatarClass = pastelAvatars[idx % pastelAvatars.length];
 
                 return (
                   <div
                     key={friend.id}
-                    className="p-4 bg-white border border-[#CBD5E1] rounded-xl shadow-xs flex items-center justify-between gap-3 hover:border-[#94A3B8] transition-colors"
+                    className="p-5 bg-white border border-[#E2E8E4] rounded-2xl shadow-xs flex items-center justify-between gap-3 hover:border-[#CBD5D0] transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-[#E8F3EE] border border-[#A7F3D0] flex items-center justify-center text-xs font-bold text-[#064E3B] shrink-0">
+                      <div className={`w-10 h-10 rounded-full ${avatarClass} flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs`}>
                         {getInitials(displayName)}
                       </div>
                       <div>
-                        <h4 className="text-sm font-bold text-[#111827]">{displayName}</h4>
-                        <div className="flex items-center gap-1.5 text-[11px] text-[#6B7280]">
-                          <span className="font-semibold text-[#4B5563]">@{friend.username}</span>
-                          <span className="inline-block w-1 h-1 rounded-full bg-[#94A3B8]" />
-                          <span className="flex items-center gap-0.5 text-[#059669] font-medium">
-                            <UserCheck className="w-3 h-3 text-[#059669]" />
-                            Confirmed Friend
+                        <h4 className="text-sm font-bold text-[#141C17]">{displayName}</h4>
+                        <div className="flex items-center gap-1.5 text-[11px] text-[#7A867E]">
+                          <span className="font-semibold text-[#556159]">@{friend.username}</span>
+                          <span className="inline-block w-1 h-1 rounded-full bg-[#B4BEB7]" />
+                          <span className="flex items-center gap-0.5 text-[#1B6E4A] font-medium">
+                            <UserCheck className="w-3 h-3 text-[#1B6E4A]" />
+                            Friend
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       {contactRecord && (
                         <button
                           type="button"
                           onClick={() => setSelectedPersonForDetails(contactRecord.id)}
-                          className="px-2.5 py-1 text-xs font-semibold text-[#374151] hover:text-[#111827] bg-[#F8FAF9] border border-[#CBD5E1] rounded-lg transition-colors cursor-pointer"
+                          className="px-3 py-1.5 text-xs font-semibold text-[#556159] hover:text-[#141C17] bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl transition-colors cursor-pointer"
                         >
                           Details
                         </button>
@@ -731,7 +744,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                         type="button"
                         onClick={onOpenAddExpense}
                         title="Add to expense"
-                        className="p-1.5 text-[#064E3B] hover:bg-[#E8F3EE] rounded-lg transition-colors cursor-pointer"
+                        className="p-2 text-[#1B6E4A] hover:bg-[#EAF7EE] rounded-xl transition-colors cursor-pointer"
                       >
                         <Plus className="w-4 h-4" />
                       </button>
@@ -740,7 +753,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                           type="button"
                           onClick={() => setPersonToDelete(contactRecord)}
                           title="Remove friend"
-                          className="p-1.5 text-[#9CA3AF] hover:text-[#DC2626] rounded-lg transition-colors cursor-pointer"
+                          className="p-2 text-[#8C9890] hover:text-[#DC2626] rounded-xl transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -760,18 +773,18 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
           {/* Incoming Requests */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#111827] flex items-center gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#141C17] flex items-center gap-2">
                 <span>Incoming Requests</span>
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-[#E8F3EE] text-[#064E3B]">
+                <span className="px-2 py-0.5 rounded-lg text-[10px] bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
                   {incomingRequests.length}
                 </span>
               </h3>
             </div>
 
             {incomingRequests.length === 0 ? (
-              <div className="p-8 bg-white border border-[#CBD5E1] rounded-xl text-center space-y-1 shadow-xs">
-                <p className="text-xs font-semibold text-[#374151]">No pending incoming requests</p>
-                <p className="text-[11px] text-[#6B7280]">
+              <div className="p-8 bg-white border border-[#E2E8E4] rounded-2xl text-center space-y-1 shadow-xs">
+                <p className="text-xs font-semibold text-[#556159]">No pending incoming requests</p>
+                <p className="text-[11px] text-[#7A867E]">
                   When someone sends you a friend request, it will appear here.
                 </p>
               </div>
@@ -785,21 +798,21 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                   return (
                     <div
                       key={req.id}
-                      className="p-4 bg-white border border-[#CBD5E1] rounded-xl shadow-xs flex items-center justify-between gap-3"
+                      className="p-4 bg-white border border-[#E2E8E4] rounded-2xl shadow-xs flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-[#E8F3EE] border border-[#A7F3D0] flex items-center justify-center text-xs font-bold text-[#064E3B] shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-[#EAF7EE] border border-[#CDEED6] flex items-center justify-center text-xs font-bold text-[#1B6E4A] shrink-0">
                           {getInitials(senderDisplayName)}
                         </div>
                         <div>
-                          <h4 className="text-sm font-bold text-[#111827]">{senderDisplayName}</h4>
-                          <div className="flex items-center gap-1.5 text-[11px] text-[#6B7280]">
+                          <h4 className="text-sm font-bold text-[#141C17]">{senderDisplayName}</h4>
+                          <div className="flex items-center gap-1.5 text-[11px] text-[#7A867E]">
                             {senderUsername && (
-                              <span className="font-semibold text-[#4B5563]">@{senderUsername}</span>
+                              <span className="font-semibold text-[#556159]">@{senderUsername}</span>
                             )}
-                            <span className="inline-block w-1 h-1 rounded-full bg-[#94A3B8]" />
-                            <span className="flex items-center gap-0.5 text-[#6B7280]">
-                              <Clock className="w-3 h-3 text-[#9CA3AF]" />
+                            <span className="inline-block w-1 h-1 rounded-full bg-[#B4BEB7]" />
+                            <span className="flex items-center gap-0.5 text-[#7A867E]">
+                              <Clock className="w-3 h-3 text-[#8C9890]" />
                               Pending approval
                             </span>
                           </div>
@@ -811,12 +824,12 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                           type="button"
                           disabled={isProcessing}
                           onClick={() => handleAcceptRequest(req.id, senderDisplayName)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
+                          className="inline-flex items-center gap-1 px-3.5 py-1.5 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs font-semibold rounded-xl transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
                         >
                           {isProcessing ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
                           ) : (
-                            <Check className="w-3.5 h-3.5" />
+                            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                           )}
                           <span>Accept</span>
                         </button>
@@ -824,7 +837,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                           type="button"
                           disabled={isProcessing}
                           onClick={() => handleRejectRequest(req.id)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-white hover:bg-[#F8FAF9] text-[#6B7280] hover:text-[#DC2626] border border-[#CBD5E1] text-xs font-semibold rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-white hover:bg-[#FEF2F2] text-[#7A867E] hover:text-[#C24141] border border-[#E2E8E4] text-xs font-semibold rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                           <span>Decline</span>
@@ -840,18 +853,18 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
           {/* Outgoing Requests */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#111827] flex items-center gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#141C17] flex items-center gap-2">
                 <span>Outgoing Requests</span>
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-[#F1F5F9] text-[#475569]">
+                <span className="px-2 py-0.5 rounded-lg text-[10px] bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4]">
                   {outgoingRequests.length}
                 </span>
               </h3>
             </div>
 
             {outgoingRequests.length === 0 ? (
-              <div className="p-8 bg-white border border-[#CBD5E1] rounded-xl text-center space-y-1 shadow-xs">
-                <p className="text-xs font-semibold text-[#374151]">No active outgoing requests</p>
-                <p className="text-[11px] text-[#6B7280]">
+              <div className="p-8 bg-white border border-[#E2E8E4] rounded-2xl text-center space-y-1 shadow-xs">
+                <p className="text-xs font-semibold text-[#556159]">No active outgoing requests</p>
+                <p className="text-[11px] text-[#7A867E]">
                   Friend requests you have sent to others will be tracked here until accepted.
                 </p>
               </div>
@@ -865,21 +878,21 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                   return (
                     <div
                       key={req.id}
-                      className="p-4 bg-white border border-[#CBD5E1] rounded-xl shadow-xs flex items-center justify-between gap-3"
+                      className="p-4 bg-white border border-[#E2E8E4] rounded-2xl shadow-xs flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-[#F1F5F9] border border-[#CBD5E1] flex items-center justify-center text-xs font-bold text-[#475569] shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-[#F8FAFC] border border-[#E2E8E4] flex items-center justify-center text-xs font-bold text-[#556159] shrink-0">
                           {getInitials(recipientDisplayName)}
                         </div>
                         <div>
-                          <h4 className="text-sm font-bold text-[#111827]">{recipientDisplayName}</h4>
-                          <div className="flex items-center gap-1.5 text-[11px] text-[#6B7280]">
+                          <h4 className="text-sm font-bold text-[#141C17]">{recipientDisplayName}</h4>
+                          <div className="flex items-center gap-1.5 text-[11px] text-[#7A867E]">
                             {recipientUsername && (
-                              <span className="font-semibold text-[#4B5563]">@{recipientUsername}</span>
+                              <span className="font-semibold text-[#556159]">@{recipientUsername}</span>
                             )}
-                            <span className="inline-block w-1 h-1 rounded-full bg-[#94A3B8]" />
-                            <span className="flex items-center gap-0.5 text-[#6B7280]">
-                              <Clock className="w-3 h-3 text-[#9CA3AF]" />
+                            <span className="inline-block w-1 h-1 rounded-full bg-[#B4BEB7]" />
+                            <span className="flex items-center gap-0.5 text-[#7A867E]">
+                              <Clock className="w-3 h-3 text-[#8C9890]" />
                               Awaiting response
                             </span>
                           </div>
@@ -890,14 +903,14 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                         type="button"
                         disabled={isProcessing}
                         onClick={() => handleCancelRequest(req.id)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-white hover:bg-[#FDF2F2] text-[#6B7280] hover:text-[#DC2626] border border-[#CBD5E1] text-xs font-semibold rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-white hover:bg-[#FEF2F2] text-[#7A867E] hover:text-[#C24141] border border-[#E2E8E4] text-xs font-semibold rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
                       >
                         {isProcessing ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         ) : (
                           <X className="w-3.5 h-3.5" />
                         )}
-                        <span>Cancel Request</span>
+                        <span>Cancel</span>
                       </button>
                     </div>
                   );
@@ -973,23 +986,23 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
 
       {/* Delete Contact or Friend Confirmation Modal */}
       {personToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
           <div
-            className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-[#CBD5E1] overflow-hidden flex flex-col"
+            className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-[#E2E8E4] overflow-hidden flex flex-col text-[#141C17]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-person-title"
           >
-            <div className="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#FDF2F2]">
+            <div className="px-5 py-4 border-b border-[#EDF1EF] flex items-center justify-between bg-[#FEF2F2]">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#FEE2E2] flex items-center justify-center text-[#DC2626]">
+                <div className="w-8 h-8 rounded-xl bg-white border border-[#FECACA] flex items-center justify-center text-[#C24141]">
                   <Trash2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 id="delete-person-title" className="text-sm font-bold text-[#991B1B]">
+                  <h3 id="delete-person-title" className="text-sm font-bold text-[#C24141]">
                     {personToDelete.origin === 'friend' ? 'Remove Friend' : 'Remove Contact'}
                   </h3>
-                  <p className="text-[11px] text-[#B91C1C]">
+                  <p className="text-[11px] text-[#A8321D]">
                     Confirm removal
                   </p>
                 </div>
@@ -997,32 +1010,32 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
               <button
                 type="button"
                 onClick={() => setPersonToDelete(null)}
-                className="p-1 text-[#9CA3AF] hover:text-[#111827] rounded-md transition-colors cursor-pointer"
+                className="p-1 text-[#7A867E] hover:text-[#141C17] rounded-lg transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="p-5 space-y-3">
-              <p className="text-xs text-[#374151] leading-relaxed">
+              <p className="text-xs text-[#556159] leading-relaxed">
                 {personToDelete.origin === 'friend' ? (
                   <>
-                    Are you sure you want to remove <strong className="text-[#111827]">@{personToDelete.linkedUser?.username || personToDelete.name}</strong> from your friends? This will dissolve the friendship and remove them from your contacts.
+                    Are you sure you want to remove <strong className="text-[#141C17]">@{personToDelete.linkedUser?.username || personToDelete.name}</strong> from your friends? This will dissolve the friendship and remove them from your contacts.
                   </>
                 ) : (
                   <>
-                    Are you sure you want to remove contact <strong className="text-[#111827]">{personToDelete.name}</strong>? Settled past expenses will remain in your records.
+                    Are you sure you want to remove contact <strong className="text-[#141C17]">{personToDelete.name}</strong>? Settled past expenses will remain in your records.
                   </>
                 )}
               </p>
             </div>
 
-            <div className="px-5 py-3 border-t border-[#E2E8F0] bg-[#F8FAF9] flex items-center justify-end gap-2.5">
+            <div className="px-5 py-3 border-t border-[#EDF1EF] bg-[#F8FAFC] flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setPersonToDelete(null)}
                 disabled={isDeleting}
-                className="px-4 py-2 text-xs font-semibold text-[#4B5563] hover:text-[#111827] bg-white border border-[#CBD5E1] rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-[#556159] hover:text-[#141C17] bg-white border border-[#E2E8E4] rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -1038,7 +1051,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                     setIsDeleting(false);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#C24141] hover:bg-[#C23B22] text-white text-xs font-semibold rounded-xl transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
               >
                 {isDeleting ? (
                   <>

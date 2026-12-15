@@ -10,8 +10,8 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #0b0f14;
-    color: #f0f6fc;
+    background-color: #F6F8F7;
+    color: #141C17;
     font-size: 1rem;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
@@ -36,10 +36,10 @@
   border-radius: 0.5rem;
 }
 
-/* Clean subtle scrollbar */
+/* Clean subtle scrollbar with warm neutral tone */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #CBD5E1 transparent;
+  scrollbar-color: #CBD5D0 transparent;
 }
 
 ::-webkit-scrollbar {
@@ -50,7 +50,7 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #CBD5D0;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {

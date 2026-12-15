@@ -6,7 +6,6 @@ import {
   Loader2,
   ArrowDownLeft,
   ArrowUpRight,
-  CheckCircle2,
   ShieldCheck,
 } from 'lucide-react';
 import { expenseService, DebtItem } from '../../services/expenseService';
@@ -63,11 +62,7 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
     const validAmount = isNaN(amountVal) || amountVal < 0 ? 0 : amountVal;
     const counterparty = debt.isReceivable ? debt.debtorName : debt.creditorName;
 
-    // Positive means receivable, negative means payable from user perspective
     const currentNet = debt.isReceivable ? previousBalance : -previousBalance;
-    // Payment recorded:
-    // If receivable (counterparty pays user): user receives payment, so reduces receivable
-    // If payable (user pays counterparty): user pays out, so reduces payable
     const finalNet = debt.isReceivable
       ? currentNet - validAmount
       : currentNet + validAmount;
@@ -149,20 +144,20 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]"
     >
-      <div className="w-full max-w-lg bg-white border border-[#CBD5E1] rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
+      <div className="w-full max-w-lg bg-white border border-[#E2E8E4] rounded-2xl shadow-xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150 text-[#141C17]">
         {/* Header */}
-        <div className="p-4 sm:px-5 sm:py-4 border-b border-[#CBD5E1] flex items-center justify-between bg-white">
+        <div className="p-4 sm:px-5 sm:py-4 border-b border-[#EDF1EF] flex items-center justify-between bg-white">
           <div className="flex items-center gap-2.5">
-            <h3 className="text-base sm:text-lg font-bold text-[#111827]">
+            <h3 className="text-base sm:text-lg font-bold text-[#141C17]">
               {debt.isReceivable ? 'Record Received Payment' : 'Record Outgoing Settlement'}
             </h3>
             <span
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
+              className={`text-[10px] font-bold px-2 py-0.5 rounded-lg uppercase tracking-wider ${
                 debt.isReceivable
-                  ? 'bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]'
-                  : 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]'
+                  ? 'bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]'
+                  : 'bg-[#FEF2F2] text-[#C24141] border border-[#FECACA]'
               }`}
             >
               {debt.isReceivable ? 'Receivable' : 'Payable'}
@@ -171,7 +166,7 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-[#6B7280] hover:text-[#111827] rounded transition-colors cursor-pointer"
+            className="p-1 text-[#7A867E] hover:text-[#141C17] rounded-lg transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -180,20 +175,20 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
         {/* Modal Form */}
         <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4">
           {error && (
-            <div className="p-3 bg-[#FDF2F2] border border-[#F3B7B7] rounded-lg text-xs text-[#C24141] flex items-center gap-2 font-medium">
+            <div className="p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-xl text-xs text-[#C24141] flex items-center gap-2 font-medium">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Current Ledger Balance Card */}
-          <div className="p-3.5 bg-[#F8FAF9] border border-[#CBD5E1] rounded-xl flex items-center justify-between">
+          <div className="p-4 bg-[#F8FAFC] border border-[#E2E8E4] rounded-2xl flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div
-                className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border ${
+                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
                   debt.isReceivable
-                    ? 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]'
-                    : 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]'
+                    ? 'bg-[#EAF7EE] text-[#1B6E4A] border-[#CDEED6]'
+                    : 'bg-[#FEF2F2] text-[#C24141] border-[#FECACA]'
                 }`}
               >
                 {debt.isReceivable ? (
@@ -203,23 +198,23 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
                 )}
               </div>
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] block">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A867E] block">
                   Counterparty
                 </span>
-                <p className="text-sm font-bold text-[#111827]">{calculation.counterparty}</p>
-                <p className="text-[11px] text-[#4B5563]">
+                <p className="text-sm font-bold text-[#141C17]">{calculation.counterparty}</p>
+                <p className="text-[11px] text-[#556159]">
                   {debt.isReceivable ? 'Owes you money' : 'You owe this person'}
                 </p>
               </div>
             </div>
 
             <div className="text-right">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] block">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A867E] block">
                 Current Due
               </span>
               <p
                 className={`text-lg font-mono font-extrabold ${
-                  debt.isReceivable ? 'text-[#059669]' : 'text-[#DC2626]'
+                  debt.isReceivable ? 'text-[#1B6E4A]' : 'text-[#C24141]'
                 }`}
               >
                 ₹{calculation.previousBalance.toFixed(2)}
@@ -229,10 +224,10 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
 
           {/* Settlement Method Selector */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#7A867E]">
               Settlement Method
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 p-1 bg-[#F1F5F9] border border-[#CBD5E1] rounded-lg">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 p-1 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl">
               <button
                 type="button"
                 onClick={() => {
@@ -244,214 +239,137 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
                       : `Settled full payment to ${calculation.counterparty}`
                   );
                 }}
-                className={`py-2 px-2 text-xs font-bold rounded-md transition-colors cursor-pointer text-center ${
+                className={`py-2 px-2 text-xs font-bold rounded-lg transition-colors cursor-pointer text-center ${
                   settlementType === 'FULL'
-                    ? 'bg-[#064E3B] text-white shadow-xs'
-                    : 'text-[#6B7280] hover:text-[#111827]'
+                    ? 'bg-[#18231E] text-white shadow-xs'
+                    : 'text-[#7A867E] hover:text-[#141C17]'
                 }`}
               >
-                Full Payment (₹{debt.amountInRupees.toFixed(2)})
+                Full Settlement (₹{debt.amountInRupees.toFixed(2)})
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setSettlementType('CUSTOM');
                   setRepayAmount('');
-                  setRepayMemo(
-                    debt.isReceivable
-                      ? `Partial payment from ${calculation.counterparty}`
-                      : `Partial payment to ${calculation.counterparty}`
-                  );
+                  setRepayMemo(`Partial settlement with ${calculation.counterparty}`);
                 }}
-                className={`py-2 px-2 text-xs font-bold rounded-md transition-colors cursor-pointer text-center ${
+                className={`py-2 px-2 text-xs font-bold rounded-lg transition-colors cursor-pointer text-center ${
                   settlementType === 'CUSTOM'
-                    ? 'bg-white text-[#064E3B] shadow-xs'
-                    : 'text-[#6B7280] hover:text-[#111827]'
+                    ? 'bg-[#18231E] text-white shadow-xs'
+                    : 'text-[#7A867E] hover:text-[#141C17]'
                 }`}
               >
-                Custom / Partial Amount
+                Partial / Custom Amount
               </button>
             </div>
           </div>
 
-          {/* Amount Input */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#4B5563]">
-                Payment Amount (INR) <span className="text-[#DC2626]">*</span>
+          {/* Custom Amount Input */}
+          {settlementType === 'CUSTOM' && (
+            <div className="space-y-1">
+              <label className="block text-xs font-bold text-[#141C17]">
+                Payment Amount (₹)
               </label>
-              <span className="text-[11px] text-[#6B7280]">
-                {settlementType === 'FULL' ? 'Full balance selected' : 'Enter amount received / paid'}
-              </span>
-            </div>
-            <div className="flex items-center px-3.5 py-2.5 bg-white border border-[#CBD5E1] rounded-lg focus-within:border-[#064E3B]">
-              <span className="text-xl font-bold font-mono text-[#111827] mr-2">₹</span>
               <input
                 type="number"
                 step="0.01"
                 min="0.01"
-                required
-                autoFocus={settlementType === 'CUSTOM'}
-                readOnly={settlementType === 'FULL'}
-                value={settlementType === 'FULL' ? debt.amountInRupees.toFixed(2) : repayAmount}
+                value={repayAmount}
                 onChange={(e) => setRepayAmount(e.target.value)}
-                placeholder="0.00"
-                className="w-full text-xl font-bold font-mono text-[#111827] focus:outline-none bg-transparent"
+                placeholder="Enter partial repayment amount..."
+                className="w-full px-3.5 py-2 text-sm font-semibold bg-white border border-[#D5DDD8] rounded-xl shadow-2xs focus:outline-none focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15"
               />
             </div>
-          </div>
+          )}
 
-          {/* THE FINAL FORM LIVE DISPLAY */}
-          <div
-            className={`p-3.5 rounded-xl border transition-all ${
-              calculation.finalStatus === 'SETTLED'
-                ? 'bg-[#ECFDF5] border-[#A7F3D0]'
-                : calculation.finalStatus === 'OWED_TO_USER'
-                ? 'bg-[#F0FDF4] border-[#BBF7D0]'
-                : 'bg-[#FEF2F2] border-[#FECACA]'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck
-                  className={`w-4 h-4 ${
-                    calculation.finalStatus === 'USER_OWES' ? 'text-[#DC2626]' : 'text-[#059669]'
-                  }`}
-                />
-                <span className="text-xs font-bold uppercase tracking-wider text-[#1F2937]">
-                  Final Standing Breakdown
-                </span>
-              </div>
-              <span
-                className={`text-[10px] font-extrabold px-2 py-0.5 rounded uppercase tracking-wider ${
-                  calculation.finalStatus === 'SETTLED'
-                    ? 'bg-[#D1FAE5] text-[#065F46] border border-[#6EE7B7]'
-                    : calculation.finalStatus === 'OWED_TO_USER'
-                    ? 'bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD]'
-                    : 'bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5]'
-                }`}
-              >
-                {calculation.finalStatus === 'SETTLED'
-                  ? 'All Settled'
-                  : calculation.finalStatus === 'OWED_TO_USER'
-                  ? 'Receivable'
-                  : 'Payable'}
-              </span>
-            </div>
-
-            {/* Stepped calculation */}
-            <div className="space-y-1 text-xs text-[#374151] pb-2 border-b border-black/10">
-              <div className="flex items-center justify-between">
-                <span>Previous balance:</span>
-                <span className="font-mono font-semibold">
-                  {debt.isReceivable
-                    ? `${calculation.counterparty} owes ₹${calculation.previousBalance.toFixed(2)}`
-                    : `You owe ${calculation.counterparty} ₹${calculation.previousBalance.toFixed(2)}`}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Payment recorded:</span>
-                <span className="font-mono font-bold text-[#064E3B]">
-                  - ₹{calculation.validAmount.toFixed(2)}
-                </span>
-              </div>
-            </div>
-
-            {/* Resulting Final Form */}
-            <div className="pt-2 flex items-start justify-between gap-3">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#4B5563] block">
-                  RESULTING FINAL FORM
-                </span>
-                <p className="text-sm font-extrabold text-[#111827] mt-0.5">
-                  {calculation.finalTitle}
-                </p>
-                <p className="text-xs text-[#4B5563] mt-0.5">
-                  {calculation.finalDescription}
-                </p>
-              </div>
-              {calculation.finalStatus === 'SETTLED' && (
-                <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0 mt-1" />
-              )}
-            </div>
-          </div>
-
-          {/* Payment Channel & Date Grid */}
+          {/* Payment Instrument / Channel & Date */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-xs font-bold text-[#141C17]">
                 Payment Channel
               </label>
               <select
                 value={paymentChannel}
                 onChange={(e) => setPaymentChannel(e.target.value)}
-                className="w-full p-2 text-xs font-semibold text-[#111827] bg-white border border-[#CBD5E1] rounded-lg focus:outline-none focus:border-[#064E3B]"
+                className="w-full px-3 py-2 text-xs font-semibold bg-white border border-[#D5DDD8] rounded-xl shadow-2xs focus:outline-none focus:border-[#1B6E4A] cursor-pointer"
               >
-                <option value="UPI Transfer">UPI Transfer</option>
-                <option value="Google Pay">Google Pay</option>
-                <option value="PhonePe">PhonePe</option>
-                <option value="Paytm">Paytm</option>
-                <option value="Cash">Cash</option>
-                <option value="Bank Transfer">Bank Transfer</option>
-                <option value="Other">Other</option>
+                <option value="UPI Transfer">UPI Transfer (GPay / PhonePe / Paytm)</option>
+                <option value="Bank IMPS/NEFT">Bank IMPS / NEFT Transfer</option>
+                <option value="Cash">Cash in Hand</option>
+                <option value="Other">Other Adjustment</option>
               </select>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
+              <label className="block text-xs font-bold text-[#141C17]">
                 Settlement Date
               </label>
               <input
                 type="date"
                 value={repayDate}
                 onChange={(e) => setRepayDate(e.target.value)}
-                className="w-full p-2 text-xs font-semibold text-[#111827] bg-white border border-[#CBD5E1] rounded-lg focus:outline-none focus:border-[#064E3B]"
+                className="w-full px-3 py-2 text-xs font-semibold bg-white border border-[#D5DDD8] rounded-xl shadow-2xs focus:outline-none focus:border-[#1B6E4A]"
               />
             </div>
           </div>
 
-          {/* Memo / Notes */}
+          {/* Note / Memo */}
           <div className="space-y-1">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
-              Audit Memo (Notes)
+            <label className="block text-xs font-bold text-[#141C17]">
+              Ledger Memo / Note
             </label>
             <input
               type="text"
-              maxLength={120}
               value={repayMemo}
               onChange={(e) => setRepayMemo(e.target.value)}
-              placeholder="e.g. Settled full balance via Google Pay"
-              className="w-full px-3 py-2 text-xs font-semibold text-[#111827] bg-white border border-[#CBD5E1] rounded-lg focus:outline-none focus:border-[#064E3B]"
+              placeholder="e.g. Cleared restaurant bill share"
+              className="w-full px-3 py-2 text-xs font-semibold bg-white border border-[#D5DDD8] rounded-xl shadow-2xs focus:outline-none focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15"
             />
           </div>
 
-          {/* Footer Actions */}
-          <div className="pt-2 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 border-t border-[#CBD5E1]">
+          {/* Live Outcome Forecast */}
+          <div
+            className={`p-3.5 rounded-2xl border text-xs space-y-1 ${
+              calculation.finalStatus === 'SETTLED'
+                ? 'bg-[#EAF7EE] border-[#CDEED6] text-[#1B6E4A]'
+                : calculation.finalStatus === 'OWED_TO_USER'
+                ? 'bg-[#EAF7EE] border-[#CDEED6] text-[#1B6E4A]'
+                : 'bg-[#FEF2F2] border-[#FECACA] text-[#C24141]'
+            }`}
+          >
+            <div className="flex items-center gap-1.5 font-bold">
+              <ShieldCheck className="w-4 h-4 shrink-0" />
+              <span>Projected Balance After Settlement:</span>
+            </div>
+            <p className="font-semibold text-[13px]">{calculation.finalTitle}</p>
+            <p className="text-[11px] opacity-90">{calculation.finalDescription}</p>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="pt-2 flex items-center justify-end gap-2.5">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={onClose}
-              className="w-full sm:w-auto px-4 py-2 text-xs font-semibold text-[#4B5563] hover:text-[#111827] transition-colors cursor-pointer text-center"
+              className="px-4 py-2 text-xs font-semibold text-[#556159] hover:text-[#141C17] hover:bg-[#F8FAFC] rounded-xl transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={isSubmitting || calculation.validAmount <= 0}
-              className="w-full sm:w-auto px-4 py-2.5 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer disabled:opacity-50 shadow-xs flex items-center justify-center gap-1.5"
+              disabled={isSubmitting}
+              className="px-5 py-2 text-xs font-bold text-white bg-[#1B6E4A] hover:bg-[#145639] rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Recording Payment...</span>
+                  <span>Recording...</span>
                 </>
               ) : (
                 <>
-                  <Check className="w-3.5 h-3.5" />
-                  <span>
-                    {settlementType === 'FULL'
-                      ? `Confirm Full Settlement (₹${debt.amountInRupees.toFixed(2)})`
-                      : `Confirm Repayment (₹${calculation.validAmount.toFixed(2)})`}
-                  </span>
+                  <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <span>Confirm Settlement</span>
                 </>
               )}
             </button>

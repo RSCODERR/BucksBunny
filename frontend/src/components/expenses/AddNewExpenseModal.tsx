@@ -581,16 +581,16 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
         if (e.target === e.currentTarget) handleAttemptClose();
       }}
     >
-      {/* Modal Dialog Card with Crisp, High-Contrast Borders */}
-      <div className="w-full max-w-[640px] max-h-[92vh] flex flex-col bg-white rounded-xl shadow-2xl border border-[#94A3B8]/60 overflow-hidden text-[#111827]">
+      {/* Modal Dialog Card with UXpilot Warm Styling */}
+      <div className="w-full max-w-[640px] max-h-[92vh] flex flex-col bg-white rounded-2xl shadow-2xl border border-[#E2E8E4] overflow-hidden text-[#141C17]">
         {/* Header */}
-        <div className="p-4 sm:px-6 sm:py-4.5 border-b border-[#CBD5E1] flex items-center justify-between shrink-0 bg-white">
+        <div className="p-4 sm:px-6 sm:py-4 border-b border-[#E2E8E4] flex items-center justify-between shrink-0 bg-[#F8FAFC]">
           <div className="flex flex-wrap items-center gap-2 sm:gap-3 pr-2">
-            <h2 id="modal-title" className="text-xl sm:text-2xl font-bold tracking-tight text-[#111827]">
+            <h2 id="modal-title" className="text-xl sm:text-2xl font-bold tracking-tight text-[#141C17]">
               {expenseToEdit ? 'Edit Expense' : 'Add New Expense'}
             </h2>
-            <span className="text-[11px] sm:text-xs font-bold tracking-wider text-[#064E3B] bg-[#E8F5EC] border border-[#A6DEC0] px-2 sm:px-2.5 py-0.5 rounded-[4px] uppercase select-none">
-              {expenseToEdit ? 'EDIT RECORD' : 'JOURNAL DRAFT'}
+            <span className="text-[11px] sm:text-xs font-bold tracking-wider text-[#1B6E4A] bg-[#EAF7EE] border border-[#CDEED6] px-2.5 py-0.5 rounded-lg uppercase select-none">
+              {expenseToEdit ? 'EDIT RECORD' : 'NEW EXPENSE'}
             </span>
           </div>
 
@@ -598,7 +598,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
             type="button"
             onClick={handleAttemptClose}
             aria-label="Close modal"
-            className="p-1.5 text-[#4B5563] hover:text-[#111827] hover:bg-neutral-100 rounded-md transition-colors cursor-pointer"
+            className="p-1.5 text-[#8A958E] hover:text-[#141C17] hover:bg-[#EFF3F1] rounded-xl transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -610,12 +610,12 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
           {serverError && (
             <div
               role="alert"
-              className="p-3.5 bg-[#FDF2F2] border border-[#F3B7B7] rounded-lg text-sm text-[#C24141] flex items-start gap-2.5 font-medium"
+              className="p-3.5 bg-[#FEF2F2] border border-[#FECACA] rounded-xl text-sm text-[#C24141] flex items-start gap-2.5 font-medium"
             >
               <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-[#C24141]" />
               <div className="flex-1">
-                <p className="font-bold text-[#991B1B]">Unable to save expense</p>
-                <p className="mt-0.5 text-[#66716B]">{serverError}</p>
+                <p className="font-bold text-[#A63523]">Unable to save expense</p>
+                <p className="mt-0.5 text-[#556159]">{serverError}</p>
               </div>
             </div>
           )}
@@ -624,9 +624,9 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
           {successBanner && (
             <div
               role="status"
-              className="p-3.5 bg-[#E8F5EC] border border-[#A6DEC0] rounded-lg text-sm text-[#064E3B] flex items-center gap-2.5 font-semibold"
+              className="p-3.5 bg-[#EAF7EE] border border-[#CDEED6] rounded-xl text-sm text-[#1B6E4A] flex items-center gap-2.5 font-semibold"
             >
-              <CheckCircle2 className="w-5 h-5 shrink-0 text-[#16A765]" />
+              <CheckCircle2 className="w-5 h-5 shrink-0 text-[#1B6E4A]" />
               <p>{successBanner}</p>
             </div>
           )}
@@ -637,18 +637,18 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="expense-amount-input"
-                className="block text-xs font-bold text-[#1F2937] tracking-wider uppercase"
+                className="block text-xs font-bold text-[#141C17] tracking-wider uppercase"
               >
-                TOTAL AMOUNT (INR) <span className="text-[#DC2626]">*</span>
+                TOTAL AMOUNT (INR) <span className="text-[#C24141]">*</span>
               </label>
               <div
-                className={`flex items-baseline px-3.5 py-2.5 bg-white border rounded-lg transition-all focus-within:ring-1 ${
+                className={`flex items-baseline px-3.5 py-2.5 bg-white border rounded-xl shadow-2xs transition-all focus-within:ring-2 ${
                   errors.amount
-                    ? 'border-[#DC2626] focus-within:border-[#DC2626] focus-within:ring-[#DC2626]'
-                    : 'border-[#CBD5E1] focus-within:border-[#064E3B] focus-within:ring-[#064E3B]'
+                    ? 'border-[#C24141] focus-within:border-[#C24141] focus-within:ring-[#C24141]/15'
+                    : 'border-[#D5DDD8] focus-within:border-[#1B6E4A] focus-within:ring-[#1B6E4A]/15'
                 }`}
               >
-                <span className="text-2xl sm:text-3xl font-extrabold text-[#111827] mr-2 select-none font-mono">
+                <span className="text-2xl sm:text-3xl font-extrabold text-[#141C17] mr-2 select-none font-mono">
                   ₹
                 </span>
                 <input
@@ -670,14 +670,14 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                     }
                   }}
                   placeholder="2,400.00"
-                  className="w-full text-2xl sm:text-3xl font-extrabold font-mono text-[#111827] placeholder:text-neutral-400 focus:outline-none bg-transparent"
+                  className="w-full text-2xl sm:text-3xl font-extrabold font-mono text-[#141C17] placeholder:text-neutral-400 focus:outline-none bg-transparent"
                 />
               </div>
-              <p className="text-xs font-medium text-[#4B5563]">
+              <p className="text-xs font-medium text-[#556159]">
                 {isSplit ? 'Shared ledger split allocation' : 'Single ledger charge'}
               </p>
               {errors.amount && (
-                <p className="text-xs text-[#DC2626] font-bold">{errors.amount}</p>
+                <p className="text-xs text-[#C24141] font-bold">{errors.amount}</p>
               )}
             </div>
 
@@ -685,16 +685,16 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="expense-merchant-input"
-                className="block text-xs font-bold text-[#1F2937] tracking-wider uppercase"
+                className="block text-xs font-bold text-[#141C17] tracking-wider uppercase"
               >
-                MERCHANT OR PAYEE <span className="text-[#DC2626]">*</span>
+                MERCHANT OR PAYEE <span className="text-[#C24141]">*</span>
               </label>
               <div
-                className={`flex items-center gap-2.5 px-3.5 py-3 bg-white border ${
-                  errors.merchant ? 'border-[#DC2626]' : 'border-[#CBD5E1]'
-                } rounded-lg focus-within:border-[#064E3B] focus-within:ring-1 focus-within:ring-[#064E3B] transition-all`}
+                className={`flex items-center gap-2.5 px-3.5 py-3 bg-white border shadow-2xs ${
+                  errors.merchant ? 'border-[#C24141]' : 'border-[#D5DDD8]'
+                } rounded-xl focus-within:border-[#1B6E4A] focus-within:ring-2 focus-within:ring-[#1B6E4A]/15 transition-all`}
               >
-                <Store className={`w-5 h-5 ${errors.merchant ? 'text-[#DC2626]' : 'text-[#4B5563]'} shrink-0`} />
+                <Store className={`w-5 h-5 ${errors.merchant ? 'text-[#C24141]' : 'text-[#8A958E]'} shrink-0`} />
                 <input
                   id="expense-merchant-input"
                   type="text"
@@ -713,12 +713,12 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                     }
                   }}
                   placeholder="e.g. The Fatty Bao, Grocery Mart"
-                  className="w-full text-sm sm:text-base font-semibold text-[#111827] placeholder:text-neutral-400 focus:outline-none bg-transparent"
+                  className="w-full text-sm sm:text-base font-semibold text-[#141C17] placeholder:text-neutral-400 focus:outline-none bg-transparent"
                 />
               </div>
-              <p className="text-xs font-medium text-[#4B5563]">Payee name or transaction party</p>
+              <p className="text-xs font-medium text-[#556159]">Payee name or transaction party</p>
               {errors.merchant && (
-                <p className="text-xs text-[#DC2626] font-bold">{errors.merchant}</p>
+                <p className="text-xs text-[#C24141] font-bold">{errors.merchant}</p>
               )}
             </div>
           </div>
@@ -729,12 +729,12 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="expense-date-input"
-                className="block text-xs font-bold text-[#1F2937] tracking-wider uppercase"
+                className="block text-xs font-bold text-[#141C17] tracking-wider uppercase"
               >
                 TRANSACTION DATE
               </label>
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-white border border-[#CBD5E1] rounded-lg focus-within:border-[#064E3B] focus-within:ring-1 focus-within:ring-[#064E3B]">
-                <Calendar className="w-4 h-4 text-[#4B5563] shrink-0" />
+              <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-white border border-[#D5DDD8] rounded-xl shadow-2xs focus-within:border-[#1B6E4A] focus-within:ring-2 focus-within:ring-[#1B6E4A]/15">
+                <Calendar className="w-4 h-4 text-[#8A958E] shrink-0" />
                 <input
                   id="expense-date-input"
                   type="date"
@@ -744,7 +744,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                     setDate(e.target.value);
                     markDirty();
                   }}
-                  className="w-full text-sm font-semibold text-[#111827] bg-transparent focus:outline-none cursor-pointer"
+                  className="w-full text-sm font-semibold text-[#141C17] bg-transparent focus:outline-none cursor-pointer"
                 />
               </div>
             </div>
@@ -753,12 +753,12 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="expense-category-select"
-                className="block text-xs font-bold text-[#1F2937] tracking-wider uppercase"
+                className="block text-xs font-bold text-[#141C17] tracking-wider uppercase"
               >
                 CATEGORY
               </label>
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-white border border-[#CBD5E1] rounded-lg focus-within:border-[#064E3B] focus-within:ring-1 focus-within:ring-[#064E3B]">
-                <Utensils className="w-4 h-4 text-[#4B5563] shrink-0" />
+              <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-white border border-[#D5DDD8] rounded-xl shadow-2xs focus-within:border-[#1B6E4A] focus-within:ring-2 focus-within:ring-[#1B6E4A]/15">
+                <Utensils className="w-4 h-4 text-[#8A958E] shrink-0" />
                 <select
                   id="expense-category-select"
                   disabled={isLoading}
@@ -767,7 +767,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                     setCategory(e.target.value as ExpenseCategory);
                     markDirty();
                   }}
-                  className="w-full text-sm font-semibold text-[#111827] bg-transparent focus:outline-none cursor-pointer"
+                  className="w-full text-sm font-semibold text-[#141C17] bg-transparent focus:outline-none cursor-pointer"
                 >
                   {EXPENSE_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -782,12 +782,12 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="expense-source-select"
-                className="block text-xs font-bold text-[#1F2937] tracking-wider uppercase"
+                className="block text-xs font-bold text-[#141C17] tracking-wider uppercase"
               >
                 PAYMENT METHOD
               </label>
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-white border border-[#CBD5E1] rounded-lg focus-within:border-[#064E3B] focus-within:ring-1 focus-within:ring-[#064E3B]">
-                <CreditCard className="w-4 h-4 text-[#4B5563] shrink-0" />
+              <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-white border border-[#D5DDD8] rounded-xl shadow-2xs focus-within:border-[#1B6E4A] focus-within:ring-2 focus-within:ring-[#1B6E4A]/15">
+                <CreditCard className="w-4 h-4 text-[#8A958E] shrink-0" />
                 <select
                   id="expense-source-select"
                   disabled={isLoading}
@@ -796,7 +796,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                     setPaymentMethod(e.target.value as PaymentMethod);
                     markDirty();
                   }}
-                  className="w-full text-sm font-semibold text-[#111827] bg-transparent focus:outline-none cursor-pointer"
+                  className="w-full text-sm font-semibold text-[#141C17] bg-transparent focus:outline-none cursor-pointer"
                 >
                   {PAYMENT_METHODS.map((pm) => (
                     <option key={pm} value={pm}>
@@ -810,20 +810,20 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
 
           {/* Row 3: Item Spent On & Notes */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Specific Item Spent On (Replacing Tags for AI spending analysis & suggestions) */}
+            {/* Specific Item Spent On */}
             <div className="space-y-1.5">
               <label
                 htmlFor="expense-item-input"
-                className="block text-xs font-bold text-[#1F2937] tracking-wider uppercase"
+                className="block text-xs font-bold text-[#141C17] tracking-wider uppercase"
               >
-                ITEM OR PRODUCT SPENT ON <span className="text-[#DC2626]">*</span>
+                ITEM OR PRODUCT SPENT ON <span className="text-[#C24141]">*</span>
               </label>
               <div
-                className={`flex items-center gap-2.5 px-3.5 py-2.5 bg-white border ${
-                  errors.item ? 'border-[#DC2626]' : 'border-[#CBD5E1]'
-                } rounded-lg focus-within:border-[#064E3B] focus-within:ring-1 focus-within:ring-[#064E3B] transition-all`}
+                className={`flex items-center gap-2.5 px-3.5 py-2.5 bg-white border shadow-2xs ${
+                  errors.item ? 'border-[#C24141]' : 'border-[#D5DDD8]'
+                } rounded-xl focus-within:border-[#1B6E4A] focus-within:ring-2 focus-within:ring-[#1B6E4A]/15 transition-all`}
               >
-                <ShoppingBag className={`w-4.5 h-4.5 ${errors.item ? 'text-[#DC2626]' : 'text-[#4B5563]'} shrink-0`} />
+                <ShoppingBag className={`w-4.5 h-4.5 ${errors.item ? 'text-[#C24141]' : 'text-[#8A958E]'} shrink-0`} />
                 <input
                   id="expense-item-input"
                   type="text"
@@ -842,14 +842,14 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                     }
                   }}
                   placeholder="e.g. Burger, Chips, Coffee, Groceries"
-                  className="w-full text-sm font-semibold text-[#111827] placeholder:text-neutral-400 focus:outline-none bg-transparent"
+                  className="w-full text-sm font-semibold text-[#141C17] placeholder:text-neutral-400 focus:outline-none bg-transparent"
                 />
               </div>
-              <p className="text-xs font-medium text-[#4B5563]">
+              <p className="text-xs font-medium text-[#556159]">
                 Specific item purchased (used for spending analysis and suggestions)
               </p>
               {errors.item && (
-                <p className="text-xs text-[#DC2626] font-bold">{errors.item}</p>
+                <p className="text-xs text-[#C24141] font-bold">{errors.item}</p>
               )}
             </div>
 
@@ -857,7 +857,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="expense-description-input"
-                className="block text-xs font-bold text-[#1F2937] tracking-wider uppercase"
+                className="block text-xs font-bold text-[#141C17] tracking-wider uppercase"
               >
                 DESCRIPTION OR NOTES
               </label>
@@ -879,19 +879,19 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                   }
                 }}
                 placeholder="e.g. Dinner with college friends"
-                className="w-full h-11 px-3.5 text-sm font-semibold text-[#111827] placeholder:text-neutral-400 bg-white border border-[#CBD5E1] rounded-lg focus:outline-none focus:border-[#064E3B] focus:ring-1 focus:ring-[#064E3B]"
+                className="w-full h-11 px-3.5 text-sm font-semibold text-[#141C17] placeholder:text-neutral-400 bg-white border border-[#D5DDD8] rounded-xl shadow-2xs focus:outline-none focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15"
               />
-              <p className="text-xs font-medium text-[#4B5563]">
+              <p className="text-xs font-medium text-[#556159]">
                 General notes or context about this expense
               </p>
               {errors.title && (
-                <p className="text-xs text-[#DC2626] font-bold">{errors.title}</p>
+                <p className="text-xs text-[#C24141] font-bold">{errors.title}</p>
               )}
             </div>
           </div>
 
-          {/* Split Section with Darker, High-Contrast Borders */}
-          <div className="bg-[#F0F7F2] border border-[#A7D7B9] rounded-xl p-4 sm:p-5 space-y-4">
+          {/* Split Section with UXpilot Card Styling */}
+          <div className="bg-[#F8FAFC] border border-[#E2E8E4] rounded-2xl p-4 sm:p-5 space-y-4">
             {/* Split Toggle Header */}
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -904,7 +904,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                     markDirty();
                   }}
                   className={`w-11 h-6 rounded-full relative transition-colors focus:outline-none cursor-pointer ${
-                    isSplit ? 'bg-[#064E3B]' : 'bg-[#94A3B8]'
+                    isSplit ? 'bg-[#1B6E4A]' : 'bg-[#CBD5E1]'
                   }`}
                 >
                   <span
@@ -914,17 +914,17 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                   />
                 </button>
                 <div>
-                  <p className="font-bold text-sm text-[#111827]">
+                  <p className="font-bold text-sm text-[#141C17]">
                     Split this expense with others
                   </p>
-                  <p className="text-xs font-medium text-[#4B5563]">
+                  <p className="text-xs font-medium text-[#556159]">
                     Divide balance and allocate ledger debt receivables automatically
                   </p>
                 </div>
               </div>
 
               {isSplit && (
-                <span className="hidden sm:inline-block text-xs font-bold text-[#064E3B] bg-white border border-[#A6DEC0] px-3 py-1 rounded-[4px] uppercase tracking-wide">
+                <span className="hidden sm:inline-block text-xs font-bold text-[#1B6E4A] bg-[#EAF7EE] border border-[#CDEED6] px-3 py-1 rounded-lg uppercase tracking-wide">
                   Shared Ledger Active
                 </span>
               )}
@@ -932,23 +932,23 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
 
             {/* Split Details Body */}
             {isSplit && (
-              <div className="space-y-4 pt-3 border-t border-[#A7D7B9]">
+              <div className="space-y-4 pt-3 border-t border-[#E2E8E4]">
                 {/* Payer Selection */}
                 <div className="space-y-1.5">
-                  <span className="block text-xs font-bold text-[#1F2937] uppercase tracking-wider">
+                  <span className="block text-xs font-bold text-[#141C17] uppercase tracking-wider">
                     Who paid up front?
                   </span>
-                  <div className="grid grid-cols-2 p-1 bg-white border border-[#CBD5E1] rounded-lg">
+                  <div className="grid grid-cols-2 p-1 bg-[#EFF3F1] border border-[#E2E8E4] rounded-xl">
                     <button
                       type="button"
                       onClick={() => {
                         setPayerType('YOU');
                         markDirty();
                       }}
-                      className={`py-2 px-2 text-xs font-bold rounded-md transition-colors cursor-pointer text-center truncate ${
+                      className={`py-2 px-2 text-xs font-bold rounded-lg transition-colors cursor-pointer text-center truncate ${
                         payerType === 'YOU'
-                          ? 'bg-[#064E3B] text-white shadow-xs'
-                          : 'text-[#4B5563] hover:text-[#111827]'
+                          ? 'bg-[#18231E] text-white shadow-xs'
+                          : 'text-[#556159] hover:text-[#141C17]'
                       }`}
                     >
                       You paid full amount
@@ -959,10 +959,10 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                         setPayerType('OTHER');
                         markDirty();
                       }}
-                      className={`py-2 px-2 text-xs font-bold rounded-md transition-colors cursor-pointer text-center truncate ${
+                      className={`py-2 px-2 text-xs font-bold rounded-lg transition-colors cursor-pointer text-center truncate ${
                         payerType === 'OTHER'
-                          ? 'bg-[#064E3B] text-white shadow-xs'
-                          : 'text-[#4B5563] hover:text-[#111827]'
+                          ? 'bg-[#18231E] text-white shadow-xs'
+                          : 'text-[#556159] hover:text-[#141C17]'
                       }`}
                     >
                       Someone else paid
@@ -970,8 +970,8 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                   </div>
 
                   {payerType === 'OTHER' && (
-                    <div className="flex items-center gap-2.5 p-3 bg-white border border-[#CBD5E1] rounded-lg text-sm mt-2">
-                      <span className="font-bold text-[#1F2937]">Select Payer:</span>
+                    <div className="flex items-center gap-2.5 p-3 bg-white border border-[#E2E8E4] rounded-xl text-sm mt-2">
+                      <span className="font-bold text-[#141C17]">Select Payer:</span>
                       {participants.filter((p) => !p.isCurrentUser).length > 0 ? (
                         <select
                           value={otherPayerId}
@@ -979,7 +979,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                             setOtherPayerId(e.target.value);
                             markDirty();
                           }}
-                          className="flex-1 p-1.5 font-bold text-[#111827] bg-neutral-50 border border-[#CBD5E1] rounded-md focus:outline-none"
+                          className="flex-1 p-1.5 font-bold text-[#141C17] bg-white border border-[#D5DDD8] rounded-lg focus:outline-none cursor-pointer"
                         >
                           {participants
                             .filter((p) => !p.isCurrentUser)
@@ -990,7 +990,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                             ))}
                         </select>
                       ) : (
-                        <span className="text-xs font-medium text-[#DC2626]">
+                        <span className="text-xs font-medium text-[#C24141]">
                           Add at least one person below to select them as payer.
                         </span>
                       )}
@@ -1000,20 +1000,20 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
 
                 {/* Allocation Rule Selection */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-[#1F2937] tracking-wider uppercase">
+                  <label className="block text-xs font-bold text-[#141C17] tracking-wider uppercase">
                     ALLOCATION RULE
                   </label>
-                  <div className="grid grid-cols-3 p-1 bg-white border border-[#CBD5E1] rounded-lg">
+                  <div className="grid grid-cols-3 p-1 bg-[#EFF3F1] border border-[#E2E8E4] rounded-xl">
                     <button
                       type="button"
                       onClick={() => {
                         setAllocationRule('EQUAL');
                         markDirty();
                       }}
-                      className={`py-2 px-1 text-xs font-bold rounded-md transition-colors cursor-pointer text-center truncate ${
+                      className={`py-2 px-1 text-xs font-bold rounded-lg transition-colors cursor-pointer text-center truncate ${
                         allocationRule === 'EQUAL'
-                          ? 'bg-[#064E3B] text-white shadow-xs'
-                          : 'text-[#4B5563] hover:text-[#111827]'
+                          ? 'bg-[#18231E] text-white shadow-xs'
+                          : 'text-[#556159] hover:text-[#141C17]'
                       }`}
                     >
                       Equal Split
@@ -1024,10 +1024,10 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                         setAllocationRule('CUSTOM');
                         markDirty();
                       }}
-                      className={`py-2 px-1 text-xs font-bold rounded-md transition-colors cursor-pointer text-center truncate ${
+                      className={`py-2 px-1 text-xs font-bold rounded-lg transition-colors cursor-pointer text-center truncate ${
                         allocationRule === 'CUSTOM'
-                          ? 'bg-[#064E3B] text-white shadow-xs'
-                          : 'text-[#4B5563] hover:text-[#111827]'
+                          ? 'bg-[#18231E] text-white shadow-xs'
+                          : 'text-[#556159] hover:text-[#141C17]'
                       }`}
                     >
                       Custom Split
@@ -1038,10 +1038,10 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                         setAllocationRule('PERCENTAGE');
                         markDirty();
                       }}
-                      className={`py-2 px-1 text-xs font-bold rounded-md transition-colors cursor-pointer text-center truncate ${
+                      className={`py-2 px-1 text-xs font-bold rounded-lg transition-colors cursor-pointer text-center truncate ${
                         allocationRule === 'PERCENTAGE'
-                          ? 'bg-[#064E3B] text-white shadow-xs'
-                          : 'text-[#4B5563] hover:text-[#111827]'
+                          ? 'bg-[#18231E] text-white shadow-xs'
+                          : 'text-[#556159] hover:text-[#141C17]'
                       }`}
                     >
                       Percentages
@@ -1051,7 +1051,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
 
                 {/* Participant Table */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between py-1 border-b border-[#A7D7B9] text-xs font-bold text-[#1F2937] tracking-wider uppercase">
+                  <div className="flex items-center justify-between py-1 border-b border-[#E2E8E4] text-xs font-bold text-[#141C17] tracking-wider uppercase">
                     <span>PARTICIPANTS</span>
                     <span>INDIVIDUAL SHARE</span>
                   </div>
@@ -1064,10 +1064,10 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                       return (
                         <div
                           key={p.id}
-                          className={`flex items-center justify-between p-2.5 sm:p-3 rounded-lg border transition-colors gap-2.5 ${
+                          className={`flex items-center justify-between p-3 rounded-xl border transition-colors gap-2.5 ${
                             p.selected
-                              ? 'bg-white border-[#CBD5E1]'
-                              : 'bg-neutral-50/70 border-neutral-200 opacity-60'
+                              ? 'bg-white border-[#E2E8E4] shadow-xs'
+                              : 'bg-white/40 border-[#E2E8E4]/60 opacity-60'
                           }`}
                         >
                           {/* Left: Checkbox + Avatar + Name */}
@@ -1076,22 +1076,22 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                               type="checkbox"
                               checked={p.selected}
                               onChange={() => handleToggleParticipant(p.id)}
-                              className="w-4 h-4 text-[#064E3B] accent-[#064E3B] rounded cursor-pointer shrink-0"
+                              className="w-4 h-4 text-[#1B6E4A] accent-[#1B6E4A] rounded cursor-pointer shrink-0"
                             />
                             <div
                               className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${
                                 p.isCurrentUser
-                                  ? 'bg-[#064E3B] text-white'
-                                  : 'bg-[#4B5563] text-white'
+                                  ? 'bg-[#1B6E4A] text-white'
+                                  : 'bg-[#556159] text-white'
                               }`}
                             >
                               {getInitials(p.name)}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs sm:text-sm font-bold text-[#111827] truncate">
+                              <p className="text-xs sm:text-sm font-bold text-[#141C17] truncate">
                                 {p.name}
                               </p>
-                              <p className="text-[11px] font-medium text-[#6B7280] truncate">
+                              <p className="text-[11px] font-medium text-[#556159] truncate">
                                 {p.isCurrentUser
                                   ? 'Settles from primary account'
                                   : payerType === 'YOU'
@@ -1104,7 +1104,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                                 const finalInfo = participantFinalForms.find((f) => f.id === p.id);
                                 if (!finalInfo || !finalInfo.hasPreviousDebt) return null;
                                 return (
-                                  <p className="text-[10px] text-[#6B7280] truncate">
+                                  <p className="text-[10px] text-[#556159] truncate">
                                     Current:{' '}
                                     {finalInfo.previousNet > 0
                                       ? `owes ₹${finalInfo.previousNet.toFixed(2)}`
@@ -1119,7 +1119,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                           <div className="flex items-center gap-1.5 shrink-0">
                             {allocationRule === 'EQUAL' && (
                               <div className="text-right">
-                                <span className="text-sm font-extrabold font-mono text-[#111827]">
+                                <span className="text-sm font-extrabold font-mono text-[#141C17]">
                                   ₹ {p.selected ? shareRupees.toFixed(2) : '0.00'}
                                 </span>
                               </div>
@@ -1127,7 +1127,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
 
                             {allocationRule === 'CUSTOM' && (
                               <div className="flex items-center gap-1">
-                                <span className="text-xs font-mono font-bold text-[#6B7280]">₹</span>
+                                <span className="text-xs font-mono font-bold text-[#8A958E]">₹</span>
                                 <input
                                   type="number"
                                   step="0.01"
@@ -1135,7 +1135,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                                   value={p.customRupees}
                                   onChange={(e) => handleCustomRupeesChange(p.id, e.target.value)}
                                   placeholder={p.selected ? '0.00' : '-'}
-                                  className="w-20 sm:w-24 px-2 py-1 text-xs sm:text-sm font-mono font-bold text-right text-[#111827] bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:border-[#064E3B]"
+                                  className="w-20 sm:w-24 px-2 py-1 text-xs sm:text-sm font-mono font-bold text-right text-[#141C17] bg-white border border-[#D5DDD8] rounded-lg focus:outline-none focus:border-[#1B6E4A]"
                                 />
                               </div>
                             )}
@@ -1150,11 +1150,11 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                                     value={p.percentage}
                                     onChange={(e) => handlePercentageChange(p.id, e.target.value)}
                                     placeholder="0"
-                                    className="w-14 px-1.5 py-1 text-xs font-mono font-bold text-right text-[#111827] bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:border-[#064E3B]"
+                                    className="w-14 px-1.5 py-1 text-xs font-mono font-bold text-right text-[#141C17] bg-white border border-[#D5DDD8] rounded-lg focus:outline-none focus:border-[#1B6E4A]"
                                   />
-                                  <span className="text-[11px] text-[#6B7280] font-bold">%</span>
+                                  <span className="text-[11px] text-[#556159] font-bold">%</span>
                                 </div>
-                                <span className="text-xs sm:text-sm font-mono font-bold text-[#111827] min-w-[55px] text-right">
+                                <span className="text-xs sm:text-sm font-mono font-bold text-[#141C17] min-w-[55px] text-right">
                                   ₹ {shareRupees.toFixed(2)}
                                 </span>
                               </div>
@@ -1165,7 +1165,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleRemovePerson(p.id)}
-                                className="text-neutral-400 hover:text-[#DC2626] p-1 rounded transition-colors cursor-pointer"
+                                className="text-neutral-400 hover:text-[#C24141] p-1 rounded-lg transition-colors cursor-pointer"
                                 title="Remove participant"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1180,7 +1180,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                   {/* Add Person Inline Control */}
                   <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     {isAddingPerson ? (
-                      <div className="space-y-2.5 w-full p-3 bg-white border border-[#CBD5E1] rounded-lg shadow-2xs">
+                      <div className="space-y-2.5 w-full p-3 bg-white border border-[#E2E8E4] rounded-xl shadow-xs">
                         {/* Saved people from Peoples section show up ONLY after clicking + Add Person */}
                         {savedPeople.filter(
                           (sp) =>
@@ -1188,8 +1188,8 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                               (p) => p.name.toLowerCase().trim() === sp.name.toLowerCase().trim()
                             )
                         ).length > 0 && (
-                          <div className="space-y-1.5 pb-2 border-b border-[#F1F5F9]">
-                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
+                          <div className="space-y-1.5 pb-2 border-b border-[#EFF3F1]">
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#556159]">
                               Saved People (click to add):
                             </p>
                             <div className="flex flex-wrap gap-1.5">
@@ -1205,7 +1205,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                                     key={person.id}
                                     type="button"
                                     onClick={() => handleAddPerson(person.name)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md bg-[#E8F3EE] hover:bg-[#D5EADB] text-[#064E3B] border border-[#A7D7B9] transition-colors cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#EAF7EE] hover:bg-[#D5EADB] text-[#1B6E4A] border border-[#CDEED6] transition-colors cursor-pointer"
                                   >
                                     <UserPlus className="w-3.5 h-3.5" />
                                     <span>{person.name}</span>
@@ -1232,13 +1232,13 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                               }
                             }}
                             placeholder="Or enter a new person name..."
-                            className="flex-1 px-3 py-1.5 text-sm font-semibold text-[#111827] border border-[#CBD5E1] rounded-lg focus:outline-none focus:border-[#064E3B] bg-white shadow-xs"
+                            className="flex-1 px-3 py-2 text-sm font-semibold text-[#141C17] border border-[#D5DDD8] rounded-xl shadow-2xs focus:outline-none focus:border-[#1B6E4A] bg-white"
                           />
                           <div className="flex items-center gap-2 justify-end">
                             <button
                               type="button"
                               onClick={() => handleAddPerson()}
-                              className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#064E3B] rounded-lg hover:bg-[#04392B] cursor-pointer"
+                              className="px-4 py-2 text-xs font-bold text-white bg-[#1B6E4A] rounded-xl hover:bg-[#145639] cursor-pointer"
                             >
                               Add
                             </button>
@@ -1248,7 +1248,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                                 setIsAddingPerson(false);
                                 setNewPersonName('');
                               }}
-                              className="px-2.5 py-1.5 text-xs font-semibold text-[#4B5563] hover:text-[#111827] cursor-pointer"
+                              className="px-3 py-2 text-xs font-semibold text-[#556159] hover:text-[#141C17] cursor-pointer"
                             >
                               Cancel
                             </button>
@@ -1259,7 +1259,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setIsAddingPerson(true)}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#064E3B] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B6E4A] hover:underline cursor-pointer"
                       >
                         <UserPlus className="w-4 h-4" />
                         <span>+ Add Person to Split</span>
@@ -1271,8 +1271,8 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                       <span
                         className={`text-xs font-mono font-bold ${
                           allocationDifferencePaise === 0
-                            ? 'text-[#064E3B]'
-                            : 'text-[#DC2626]'
+                            ? 'text-[#1B6E4A]'
+                            : 'text-[#C24141]'
                         }`}
                       >
                         {allocationDifferencePaise === 0
@@ -1287,8 +1287,8 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                       <span
                         className={`text-xs font-mono font-bold ${
                           Math.abs(totalPercentage - 100) < 0.01
-                            ? 'text-[#064E3B]'
-                            : 'text-[#DC2626]'
+                            ? 'text-[#1B6E4A]'
+                            : 'text-[#C24141]'
                         }`}
                       >
                         Total: {totalPercentage.toFixed(1)}% / 100%
@@ -1298,34 +1298,32 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
 
                   {/* Live Final Ledger Standing Preview for all participants */}
                   {participantFinalForms.length > 0 && totalPaise > 0 && (
-                    <div className="p-3.5 bg-[#F8FAF9] border border-[#CBD5E1] rounded-xl space-y-2 shadow-2xs">
-                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1F2937]">
-                        <ShieldCheck className="w-4 h-4 text-[#064E3B]" />
+                    <div className="p-3.5 bg-white border border-[#E2E8E4] rounded-xl space-y-2 shadow-xs">
+                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#141C17]">
+                        <ShieldCheck className="w-4 h-4 text-[#1B6E4A]" />
                         <span>Final Ledger Standing Preview</span>
                       </div>
-                      <div className="space-y-1.5 pt-1 border-t border-[#E2E8F0]">
+                      <div className="space-y-1.5 pt-1 border-t border-[#EFF3F1]">
                         {participantFinalForms.map((item) => (
                           <div
                             key={item.id}
-                            className="flex flex-col sm:flex-row sm:items-center justify-between text-xs py-1 border-b border-[#F1F5F9] last:border-0 gap-1"
+                            className="flex flex-col sm:flex-row sm:items-center justify-between text-xs py-1 border-b border-[#EFF3F1] last:border-0 gap-1"
                           >
-                            <span className="font-semibold text-[#111827]">{item.name}</span>
+                            <span className="font-semibold text-[#141C17]">{item.name}</span>
                             <div className="flex items-center gap-2">
-                              <span className="text-[#6B7280] font-mono text-[11px]">
+                              <span className="text-[#556159] font-mono text-[11px]">
                                 {item.hasPreviousDebt
                                   ? item.previousNet > 0
-                                    ? `Previous due: ₹${item.previousNet.toFixed(2)}`
-                                    : `Previous liability: ₹${Math.abs(item.previousNet).toFixed(2)}`
                                   : 'Previous: ₹0.00'}
                               </span>
-                              <span className="text-[#9CA3AF]">→</span>
+                              <span className="text-[#8A958E]">→</span>
                               <span
                                 className={`font-mono font-bold text-xs ${
                                   item.isSettled
-                                    ? 'text-[#064E3B]'
+                                    ? 'text-[#1B6E4A]'
                                     : item.projectedNet > 0
-                                    ? 'text-[#059669]'
-                                    : 'text-[#DC2626]'
+                                    ? 'text-[#1B6E4A]'
+                                    : 'text-[#C24141]'
                                 }`}
                               >
                                 {item.isSettled
@@ -1342,7 +1340,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                   )}
 
                   {errors.split && (
-                    <p className="text-xs text-[#DC2626] font-bold pt-1">
+                    <p className="text-xs text-[#C24141] font-bold pt-1">
                       {errors.split}
                     </p>
                   )}
@@ -1353,23 +1351,23 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-3 sm:px-6 sm:py-3.5 bg-white border-t border-[#CBD5E1] flex items-center justify-between gap-2 shrink-0">
+        <div className="p-3 sm:px-6 sm:py-3.5 bg-[#F8FAFC] border-t border-[#E2E8E4] flex items-center justify-between gap-2 shrink-0">
           <button
             type="button"
             onClick={handleAttemptClose}
             disabled={isLoading}
-            className="text-xs sm:text-sm font-bold text-[#4B5563] hover:text-[#111827] px-2.5 sm:px-3 py-2 rounded-lg hover:bg-neutral-100 transition-colors cursor-pointer disabled:opacity-50"
+            className="text-xs sm:text-sm font-bold text-[#556159] hover:text-[#141C17] px-3 py-2 rounded-xl hover:bg-[#EFF3F1] transition-colors cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-2">
             {!expenseToEdit && (
               <button
                 type="button"
                 onClick={() => handleSubmit(true)}
                 disabled={isLoading}
-                className="px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-bold text-[#064E3B] bg-white border border-[#CBD5E1] hover:bg-[#F0FDF4] rounded-lg transition-colors cursor-pointer disabled:opacity-50 text-center"
+                className="px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold text-[#141C17] bg-white border border-[#E2E8E4] hover:bg-[#F8FAFC] rounded-xl transition-colors cursor-pointer disabled:opacity-50 text-center shadow-xs"
               >
                 <span className="sm:hidden">Save & New</span>
                 <span className="hidden sm:inline">Save and Add Another</span>
@@ -1380,7 +1378,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
               type="button"
               onClick={() => handleSubmit(false)}
               disabled={isLoading}
-              className="px-3.5 sm:px-6 py-2 text-xs sm:text-sm font-bold text-white bg-[#064E3B] hover:bg-[#04392B] rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50 text-center"
+              className="px-4 sm:px-6 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#1B6E4A] hover:bg-[#145639] rounded-xl transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50 text-center"
             >
               {isLoading ? (
                 <>
@@ -1403,27 +1401,27 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
         <div
           role="alertdialog"
           aria-labelledby="discard-title"
-          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/50"
+          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
         >
-          <div className="bg-white border border-[#94A3B8] rounded-xl shadow-2xl p-6 max-w-sm w-full space-y-4">
-            <h3 id="discard-title" className="text-lg font-bold text-[#111827]">
+          <div className="bg-white border border-[#E2E8E4] rounded-2xl shadow-2xl p-6 max-w-sm w-full space-y-4">
+            <h3 id="discard-title" className="text-lg font-bold text-[#141C17]">
               Discard unsaved changes?
             </h3>
-            <p className="text-sm font-medium text-[#4B5563]">
+            <p className="text-sm font-medium text-[#556159]">
               You have unsaved changes in this expense form. Discarding will lose these changes.
             </p>
             <div className="flex items-center justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setShowDiscardConfirm(false)}
-                className="px-3.5 py-2 text-xs font-bold text-[#4B5563] hover:text-[#111827] hover:bg-neutral-100 rounded-lg transition-colors cursor-pointer"
+                className="px-3.5 py-2 text-xs font-bold text-[#556159] hover:text-[#141C17] hover:bg-[#EFF3F1] rounded-xl transition-colors cursor-pointer"
               >
                 Keep Editing
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDiscard}
-                className="px-4 py-2 text-xs font-bold text-white bg-[#DC2626] hover:bg-[#B91C1C] rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-bold text-white bg-[#C24141] hover:bg-[#A33030] rounded-xl transition-colors cursor-pointer shadow-xs"
               >
                 Discard Changes
               </button>

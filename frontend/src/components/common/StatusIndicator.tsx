@@ -9,10 +9,10 @@ interface StatusIndicatorProps {
 }
 
 const statusColors: Record<StatusType, string> = {
-  online: 'bg-emerald-500',
-  offline: 'bg-rose-500',
-  loading: 'bg-amber-500 animate-pulse',
-  warning: 'bg-amber-500',
+  online: 'bg-[#1B6E4A]',
+  offline: 'bg-[#C24141]',
+  loading: 'bg-[#C26118] animate-pulse',
+  warning: 'bg-[#C26118]',
 };
 
 export const StatusIndicator: React.FC<StatusIndicatorProps> = ({
@@ -25,7 +25,7 @@ export const StatusIndicator: React.FC<StatusIndicatorProps> = ({
   return (
     <div className={`inline-flex items-center gap-2 ${className}`}>
       <span className={`inline-block h-2 w-2 rounded-full ${dotColor}`} />
-      {label && <span className="text-xs font-medium text-neutral-300">{label}</span>}
+      {label && <span className="text-xs font-medium text-[#556159]">{label}</span>}
     </div>
   );
 };

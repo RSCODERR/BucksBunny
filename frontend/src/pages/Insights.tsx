@@ -180,37 +180,41 @@ export const Insights: React.FC<InsightsProps> = ({
     return insightsData.recentExpenses.filter((e) => e.category === selectedCategoryFilter);
   }, [insightsData?.recentExpenses, selectedCategoryFilter]);
 
+  // SVG Donut chart calculation
+  const donutRadius = 40;
+  const donutCircumference = 2 * Math.PI * donutRadius; // ~251.327
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {/* Budget Save Success Notification */}
       {budgetSuccessMsg && (
-        <div className="flex items-center gap-2 px-4 py-2.5 bg-[#ECFDF5] border border-[#6EE7B7] rounded-lg text-xs font-semibold text-[#065F46] animate-fade-in">
-          <Check className="w-4 h-4 text-[#059669] shrink-0" />
+        <div className="flex items-center gap-2 px-4 py-3 bg-[#EAF7EE] border border-[#CDEED6] rounded-xl text-xs font-semibold text-[#1B6E4A] shadow-xs">
+          <Check className="w-4 h-4 text-[#1B6E4A] shrink-0" />
           <span>{budgetSuccessMsg}</span>
         </div>
       )}
 
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-[#E2E8F0]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-[#E2E8E4]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight">
-            Insights
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#141C17] tracking-tight">
+            Insights & Analytics
           </h1>
-          <p className="text-xs sm:text-sm font-medium text-[#4B5563] mt-1">
-            Understand your spending patterns, track your budgets, and discover opportunities to manage your money better.
+          <p className="text-xs sm:text-sm font-medium text-[#556159] mt-1">
+            Understand your spending patterns, track your budget, and review grounded observations.
           </p>
         </div>
 
         {/* Date Range Selector */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-          <div className="grid grid-cols-2 sm:grid-cols-5 p-1 bg-white border border-[#CBD5E1] rounded-lg shadow-xs w-full sm:w-auto">
+          <div className="grid grid-cols-2 sm:grid-cols-5 p-1 bg-[#EFF3F1] border border-[#E2E8E4] rounded-xl shadow-xs w-full sm:w-auto">
             <button
               type="button"
               onClick={() => handleRangeChange('this-month')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer text-center ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-center ${
                 selectedRange === 'this-month'
-                  ? 'bg-[#064E3B] text-white shadow-xs'
-                  : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
+                  ? 'bg-[#18231E] text-white shadow-xs'
+                  : 'text-[#556159] hover:text-[#18231E] hover:bg-white/60'
               }`}
             >
               This month
@@ -218,10 +222,10 @@ export const Insights: React.FC<InsightsProps> = ({
             <button
               type="button"
               onClick={() => handleRangeChange('last-month')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer text-center ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-center ${
                 selectedRange === 'last-month'
-                  ? 'bg-[#064E3B] text-white shadow-xs'
-                  : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
+                  ? 'bg-[#18231E] text-white shadow-xs'
+                  : 'text-[#556159] hover:text-[#18231E] hover:bg-white/60'
               }`}
             >
               Last month
@@ -229,10 +233,10 @@ export const Insights: React.FC<InsightsProps> = ({
             <button
               type="button"
               onClick={() => handleRangeChange('last-3-months')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer text-center ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-center ${
                 selectedRange === 'last-3-months'
-                  ? 'bg-[#064E3B] text-white shadow-xs'
-                  : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
+                  ? 'bg-[#18231E] text-white shadow-xs'
+                  : 'text-[#556159] hover:text-[#18231E] hover:bg-white/60'
               }`}
             >
               Last 3 months
@@ -240,10 +244,10 @@ export const Insights: React.FC<InsightsProps> = ({
             <button
               type="button"
               onClick={() => handleRangeChange('last-6-months')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer text-center ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-center ${
                 selectedRange === 'last-6-months'
-                  ? 'bg-[#064E3B] text-white shadow-xs'
-                  : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
+                  ? 'bg-[#18231E] text-white shadow-xs'
+                  : 'text-[#556159] hover:text-[#18231E] hover:bg-white/60'
               }`}
             >
               Last 6 months
@@ -251,10 +255,10 @@ export const Insights: React.FC<InsightsProps> = ({
             <button
               type="button"
               onClick={() => handleRangeChange('custom')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer text-center ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-center ${
                 selectedRange === 'custom'
-                  ? 'bg-[#064E3B] text-white shadow-xs'
-                  : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
+                  ? 'bg-[#18231E] text-white shadow-xs'
+                  : 'text-[#556159] hover:text-[#18231E] hover:bg-white/60'
               }`}
             >
               Custom
@@ -272,7 +276,7 @@ export const Insights: React.FC<InsightsProps> = ({
             }}
             disabled={loading}
             title="Refresh insights"
-            className="self-end sm:self-auto p-2 text-[#4B5563] hover:text-[#111827] bg-white border border-[#CBD5E1] rounded-lg shadow-xs hover:bg-[#F8FAF9] transition-colors disabled:opacity-50 cursor-pointer shrink-0"
+            className="self-end sm:self-auto p-2 text-[#556159] hover:text-[#141C17] bg-white border border-[#E2E8E4] rounded-xl shadow-xs hover:bg-[#F8FAFC] transition-colors disabled:opacity-50 cursor-pointer shrink-0"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -283,17 +287,17 @@ export const Insights: React.FC<InsightsProps> = ({
       {isCustomExpanded && (
         <form
           onSubmit={handleApplyCustomDates}
-          className="bg-white border border-[#CBD5E1] rounded-xl p-4 shadow-xs flex flex-wrap items-center gap-4"
+          className="bg-white border border-[#E2E8E4] rounded-2xl p-4 shadow-xs flex flex-wrap items-center gap-4"
         >
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-[#064E3B]" />
-            <span className="text-xs font-bold text-[#1F2937] uppercase tracking-wider">
+            <Calendar className="w-4 h-4 text-[#1B6E4A]" />
+            <span className="text-xs font-bold text-[#141C17] uppercase tracking-wider">
               Select Custom Dates:
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="custom-start-date" className="text-xs font-medium text-[#4B5563]">
+            <label htmlFor="custom-start-date" className="text-xs font-medium text-[#556159]">
               From:
             </label>
             <input
@@ -301,12 +305,12 @@ export const Insights: React.FC<InsightsProps> = ({
               type="date"
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
-              className="text-xs font-semibold text-[#111827] bg-[#F8FAF9] border border-[#CBD5E1] rounded-md px-2.5 py-1.5 focus:outline-none focus:border-[#064E3B]"
+              className="text-xs font-semibold text-[#141C17] bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#1B6E4A]"
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="custom-end-date" className="text-xs font-medium text-[#4B5563]">
+            <label htmlFor="custom-end-date" className="text-xs font-medium text-[#556159]">
               To:
             </label>
             <input
@@ -314,14 +318,14 @@ export const Insights: React.FC<InsightsProps> = ({
               type="date"
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}
-              className="text-xs font-semibold text-[#111827] bg-[#F8FAF9] border border-[#CBD5E1] rounded-md px-2.5 py-1.5 focus:outline-none focus:border-[#064E3B]"
+              className="text-xs font-semibold text-[#141C17] bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#1B6E4A]"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="px-3.5 py-1.5 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-md shadow-xs transition-colors cursor-pointer"
+            className="px-4 py-1.5 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
           >
             Apply Range
           </button>
@@ -330,9 +334,9 @@ export const Insights: React.FC<InsightsProps> = ({
 
       {/* Error State Banner */}
       {error && (
-        <div className="p-4 bg-[#FEF2F2] border border-[#FCA5A5] rounded-xl flex items-start justify-between gap-3 text-[#991B1B]">
+        <div className="p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-2xl flex items-start justify-between gap-3 text-[#C24141]">
           <div className="flex items-center gap-2.5">
-            <AlertCircle className="w-5 h-5 shrink-0 text-[#DC2626]" />
+            <AlertCircle className="w-5 h-5 shrink-0 text-[#C24141]" />
             <p className="text-sm font-medium">{error}</p>
           </div>
           <button
@@ -344,7 +348,7 @@ export const Insights: React.FC<InsightsProps> = ({
                 fetchInsights(selectedRange);
               }
             }}
-            className="px-3 py-1 bg-white border border-[#FCA5A5] text-xs font-semibold text-[#991B1B] rounded-md hover:bg-[#FEF2F2] cursor-pointer"
+            className="px-3 py-1 bg-white border border-[#FECACA] text-xs font-semibold text-[#C24141] rounded-lg hover:bg-[#FEF2F2] cursor-pointer"
           >
             Retry
           </button>
@@ -358,18 +362,18 @@ export const Insights: React.FC<InsightsProps> = ({
             {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}
-                className="h-28 bg-white border border-[#E2E8F0] rounded-xl p-4 animate-pulse flex flex-col justify-between"
+                className="h-28 bg-white border border-[#E2E8E4] rounded-2xl p-5 animate-pulse flex flex-col justify-between"
               >
-                <div className="w-24 h-3 bg-[#E2E8F0] rounded" />
-                <div className="w-36 h-6 bg-[#E2E8F0] rounded" />
-                <div className="w-28 h-3 bg-[#E2E8F0] rounded" />
+                <div className="w-24 h-3 bg-[#E2E8E4] rounded" />
+                <div className="w-36 h-6 bg-[#E2E8E4] rounded" />
+                <div className="w-28 h-3 bg-[#E2E8E4] rounded" />
               </div>
             ))}
           </div>
-          <div className="h-44 bg-white border border-[#E2E8F0] rounded-xl p-6 animate-pulse" />
+          <div className="h-44 bg-white border border-[#E2E8E4] rounded-2xl p-6 animate-pulse" />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="h-64 bg-white border border-[#E2E8F0] rounded-xl p-6 animate-pulse" />
-            <div className="h-64 bg-white border border-[#E2E8F0] rounded-xl p-6 animate-pulse" />
+            <div className="h-64 bg-white border border-[#E2E8E4] rounded-2xl p-6 animate-pulse" />
+            <div className="h-64 bg-white border border-[#E2E8E4] rounded-2xl p-6 animate-pulse" />
           </div>
         </div>
       )}
@@ -380,19 +384,19 @@ export const Insights: React.FC<InsightsProps> = ({
           {/* Active Period Header Indicator */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-[#1F2937] uppercase tracking-wider whitespace-nowrap">
+              <span className="text-xs font-bold text-[#141C17] uppercase tracking-wider whitespace-nowrap">
                 Viewing Period:
               </span>
-              <span className="text-xs font-semibold text-[#064E3B] bg-[#ECFDF5] px-2.5 py-1 rounded-md border border-[#A7F3D0] whitespace-nowrap">
+              <span className="text-xs font-semibold text-[#1B6E4A] bg-[#EAF7EE] px-2.5 py-1 rounded-lg border border-[#CDEED6] whitespace-nowrap">
                 {insightsData.period.label}
               </span>
               {insightsData.period.isPartial && insightsData.period.partialNotice && (
-                <span className="text-xs text-[#6B7280]">
+                <span className="text-xs text-[#556159]">
                   • {insightsData.period.partialNotice}
                 </span>
               )}
             </div>
-            <span className="text-xs text-[#4B5563] whitespace-nowrap">
+            <span className="text-xs text-[#556159] whitespace-nowrap">
               {insightsData.summary.transactionCount} transaction
               {insightsData.summary.transactionCount === 1 ? '' : 's'} recorded in this period
             </span>
@@ -400,22 +404,22 @@ export const Insights: React.FC<InsightsProps> = ({
 
           {/* Empty State: If user has no expenses at all across all time */}
           {!insightsData.hasAnyExpenses && (
-            <div className="bg-white border border-[#CBD5E1] rounded-2xl p-8 sm:p-12 text-center space-y-4 shadow-xs">
-              <div className="w-12 h-12 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl flex items-center justify-center mx-auto text-[#064E3B]">
+            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-8 sm:p-12 text-center space-y-4 shadow-xs">
+              <div className="w-12 h-12 bg-[#EAF7EE] border border-[#CDEED6] rounded-2xl flex items-center justify-center mx-auto text-[#1B6E4A]">
                 <Receipt className="w-6 h-6" />
               </div>
               <div className="max-w-md mx-auto space-y-1">
-                <h3 className="text-lg font-bold text-[#111827]">
+                <h3 className="text-lg font-bold text-[#141C17]">
                   No expenses recorded yet
                 </h3>
-                <p className="text-xs sm:text-sm text-[#4B5563]">
+                <p className="text-xs sm:text-sm text-[#556159]">
                   Add your first expense to begin tracking personal spending, item consumption habits, and category trends.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onOpenAddExpense}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs sm:text-sm font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Expense</span>
@@ -425,15 +429,15 @@ export const Insights: React.FC<InsightsProps> = ({
 
           {/* Empty Period State: User has records overall, but none in this period */}
           {insightsData.hasAnyExpenses && !insightsData.hasPeriodExpenses && (
-            <div className="bg-white border border-[#CBD5E1] rounded-2xl p-8 text-center space-y-4 shadow-xs">
-              <div className="w-10 h-10 bg-[#F1F5F9] border border-[#CBD5E1] rounded-lg flex items-center justify-center mx-auto text-[#4B5563]">
+            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-8 text-center space-y-4 shadow-xs">
+              <div className="w-10 h-10 bg-[#EFF3F1] border border-[#E2E8E4] rounded-xl flex items-center justify-center mx-auto text-[#556159]">
                 <Calendar className="w-5 h-5" />
               </div>
               <div className="max-w-md mx-auto space-y-1">
-                <h3 className="text-base font-bold text-[#111827]">
+                <h3 className="text-base font-bold text-[#141C17]">
                   No spending recorded for this period
                 </h3>
-                <p className="text-xs text-[#4B5563]">
+                <p className="text-xs text-[#556159]">
                   No expenses were recorded between {new Date(insightsData.period.startDate).toLocaleDateString()} and {new Date(insightsData.period.endDate).toLocaleDateString()}.
                 </p>
               </div>
@@ -441,14 +445,14 @@ export const Insights: React.FC<InsightsProps> = ({
                 <button
                   type="button"
                   onClick={() => handleRangeChange('this-month')}
-                  className="px-3.5 py-1.5 bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#1F2937] text-xs font-semibold rounded-lg border border-[#CBD5E1] transition-colors cursor-pointer"
+                  className="px-3.5 py-1.5 bg-[#F8FAFC] hover:bg-[#EFF3F1] text-[#141C17] text-xs font-semibold rounded-xl border border-[#E2E8E4] transition-colors cursor-pointer"
                 >
                   View Current Month
                 </button>
                 <button
                   type="button"
                   onClick={onOpenAddExpense}
-                  className="px-3.5 py-1.5 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
+                  className="px-3.5 py-1.5 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
                 >
                   Add Expense
                 </button>
@@ -458,20 +462,21 @@ export const Insights: React.FC<InsightsProps> = ({
 
           {/* 1. Summary Metrics Grid (4 Key Measures) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Metric 1: Personal Spending Share */}
-            <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#94A3B8] transition-colors">
-              <div className="space-y-1">
-                <span className="block text-xs font-bold text-[#4B5563] tracking-wider uppercase">
+            {/* Metric 1: Personal Spending Share (Featured Dark Card) */}
+            <div className="bg-[#15241C] text-white rounded-2xl p-5 shadow-xs flex flex-col justify-between relative overflow-hidden">
+              <div className="absolute -right-6 -bottom-6 w-24 h-24 bg-[#1B6E4A]/30 rounded-full blur-xl pointer-events-none" />
+              <div className="relative z-10 space-y-1">
+                <span className="block text-[11px] font-bold text-[#8FA496] tracking-wider uppercase">
                   Personal Spending Share
                 </span>
-                <p className="text-2xl font-extrabold text-[#111827] font-mono tracking-tight">
+                <p className="text-2xl font-extrabold text-white font-mono tracking-tight">
                   {formatRupees(insightsData.summary.totalPersonalSpendingInRupees)}
                 </p>
               </div>
-              <div className="mt-3 pt-2.5 border-t border-[#F1F5F9] text-xs text-[#4B5563] flex items-center justify-between">
+              <div className="relative z-10 mt-3 pt-2.5 border-t border-[#2A3F33] text-xs text-[#8FA496] flex items-center justify-between">
                 <span>{insightsData.period.label}</span>
                 {insightsData.summary.totalBillTurnoverInRupees > insightsData.summary.totalPersonalSpendingInRupees && (
-                  <span className="text-[11px] text-[#059669] font-medium" title="Gross turnover before splitting with counterparties">
+                  <span className="text-[11px] text-[#CDEED6] font-medium" title="Gross turnover before splitting with counterparties">
                     Gross: {formatShortRupees(insightsData.summary.totalBillTurnoverInRupees)}
                   </span>
                 )}
@@ -479,74 +484,80 @@ export const Insights: React.FC<InsightsProps> = ({
             </div>
 
             {/* Metric 2: Cash Paid (Out-of-Pocket Volume) */}
-            <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#94A3B8] transition-colors">
+            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#D1C9BD] transition-colors">
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-[#4B5563]">
-                  <span className="text-xs font-bold tracking-wider uppercase">
+                <div className="flex items-center justify-between text-[#556159]">
+                  <span className="text-[11px] font-bold tracking-wider uppercase">
                     Cash Paid
                   </span>
-                  <Wallet className="w-4 h-4 text-[#9CA3AF]" />
+                  <div className="w-7 h-7 rounded-lg bg-[#F8FAFC] border border-[#E2E8E4] flex items-center justify-center">
+                    <Wallet className="w-3.5 h-3.5 text-[#556159]" />
+                  </div>
                 </div>
-                <p className="text-2xl font-extrabold text-[#111827] font-mono tracking-tight">
+                <p className="text-2xl font-extrabold text-[#141C17] font-mono tracking-tight">
                   {formatRupees(insightsData.summary.totalCashPaidInRupees)}
                 </p>
               </div>
-              <div className="mt-3 pt-2.5 border-t border-[#F1F5F9] text-xs text-[#4B5563]">
+              <div className="mt-3 pt-2.5 border-t border-[#EFF3F1] text-xs text-[#556159]">
                 <span>Paid at checkout by you</span>
               </div>
             </div>
 
             {/* Metric 3: Average Daily Spending */}
-            <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#94A3B8] transition-colors">
+            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#D1C9BD] transition-colors">
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-[#4B5563]">
-                  <span className="text-xs font-bold tracking-wider uppercase">
+                <div className="flex items-center justify-between text-[#556159]">
+                  <span className="text-[11px] font-bold tracking-wider uppercase">
                     Average Daily Spend
                   </span>
-                  <CalendarDays className="w-4 h-4 text-[#9CA3AF]" />
+                  <div className="w-7 h-7 rounded-lg bg-[#F8FAFC] border border-[#E2E8E4] flex items-center justify-center">
+                    <CalendarDays className="w-3.5 h-3.5 text-[#556159]" />
+                  </div>
                 </div>
-                <p className="text-2xl font-extrabold text-[#111827] font-mono tracking-tight">
+                <p className="text-2xl font-extrabold text-[#141C17] font-mono tracking-tight">
                   {formatRupees(insightsData.summary.averageDailySpendingInRupees)}
                 </p>
               </div>
-              <div className="mt-3 pt-2.5 border-t border-[#F1F5F9] text-xs text-[#4B5563]">
+              <div className="mt-3 pt-2.5 border-t border-[#EFF3F1] text-xs text-[#556159]">
                 <span>Over {insightsData.period.elapsedDays} calendar day{insightsData.period.elapsedDays === 1 ? '' : 's'}</span>
               </div>
             </div>
 
             {/* Metric 4: Budget Performance */}
-            <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#94A3B8] transition-colors">
+            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#D1C9BD] transition-colors">
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-[#4B5563]">
-                  <span className="text-xs font-bold tracking-wider uppercase">
+                <div className="flex items-center justify-between text-[#556159]">
+                  <span className="text-[11px] font-bold tracking-wider uppercase">
                     Budget Consumed
                   </span>
-                  <PieChart className="w-4 h-4 text-[#9CA3AF]" />
+                  <div className="w-7 h-7 rounded-lg bg-[#F8FAFC] border border-[#E2E8E4] flex items-center justify-center">
+                    <PieChart className="w-3.5 h-3.5 text-[#556159]" />
+                  </div>
                 </div>
                 {insightsData.budget?.isConfigured && insightsData.budget.budgetLimitInRupees ? (
                   <div className="flex items-baseline gap-2">
                     <span
                       className={`text-2xl font-extrabold font-mono tracking-tight ${
                         insightsData.budget.status === 'exceeded'
-                          ? 'text-[#DC2626]'
+                          ? 'text-[#C24141]'
                           : insightsData.budget.status === 'warning'
-                          ? 'text-[#D97706]'
-                          : 'text-[#059669]'
+                          ? 'text-[#B86200]'
+                          : 'text-[#1B6E4A]'
                       }`}
                     >
                       {insightsData.budget.percentageConsumed}%
                     </span>
-                    <span className="text-xs text-[#6B7280]">
+                    <span className="text-xs text-[#556159]">
                       of {formatShortRupees(insightsData.budget.budgetLimitInRupees)}
                     </span>
                   </div>
                 ) : (
-                  <p className="text-sm font-semibold text-[#6B7280] py-1 italic">
+                  <p className="text-sm font-semibold text-[#556159] py-1 italic">
                     No budget target set
                   </p>
                 )}
               </div>
-              <div className="mt-3 pt-2.5 border-t border-[#F1F5F9] text-xs text-[#4B5563] flex items-center justify-between">
+              <div className="mt-3 pt-2.5 border-t border-[#EFF3F1] text-xs text-[#556159] flex items-center justify-between">
                 {insightsData.budget?.isConfigured && insightsData.budget.budgetLimitInRupees ? (
                   <>
                     <span className="truncate">
@@ -557,7 +568,7 @@ export const Insights: React.FC<InsightsProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsBudgetModalOpen(true)}
-                      className="text-[11px] font-bold text-[#064E3B] hover:underline cursor-pointer ml-1 shrink-0"
+                      className="text-[11px] font-bold text-[#1B6E4A] hover:underline cursor-pointer ml-1 shrink-0"
                     >
                       Edit
                     </button>
@@ -566,7 +577,7 @@ export const Insights: React.FC<InsightsProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsBudgetModalOpen(true)}
-                    className="text-[11px] font-bold text-[#064E3B] hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-[#1B6E4A] hover:underline cursor-pointer"
                   >
                     Set monthly budget →
                   </button>
@@ -575,25 +586,25 @@ export const Insights: React.FC<InsightsProps> = ({
             </div>
           </div>
 
-          {/* 2. AI-Powered Grounded Financial Insights & Recommendations */}
+          {/* 2. AI-Powered Grounded Financial Insights & Recommendations (Bunny's Take Style) */}
           {insightsData.aiInsights?.items && insightsData.aiInsights.items.length > 0 && (
-            <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-[#F1F5F9]">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#E8F5ED] text-[#064E3B] flex items-center justify-center">
-                    <Sparkles className="w-4 h-4 text-[#064E3B]" />
+            <div className="bg-[#15241C] text-white border border-[#2A3F33] rounded-2xl p-6 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#2A3F33]">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-[#1B6E4A] text-white flex items-center justify-center shadow-xs">
+                    <Sparkles className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-[#111827]">
-                      Financial Insights & Recommendations
+                    <h3 className="text-base font-bold text-white">
+                      Bunny's Grounded Insights & Recommendations
                     </h3>
-                    <p className="text-xs text-[#6B7280]">
+                    <p className="text-xs text-[#8FA496]">
                       Data-grounded analysis explaining your spending patterns and budget trajectory
                     </p>
                   </div>
                 </div>
 
-                <span className="text-[11px] font-semibold text-[#064E3B] bg-[#ECFDF5] px-2.5 py-1 rounded border border-[#A7F3D0]">
+                <span className="text-[11px] font-semibold text-[#CDEED6] bg-[#182B21] px-3 py-1 rounded-lg border border-[#2A3F33]">
                   {insightsData.aiInsights.source === 'ai' ? 'AI Grounded Analysis' : 'Verified Calculations'}
                 </span>
               </div>
@@ -602,30 +613,30 @@ export const Insights: React.FC<InsightsProps> = ({
                 {insightsData.aiInsights.items.map((item) => (
                   <div
                     key={item.id}
-                    className="p-4 bg-[#FAFDFB] border border-[#E2E8F0] rounded-xl space-y-2 hover:border-[#A7F3D0] transition-colors"
+                    className="p-4 bg-[#1B2C23] border border-[#2A3F33] rounded-xl space-y-2.5 hover:border-[#3E5C4A] transition-colors"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <h4 className="text-xs font-bold text-[#111827]">
+                      <h4 className="text-xs font-bold text-white">
                         {item.title}
                       </h4>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#064E3B] bg-[#ECFDF5] px-2 py-0.5 rounded border border-[#A7F3D0] shrink-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#CDEED6] bg-[#15241C] px-2 py-0.5 rounded border border-[#2A3F33] shrink-0">
                         {item.type.replace('_', ' ')}
                       </span>
                     </div>
 
-                    <p className="text-xs text-[#374151] leading-relaxed">
+                    <p className="text-xs text-[#D1DCD5] leading-relaxed">
                       {item.observation}
                     </p>
 
                     {item.whyItMatters && (
-                      <p className="text-[11px] text-[#4B5563] italic">
-                        <span className="font-semibold text-[#1F2937] not-italic">Context: </span>
+                      <p className="text-[11px] text-[#8FA496] italic">
+                        <span className="font-semibold text-[#D1DCD5] not-italic">Context: </span>
                         {item.whyItMatters}
                       </p>
                     )}
 
                     {item.suggestion && (
-                      <div className="pt-2 border-t border-[#E8F3EE] flex items-start gap-1.5 text-xs text-[#064E3B] font-medium">
+                      <div className="pt-2 border-t border-[#2A3F33] flex items-start gap-1.5 text-xs text-[#CDEED6] font-medium">
                         <ArrowRight className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                         <span>{item.suggestion}</span>
                       </div>
@@ -636,23 +647,23 @@ export const Insights: React.FC<InsightsProps> = ({
             </div>
           )}
 
-          {/* 3. Item Consumption & Frequent Habits Breakdown (User Feature) */}
+          {/* 3. Item Consumption & Frequent Habits Breakdown */}
           {insightsData.itemHabits && insightsData.itemHabits.length > 0 && (
-            <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-4 hover:border-[#94A3B8] transition-colors">
+            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs space-y-4 hover:border-[#D1C9BD] transition-colors">
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <ShoppingBag className="w-4 h-4 text-[#064E3B]" />
-                    <h3 className="text-base font-bold text-[#111827]">
+                    <ShoppingBag className="w-4 h-4 text-[#1B6E4A]" />
+                    <h3 className="text-base font-bold text-[#141C17]">
                       Frequent Item & Habit Breakdown
                     </h3>
                   </div>
-                  <p className="text-xs text-[#6B7280] mt-0.5">
+                  <p className="text-xs text-[#556159] mt-0.5">
                     Extracted from your logged items (quantities and costs prorated by your personal split share)
                   </p>
                 </div>
 
-                <span className="text-xs bg-[#F3F4F6] text-[#4B5563] px-2.5 py-0.5 rounded border border-[#CBD5E1] font-semibold">
+                <span className="text-xs bg-[#F8FAFC] text-[#556159] px-2.5 py-0.5 rounded-lg border border-[#E2E8E4] font-semibold">
                   {insightsData.itemHabits.length} item{insightsData.itemHabits.length === 1 ? '' : 's'} tracked
                 </span>
               </div>
@@ -661,20 +672,20 @@ export const Insights: React.FC<InsightsProps> = ({
                 {insightsData.itemHabits.map((item) => (
                   <div
                     key={item.normalizedName}
-                    className="p-3.5 bg-[#F8FAF9] border border-[#E2E8F0] rounded-lg space-y-2 hover:border-[#CBD5E1] transition-colors"
+                    className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl space-y-2 hover:border-[#D1C9BD] transition-colors"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-[#111827] truncate">
+                      <span className="text-sm font-bold text-[#141C17] truncate">
                         {item.displayName}
                       </span>
-                      <span className="text-xs font-mono font-bold text-[#064E3B]">
+                      <span className="text-xs font-mono font-bold text-[#1B6E4A]">
                         {formatRupees(item.totalPersonalSpendInRupees)}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-[#4B5563]">
+                    <div className="flex items-center justify-between text-xs text-[#556159]">
                       <span>
-                        <span className="font-semibold text-[#111827]">
+                        <span className="font-semibold text-[#141C17]">
                           {item.formattedQuantity ||
                             (item.totalEffectiveQuantity === 1
                               ? `1 ${item.displayName.toLowerCase()}`
@@ -682,15 +693,15 @@ export const Insights: React.FC<InsightsProps> = ({
                         </span>{' '}
                         consumed
                       </span>
-                      <span className="text-[11px] text-[#6B7280]">
+                      <span className="text-[11px] text-[#556159]">
                         Across {item.transactionCount} txn{item.transactionCount === 1 ? '' : 's'}
                       </span>
                     </div>
 
                     {item.averageUnitCostInRupees > 0 && item.totalEffectiveQuantity > 1 && (
-                      <div className="pt-1.5 border-t border-[#E2E8F0] text-[11px] text-[#6B7280] flex justify-between">
+                      <div className="pt-1.5 border-t border-[#E2E8E4] text-[11px] text-[#556159] flex justify-between">
                         <span>Avg cost per unit:</span>
-                        <span className="font-mono font-medium text-[#374151]">
+                        <span className="font-mono font-medium text-[#141C17]">
                           {formatRupees(item.averageUnitCostInRupees)}
                         </span>
                       </div>
@@ -699,66 +710,66 @@ export const Insights: React.FC<InsightsProps> = ({
                 ))}
               </div>
 
-              <p className="text-[11px] text-[#6B7280] pt-1">
+              <p className="text-[11px] text-[#556159] pt-1">
                 Note: When you split an expense, your consumed quantity and personal cost reflect your exact allocated portion, even when a friend paid upfront.
               </p>
             </div>
           )}
 
           {/* 4. Period Comparison Overview */}
-          <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-3">
+          <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-[#064E3B]" />
-                <h3 className="text-sm font-bold text-[#111827] uppercase tracking-wider">
+                <div className="w-2.5 h-2.5 rounded-full bg-[#1B6E4A]" />
+                <h3 className="text-sm font-bold text-[#141C17] uppercase tracking-wider">
                   Period Comparison Overview
                 </h3>
               </div>
               {insightsData.summary.comparison.isPartialComparison && (
-                <span className="text-xs bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] px-2 py-0.5 rounded font-medium">
+                <span className="text-xs bg-[#FFFBEB] text-[#B86200] border border-[#FAD9B5] px-2.5 py-0.5 rounded-lg font-medium">
                   Current period in progress
                 </span>
               )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-              <div className="p-3 bg-[#F8FAF9] border border-[#E2E8F0] rounded-lg space-y-1">
-                <span className="text-xs text-[#6B7280] font-medium block">
+              <div className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl space-y-1">
+                <span className="text-xs text-[#556159] font-medium block">
                   Current Period ({insightsData.period.label})
                 </span>
-                <p className="text-lg font-bold text-[#111827] font-mono">
+                <p className="text-lg font-bold text-[#141C17] font-mono">
                   {formatRupees(insightsData.summary.comparison.currentSpendingInRupees)}
                 </p>
               </div>
 
-              <div className="p-3 bg-[#F8FAF9] border border-[#E2E8F0] rounded-lg space-y-1">
-                <span className="text-xs text-[#6B7280] font-medium block">
+              <div className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl space-y-1">
+                <span className="text-xs text-[#556159] font-medium block">
                   Previous Period ({insightsData.previousPeriod.label})
                 </span>
-                <p className="text-lg font-bold text-[#111827] font-mono">
+                <p className="text-lg font-bold text-[#141C17] font-mono">
                   {formatRupees(insightsData.summary.comparison.previousSpendingInRupees)}
                 </p>
               </div>
 
-              <div className="p-3 bg-[#F8FAF9] border border-[#E2E8F0] rounded-lg space-y-1">
-                <span className="text-xs text-[#6B7280] font-medium block">
+              <div className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl space-y-1">
+                <span className="text-xs text-[#556159] font-medium block">
                   Absolute Variance
                 </span>
                 <div className="flex items-center gap-1.5">
                   {insightsData.summary.comparison.direction === 'increased' ? (
-                    <TrendingUp className="w-4 h-4 text-[#DC2626] shrink-0" />
+                    <TrendingUp className="w-4 h-4 text-[#C24141] shrink-0" />
                   ) : insightsData.summary.comparison.direction === 'decreased' ? (
-                    <TrendingDown className="w-4 h-4 text-[#059669] shrink-0" />
+                    <TrendingDown className="w-4 h-4 text-[#1B6E4A] shrink-0" />
                   ) : (
-                    <Minus className="w-4 h-4 text-[#6B7280] shrink-0" />
+                    <Minus className="w-4 h-4 text-[#556159] shrink-0" />
                   )}
                   <p
                     className={`text-lg font-bold font-mono ${
                       insightsData.summary.comparison.direction === 'increased'
-                        ? 'text-[#DC2626]'
+                        ? 'text-[#C24141]'
                         : insightsData.summary.comparison.direction === 'decreased'
-                        ? 'text-[#059669]'
-                        : 'text-[#111827]'
+                        ? 'text-[#1B6E4A]'
+                        : 'text-[#141C17]'
                     }`}
                   >
                     {insightsData.summary.comparison.direction === 'increased' ? '+' : insightsData.summary.comparison.direction === 'decreased' ? '-' : ''}
@@ -768,119 +779,149 @@ export const Insights: React.FC<InsightsProps> = ({
               </div>
             </div>
 
-            <p className="text-xs text-[#4B5563] pt-1">
-              <span className="font-semibold">Context:</span> {insightsData.summary.comparison.statusText}
+            <p className="text-xs text-[#556159] pt-1">
+              <span className="font-semibold text-[#141C17]">Context:</span> {insightsData.summary.comparison.statusText}
             </p>
           </div>
 
-          {/* 5. Charts & Analytics Grid (Category Breakdown & Monthly Trend) */}
+          {/* 5. Charts & Analytics Grid (Category Breakdown / Where It Went & Monthly Trend) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Category Breakdown Card */}
-            <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-4 hover:border-[#94A3B8] transition-colors">
+            {/* Where It Went / Category Breakdown Card with SVG Donut */}
+            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-6 shadow-xs space-y-5 hover:border-[#D1C9BD] transition-colors">
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-[#111827]">
-                    Category Breakdown
+                  <h3 className="text-base font-bold text-[#141C17]">
+                    Where it went
                   </h3>
-                  <p className="text-xs text-[#6B7280] mt-0.5">
-                    Click any category to filter the transaction list below
+                  <p className="text-xs text-[#556159] mt-0.5">
+                    Click any slice or category to filter transactions below
                   </p>
                 </div>
-                <span className="text-sm font-extrabold font-mono text-[#111827]">
-                  {formatRupees(insightsData.summary.totalPersonalSpendingInRupees)}
+                <span className="text-xs bg-[#F8FAFC] text-[#556159] px-2.5 py-1 rounded-lg border border-[#E2E8E4] font-semibold">
+                  {insightsData.period.label}
                 </span>
               </div>
 
-              {/* Segmented Progress Bar */}
-              <div className="h-4 w-full rounded-md overflow-hidden flex bg-[#E5E7EB]">
-                {insightsData.categoryBreakdown.length > 0 ? (
-                  insightsData.categoryBreakdown.map((cat, idx) => (
-                    <div
-                      key={idx}
-                      onClick={() =>
-                        setSelectedCategoryFilter((prev) => (prev === cat.category ? null : cat.category))
-                      }
-                      title={`${cat.category}: ${formatRupees(cat.amountInRupees)} (${cat.percentage}%) - Click to filter`}
-                      style={{
-                        width: `${cat.percentage}%`,
-                        backgroundColor: cat.color,
-                      }}
-                      className="h-full transition-all duration-300 cursor-pointer hover:opacity-80"
-                    />
-                  ))
-                ) : (
-                  <div className="w-full h-full bg-[#E5E7EB]" />
-                )}
-              </div>
-
-              {/* Category Details List */}
+              {/* SVG Donut Chart + Center Label */}
               {insightsData.categoryBreakdown.length > 0 ? (
-                <div className="space-y-1.5 pt-1">
-                  {insightsData.categoryBreakdown.map((cat, idx) => {
-                    const isSelected = selectedCategoryFilter === cat.category;
-                    return (
-                      <div
-                        key={idx}
-                        onClick={() =>
-                          setSelectedCategoryFilter((prev) => (prev === cat.category ? null : cat.category))
-                        }
-                        className={`flex items-center justify-between text-xs py-1.5 px-2 rounded-lg cursor-pointer transition-colors ${
-                          isSelected
-                            ? 'bg-[#E8F5ED] border border-[#6EE7B7]'
-                            : 'hover:bg-[#F8FAF9] border border-transparent'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span
-                            className="w-3 h-3 rounded-xs shrink-0"
-                            style={{ backgroundColor: cat.color }}
-                          />
-                          <span className="font-semibold text-[#1F2937] truncate">
-                            {cat.category}
-                          </span>
-                          <span className="text-[11px] text-[#6B7280]">
-                            ({cat.transactionCount} txn{cat.transactionCount === 1 ? '' : 's'})
-                          </span>
+                <div className="flex flex-col sm:flex-row items-center justify-around gap-6 py-2">
+                  <div className="relative w-44 h-44 shrink-0 flex items-center justify-center">
+                    <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 100 100">
+                      {/* Background track */}
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r={donutRadius}
+                        fill="transparent"
+                        stroke="#EFF3F1"
+                        strokeWidth="12"
+                      />
+                      {/* Category Slices */}
+                      {(() => {
+                        let accumulatedOffset = 0;
+                        return insightsData.categoryBreakdown.map((cat, idx) => {
+                          const strokeLength = (cat.percentage / 100) * donutCircumference;
+                          const currentOffset = accumulatedOffset;
+                          accumulatedOffset += strokeLength;
+                          const isSelected = selectedCategoryFilter === cat.category;
+
+                          return (
+                            <circle
+                              key={idx}
+                              cx="50"
+                              cy="50"
+                              r={donutRadius}
+                              fill="transparent"
+                              stroke={cat.color || '#1B6E4A'}
+                              strokeWidth={isSelected ? '15' : '12'}
+                              strokeDasharray={`${strokeLength} ${donutCircumference}`}
+                              strokeDashoffset={-currentOffset}
+                              onClick={() =>
+                                setSelectedCategoryFilter((prev) => (prev === cat.category ? null : cat.category))
+                              }
+                              className="transition-all duration-300 cursor-pointer hover:opacity-85"
+                            />
+                          );
+                        });
+                      })()}
+                    </svg>
+
+                    {/* Donut Center Display */}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none p-2">
+                      <span className="text-[10px] font-bold text-[#556159] uppercase tracking-wider">
+                        Total spent
+                      </span>
+                      <span className="text-base font-extrabold text-[#141C17] font-mono tracking-tight leading-tight">
+                        {formatShortRupees(insightsData.summary.totalPersonalSpendingInRupees)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Category Legend with percentage pills */}
+                  <div className="flex-1 w-full space-y-1.5">
+                    {insightsData.categoryBreakdown.map((cat, idx) => {
+                      const isSelected = selectedCategoryFilter === cat.category;
+                      return (
+                        <div
+                          key={idx}
+                          onClick={() =>
+                            setSelectedCategoryFilter((prev) => (prev === cat.category ? null : cat.category))
+                          }
+                          className={`flex items-center justify-between text-xs py-1.5 px-2.5 rounded-xl cursor-pointer transition-colors ${
+                            isSelected
+                              ? 'bg-[#EAF7EE] border border-[#CDEED6]'
+                              : 'hover:bg-[#F8FAFC] border border-transparent'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span
+                              className="w-3 h-3 rounded-full shrink-0 shadow-xs"
+                              style={{ backgroundColor: cat.color }}
+                            />
+                            <span className="font-semibold text-[#141C17] truncate">
+                              {cat.category}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0 ml-2">
+                            <span className="font-mono font-bold text-[#141C17]">
+                              {formatRupees(cat.amountInRupees)}
+                            </span>
+                            <span className="font-mono text-[#556159] w-10 text-right text-[11px]">
+                              {cat.percentage}%
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-3 shrink-0 ml-2">
-                          <span className="font-mono font-bold text-[#111827]">
-                            {formatRupees(cat.amountInRupees)}
-                          </span>
-                          <span className="font-mono text-[#6B7280] w-12 text-right">
-                            {cat.percentage}%
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
               ) : (
-                <p className="text-xs text-[#6B7280] text-center py-6">
+                <p className="text-xs text-[#556159] text-center py-8">
                   No categorized spending recorded for this period.
                 </p>
               )}
             </div>
 
             {/* Monthly Spending Trend Card */}
-            <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-4 hover:border-[#94A3B8] transition-colors flex flex-col justify-between">
+            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-6 shadow-xs space-y-4 hover:border-[#D1C9BD] transition-colors flex flex-col justify-between">
               <div>
                 <div className="flex items-start justify-between">
                   <div>
-                    <h3 className="text-base font-bold text-[#111827]">
+                    <h3 className="text-base font-bold text-[#141C17]">
                       Monthly Spending Trend
                     </h3>
-                    <p className="text-xs text-[#6B7280] mt-0.5">
+                    <p className="text-xs text-[#556159] mt-0.5">
                       Personal expenditure trajectory across past 6 months
                     </p>
                   </div>
-                  <span className="text-xs bg-[#F3F4F6] text-[#4B5563] px-2.5 py-0.5 rounded border border-[#CBD5E1] font-semibold">
+                  <span className="text-xs bg-[#F8FAFC] text-[#556159] px-2.5 py-1 rounded-lg border border-[#E2E8E4] font-semibold">
                     6 Months
                   </span>
                 </div>
 
                 {/* Trajectory Bar Chart */}
                 <div className="pt-6 pb-2">
-                  <div className="grid grid-cols-6 gap-2 sm:gap-3 items-end h-36 border-b border-[#E2E8F0] pb-2">
+                  <div className="grid grid-cols-6 gap-2 sm:gap-3 items-end h-36 border-b border-[#E2E8E4] pb-2">
                     {insightsData.monthlyTrend.months.map((m, idx) => {
                       const heightPercent =
                         m.amountInRupees > 0
@@ -892,22 +933,22 @@ export const Insights: React.FC<InsightsProps> = ({
                           key={idx}
                           className="flex flex-col items-center h-full justify-end group"
                         >
-                          <span className="text-[11px] font-bold font-mono text-[#111827] mb-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <span className="text-[11px] font-bold font-mono text-[#141C17] mb-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                             {m.amountInRupees > 0 ? formatShortRupees(m.amountInRupees) : '₹0'}
                           </span>
-                          <div className="w-full max-w-[48px] bg-[#F1F5F9] rounded-t-md h-24 flex items-end overflow-hidden p-0.5">
+                          <div className="w-full max-w-[48px] bg-[#EFF3F1] rounded-t-xl h-24 flex items-end overflow-hidden p-0.5">
                             <div
                               style={{ height: `${heightPercent}%` }}
-                              className={`w-full rounded-t-xs transition-all duration-300 ${
+                              className={`w-full rounded-t-lg transition-all duration-300 ${
                                 m.isCurrentMonth
-                                  ? 'bg-[#064E3B]'
+                                  ? 'bg-[#18231E]'
                                   : m.amountInRupees > 0
-                                  ? 'bg-[#10B981] group-hover:bg-[#059669]'
+                                  ? 'bg-[#1B6E4A] group-hover:bg-[#145639]'
                                   : 'bg-[#CBD5E1]'
                               }`}
                             />
                           </div>
-                          <span className="text-[10px] font-medium text-[#6B7280] mt-2 truncate w-full text-center">
+                          <span className="text-[10px] font-medium text-[#556159] mt-2 truncate w-full text-center">
                             {m.month.split(' ')[0]}
                           </span>
                         </div>
@@ -918,36 +959,36 @@ export const Insights: React.FC<InsightsProps> = ({
 
                 {/* Insufficient History Notice */}
                 {insightsData.monthlyTrend.insufficientHistory && insightsData.monthlyTrend.notice && (
-                  <div className="mt-3 p-2.5 bg-[#F8FAF9] border border-[#E2E8F0] rounded-lg flex items-center gap-2 text-xs text-[#4B5563]">
-                    <Info className="w-4 h-4 text-[#064E3B] shrink-0" />
+                  <div className="mt-3 p-3 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex items-center gap-2 text-xs text-[#556159]">
+                    <Info className="w-4 h-4 text-[#1B6E4A] shrink-0" />
                     <span>{insightsData.monthlyTrend.notice}</span>
                   </div>
                 )}
               </div>
 
-              <div className="text-[11px] text-[#6B7280] pt-2 border-t border-[#F1F5F9] flex items-center justify-between">
-                <span>Legend: Dark green indicates current month</span>
+              <div className="text-[11px] text-[#556159] pt-2 border-t border-[#EFF3F1] flex items-center justify-between">
+                <span>Dark card bar indicates current month</span>
                 <span>Values based on recorded personal shares</span>
               </div>
             </div>
           </div>
 
           {/* 6. Recent Spending Summary Table with Drill-down Support */}
-          <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-4">
+          <div className="bg-white border border-[#E2E8E4] rounded-2xl p-6 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-bold text-[#111827]">
+                  <h3 className="text-base font-bold text-[#141C17]">
                     Recent Spending Summary
                   </h3>
                   {selectedCategoryFilter && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#064E3B] bg-[#ECFDF5] px-2.5 py-0.5 rounded border border-[#A7F3D0]">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1B6E4A] bg-[#EAF7EE] px-2.5 py-0.5 rounded-lg border border-[#CDEED6]">
                       <Layers className="w-3 h-3" />
                       Filter: {selectedCategoryFilter}
                       <button
                         type="button"
                         onClick={() => setSelectedCategoryFilter(null)}
-                        className="ml-1 hover:text-[#DC2626] cursor-pointer"
+                        className="ml-1 hover:text-[#C24141] cursor-pointer"
                         title="Clear filter"
                       >
                         <X className="w-3 h-3" />
@@ -955,7 +996,7 @@ export const Insights: React.FC<InsightsProps> = ({
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-[#6B7280] mt-0.5">
+                <p className="text-xs text-[#556159] mt-0.5">
                   Latest recorded expense entries in {insightsData.period.label}
                 </p>
               </div>
@@ -964,7 +1005,7 @@ export const Insights: React.FC<InsightsProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateToTab('transactions')}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#064E3B] hover:text-[#04392B] transition-colors cursor-pointer self-start sm:self-auto"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B6E4A] hover:text-[#145639] transition-colors cursor-pointer self-start sm:self-auto"
                 >
                   <span>View All in Transactions</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -976,7 +1017,7 @@ export const Insights: React.FC<InsightsProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#CBD5E1] text-[11px] font-bold text-[#4B5563] uppercase tracking-wider bg-[#F8FAF9]">
+                    <tr className="border-b border-[#E2E8E4] text-[11px] font-bold text-[#556159] uppercase tracking-wider bg-[#F8FAFC]">
                       <th className="py-2.5 px-3">Date</th>
                       <th className="py-2.5 px-3">Merchant / Payee</th>
                       <th className="py-2.5 px-3">Item / Description</th>
@@ -984,35 +1025,35 @@ export const Insights: React.FC<InsightsProps> = ({
                       <th className="py-2.5 px-3 text-right">Personal Amount</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F1F5F9] text-xs">
+                  <tbody className="divide-y divide-[#EFF3F1] text-xs">
                     {drillDownExpenses.map((exp) => (
-                      <tr key={exp.id} className="hover:bg-[#F8FAF9] transition-colors">
-                        <td className="py-2.5 px-3 text-[#4B5563] font-medium whitespace-nowrap">
+                      <tr key={exp.id} className="hover:bg-[#F8FAFC] transition-colors">
+                        <td className="py-3 px-3 text-[#556159] font-medium whitespace-nowrap">
                           {exp.formattedDate}
                         </td>
-                        <td className="py-2.5 px-3 font-semibold text-[#111827] whitespace-nowrap">
+                        <td className="py-3 px-3 font-semibold text-[#141C17] whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <Store className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />
+                            <Store className="w-3.5 h-3.5 text-[#8A958E] shrink-0" />
                             <span>{exp.merchant}</span>
                           </div>
                         </td>
-                        <td className="py-2.5 px-3 text-[#374151] whitespace-nowrap">
+                        <td className="py-3 px-3 text-[#141C17] whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <ShoppingBag className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />
+                            <ShoppingBag className="w-3.5 h-3.5 text-[#8A958E] shrink-0" />
                             <span>{exp.item}</span>
                           </div>
                         </td>
-                        <td className="py-2.5 px-3 whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-[#F3F4F6] text-[#374151]">
-                            <Tag className="w-3 h-3 text-[#6B7280]" />
+                        <td className="py-3 px-3 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-medium bg-[#EFF3F1] text-[#141C17]">
+                            <Tag className="w-3 h-3 text-[#556159]" />
                             {exp.category}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono font-bold text-[#111827] whitespace-nowrap">
+                        <td className="py-3 px-3 text-right font-mono font-bold text-[#141C17] whitespace-nowrap">
                           {formatRupees(exp.personalAmountInRupees)}
                           {exp.isSplit && (
                             <span
-                              className="ml-2 text-[10px] text-[#059669] font-sans font-medium"
+                              className="ml-2 text-[10px] text-[#1B6E4A] font-sans font-medium"
                               title={`Total bill: ₹${exp.totalAmountInRupees.toFixed(2)}${
                                 exp.payerType === 'OTHER' ? ' (Paid by friend, added to your dues)' : ''
                               }`}
@@ -1027,7 +1068,7 @@ export const Insights: React.FC<InsightsProps> = ({
                 </table>
               </div>
             ) : (
-              <p className="text-xs text-[#6B7280] text-center py-6">
+              <p className="text-xs text-[#556159] text-center py-6">
                 No expenses matching the selected category filter.
               </p>
             )}
@@ -1037,35 +1078,35 @@ export const Insights: React.FC<InsightsProps> = ({
 
       {/* Budget Setup / Edit Modal */}
       {isBudgetModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white border border-[#CBD5E1] rounded-2xl p-6 max-w-md w-full shadow-lg space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+          <div className="bg-white border border-[#E2E8E4] rounded-2xl p-6 max-w-md w-full shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E2E8E4]">
               <div className="flex items-center gap-2">
-                <PieChart className="w-5 h-5 text-[#064E3B]" />
-                <h3 className="text-base font-bold text-[#111827]">
+                <PieChart className="w-5 h-5 text-[#1B6E4A]" />
+                <h3 className="text-base font-bold text-[#141C17]">
                   Configure Monthly Budget Target
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsBudgetModalOpen(false)}
-                className="text-[#9CA3AF] hover:text-[#111827] cursor-pointer"
+                className="text-[#8A958E] hover:text-[#141C17] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-xs text-[#4B5563] leading-relaxed">
+            <p className="text-xs text-[#556159] leading-relaxed">
               Set a monthly spending ceiling for your personal share. BucksBunny will track real-time consumption and remaining limits across your expenses.
             </p>
 
             <form onSubmit={handleSaveBudget} className="space-y-4 pt-1">
               <div>
-                <label htmlFor="budget-amount" className="block text-xs font-bold text-[#374151] uppercase tracking-wider mb-1">
+                <label htmlFor="budget-amount" className="block text-xs font-bold text-[#141C17] uppercase tracking-wider mb-1">
                   Monthly Budget Limit (in ₹)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#6B7280]">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#8A958E]">
                     ₹
                   </span>
                   <input
@@ -1076,7 +1117,7 @@ export const Insights: React.FC<InsightsProps> = ({
                     placeholder="e.g. 25000"
                     value={budgetInputRupees}
                     onChange={(e) => setBudgetInputRupees(e.target.value)}
-                    className="w-full pl-8 pr-3 py-2 text-base font-bold font-mono text-[#111827] border border-[#CBD5E1] rounded-lg focus:outline-none focus:border-[#064E3B] focus:ring-1 focus:ring-[#064E3B]"
+                    className="w-full pl-9 pr-3.5 py-2.5 text-base font-bold font-mono text-[#141C17] bg-white border border-[#D5DDD8] rounded-xl shadow-2xs focus:outline-none focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15"
                     required
                   />
                 </div>
@@ -1087,14 +1128,14 @@ export const Insights: React.FC<InsightsProps> = ({
                   type="button"
                   onClick={() => setIsBudgetModalOpen(false)}
                   disabled={budgetSaving}
-                  className="px-4 py-2 text-xs font-semibold text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6] rounded-lg transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-[#556159] hover:text-[#141C17] hover:bg-[#EFF3F1] rounded-xl transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={budgetSaving}
-                  className="px-5 py-2 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2.5 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {budgetSaving ? 'Saving...' : 'Save Budget Target'}
                 </button>

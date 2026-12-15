@@ -168,26 +168,26 @@ export const SignUp: React.FC<SignUpProps> = ({
   };
 
   return (
-    <div className="min-h-[calc(100vh-72px)] w-full flex items-center justify-center py-12 px-4 sm:px-6 bg-[#F7F8F5]">
-      <div className="w-full max-w-[440px] bg-white border border-[#E1E6E1] rounded-lg shadow-sm p-7 sm:p-9 space-y-7">
+    <div className="min-h-[calc(100vh-72px)] w-full flex items-center justify-center py-12 px-4 sm:px-6 bg-[#F6F8F7]">
+      <div className="w-full max-w-[440px] bg-white border border-[#E2E8E4] rounded-2xl shadow-xs p-7 sm:p-9 space-y-6 text-[#141C17]">
         {/* Top Header and Logo */}
-        <div className="space-y-3.5">
+        <div className="space-y-3">
           <div className="flex items-center gap-3">
             <img
               src="/logo.png"
               alt="BucksBunny"
               className="h-9 w-9 object-contain"
             />
-            <span className="font-bold text-xl text-[#17211D] tracking-tight">
+            <span className="font-bold text-xl text-[#141C17] tracking-tight">
               BucksBunny
             </span>
           </div>
 
-          <div className="space-y-1.5">
-            <h1 className="text-2xl sm:text-[28px] font-bold text-[#17211D] tracking-tight">
+          <div className="space-y-1">
+            <h1 className="text-2xl sm:text-[28px] font-bold text-[#141C17] tracking-tight">
               Create your account.
             </h1>
-            <p className="text-base text-[#66716B]">
+            <p className="text-sm text-[#556159]">
               Get a clearer picture of your money.
             </p>
           </div>
@@ -197,12 +197,12 @@ export const SignUp: React.FC<SignUpProps> = ({
         {serverError && (
           <div
             role="alert"
-            className="p-3.5 bg-[#FDF2F2] border border-[#F3B7B7] rounded-[4px] text-sm text-[#C24141] flex items-start gap-2.5"
+            className="p-3.5 bg-[#FEF2F2] border border-[#FECACA] rounded-xl text-sm text-[#C24141] flex items-start gap-2.5"
           >
             <AlertCircle className="w-4.5 h-4.5 text-[#C24141] shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="font-semibold">Could not create account</p>
-              <p className="mt-0.5 text-[#66716B]">{serverError}</p>
+              <p className="font-semibold text-[#A63523]">Could not create account</p>
+              <p className="mt-0.5 text-[#556159]">{serverError}</p>
             </div>
           </div>
         )}
@@ -211,28 +211,28 @@ export const SignUp: React.FC<SignUpProps> = ({
         {isSuccess && (
           <div
             role="status"
-            className="p-3.5 bg-[#E8F5EC] border border-[#A6DEC0] rounded-[4px] text-sm text-[#064E3B] flex items-start gap-2.5"
+            className="p-3.5 bg-[#EAF7EE] border border-[#CDEED6] rounded-xl text-sm text-[#1B6E4A] flex items-start gap-2.5"
           >
-            <CheckCircle2 className="w-4.5 h-4.5 text-[#16A765] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-4.5 h-4.5 text-[#1B6E4A] shrink-0 mt-0.5" />
             <div className="flex-1">
               <p className="font-semibold">Account created successfully.</p>
-              <p className="mt-0.5 text-[#66716B]">Setting up your workspace...</p>
+              <p className="mt-0.5 text-[#556159]">Setting up your workspace...</p>
             </div>
           </div>
         )}
 
         {/* Sign Up Form */}
-        <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           {/* Field: Full Name */}
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label
                 htmlFor="name"
-                className="block text-sm font-semibold text-[#17211D]"
+                className="block text-xs font-semibold uppercase tracking-wider text-[#141C17]"
               >
                 Full Name
               </label>
-              <span className="text-[11px] text-[#66716B]">Displayed to your friends</span>
+              <span className="text-[11px] text-[#556159]">Displayed to friends</span>
             </div>
             <input
               id="name"
@@ -251,29 +251,29 @@ export const SignUp: React.FC<SignUpProps> = ({
               placeholder="e.g. Rahul Sharma"
               aria-invalid={touched.name && !!errors.name}
               aria-describedby={errors.name ? 'name-error' : undefined}
-              className={`w-full h-11 px-3.5 text-base bg-white border rounded-[4px] text-[#17211D] placeholder:text-[#9BA39E] transition-colors focus:outline-none disabled:bg-[#F7F8F5] disabled:cursor-not-allowed ${
+              className={`w-full h-11 px-3.5 text-sm bg-white border rounded-xl text-[#141C17] placeholder:text-[#8A958E] shadow-2xs transition-colors focus:outline-none disabled:bg-[#EFF3F1] disabled:cursor-not-allowed ${
                 touched.name && errors.name
-                  ? 'border-[#C24141] focus:border-[#C24141] focus:ring-1 focus:ring-[#C24141]'
-                  : 'border-[#E1E6E1] focus:border-[#16A765] focus:ring-1 focus:ring-[#16A765]'
+                  ? 'border-[#C24141] focus:border-[#C24141] focus:ring-2 focus:ring-[#C24141]/15'
+                  : 'border-[#D5DDD8] focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15'
               }`}
             />
             {touched.name && errors.name && (
-              <p id="name-error" className="text-sm text-[#C24141]">
+              <p id="name-error" className="text-xs text-[#C24141]">
                 {errors.name}
               </p>
             )}
           </div>
 
           {/* Field: Username */}
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label
                 htmlFor="username"
-                className="block text-sm font-semibold text-[#17211D]"
+                className="block text-xs font-semibold uppercase tracking-wider text-[#141C17]"
               >
                 Username
               </label>
-              <span className="text-[11px] text-[#66716B]">Must include numbers</span>
+              <span className="text-[11px] text-[#556159]">Must include numbers</span>
             </div>
             <input
               id="username"
@@ -292,24 +292,24 @@ export const SignUp: React.FC<SignUpProps> = ({
               placeholder="e.g. rahul_07"
               aria-invalid={touched.username && !!errors.username}
               aria-describedby={errors.username ? 'username-error' : undefined}
-              className={`w-full h-11 px-3.5 text-base bg-white border rounded-[4px] text-[#17211D] placeholder:text-[#9BA39E] transition-colors focus:outline-none disabled:bg-[#F7F8F5] disabled:cursor-not-allowed ${
+              className={`w-full h-11 px-3.5 text-sm bg-white border rounded-xl text-[#141C17] placeholder:text-[#8A958E] shadow-2xs transition-colors focus:outline-none disabled:bg-[#EFF3F1] disabled:cursor-not-allowed ${
                 touched.username && errors.username
-                  ? 'border-[#C24141] focus:border-[#C24141] focus:ring-1 focus:ring-[#C24141]'
-                  : 'border-[#E1E6E1] focus:border-[#16A765] focus:ring-1 focus:ring-[#16A765]'
+                  ? 'border-[#C24141] focus:border-[#C24141] focus:ring-2 focus:ring-[#C24141]/15'
+                  : 'border-[#D5DDD8] focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15'
               }`}
             />
             {touched.username && errors.username && (
-              <p id="username-error" className="text-sm text-[#C24141]">
+              <p id="username-error" className="text-xs text-[#C24141]">
                 {errors.username}
               </p>
             )}
           </div>
 
           {/* Field: Email Address */}
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <label
               htmlFor="email"
-              className="block text-sm font-semibold text-[#17211D]"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#141C17]"
             >
               Email address
             </label>
@@ -330,24 +330,24 @@ export const SignUp: React.FC<SignUpProps> = ({
               placeholder="name@example.com"
               aria-invalid={touched.email && !!errors.email}
               aria-describedby={errors.email ? 'email-error' : undefined}
-              className={`w-full h-11 px-3.5 text-base bg-white border rounded-[4px] text-[#17211D] placeholder:text-[#9BA39E] transition-colors focus:outline-none disabled:bg-[#F7F8F5] disabled:cursor-not-allowed ${
+              className={`w-full h-11 px-3.5 text-sm bg-white border rounded-xl text-[#141C17] placeholder:text-[#8A958E] shadow-2xs transition-colors focus:outline-none disabled:bg-[#EFF3F1] disabled:cursor-not-allowed ${
                 touched.email && errors.email
-                  ? 'border-[#C24141] focus:border-[#C24141] focus:ring-1 focus:ring-[#C24141]'
-                  : 'border-[#E1E6E1] focus:border-[#16A765] focus:ring-1 focus:ring-[#16A765]'
+                  ? 'border-[#C24141] focus:border-[#C24141] focus:ring-2 focus:ring-[#C24141]/15'
+                  : 'border-[#D5DDD8] focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15'
               }`}
             />
             {touched.email && errors.email && (
-              <p id="email-error" className="text-sm text-[#C24141]">
+              <p id="email-error" className="text-xs text-[#C24141]">
                 {errors.email}
               </p>
             )}
           </div>
 
           {/* Field: Password */}
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <label
               htmlFor="password"
-              className="block text-sm font-semibold text-[#17211D]"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#141C17]"
             >
               Password
             </label>
@@ -369,10 +369,10 @@ export const SignUp: React.FC<SignUpProps> = ({
                 placeholder="Create a strong password"
                 aria-invalid={touched.password && !!errors.password}
                 aria-describedby={errors.password ? 'password-error' : 'password-requirements'}
-                className={`w-full h-11 pl-3.5 pr-11 text-base bg-white border rounded-[4px] text-[#17211D] placeholder:text-[#9BA39E] transition-colors focus:outline-none disabled:bg-[#F7F8F5] disabled:cursor-not-allowed ${
+                className={`w-full h-11 pl-3.5 pr-11 text-sm bg-white border rounded-xl text-[#141C17] placeholder:text-[#8A958E] shadow-2xs transition-colors focus:outline-none disabled:bg-[#EFF3F1] disabled:cursor-not-allowed ${
                   touched.password && errors.password
-                    ? 'border-[#C24141] focus:border-[#C24141] focus:ring-1 focus:ring-[#C24141]'
-                    : 'border-[#E1E6E1] focus:border-[#16A765] focus:ring-1 focus:ring-[#16A765]'
+                    ? 'border-[#C24141] focus:border-[#C24141] focus:ring-2 focus:ring-[#C24141]/15'
+                    : 'border-[#D5DDD8] focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15'
                 }`}
               />
               <button
@@ -380,21 +380,21 @@ export const SignUp: React.FC<SignUpProps> = ({
                 onClick={() => setShowPassword(!showPassword)}
                 disabled={isLoading || isSuccess}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#66716B] hover:text-[#17211D] focus:outline-none focus:text-[#17211D] transition-colors disabled:opacity-50 cursor-pointer"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8A958E] hover:text-[#141C17] focus:outline-none transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {showPassword ? (
-                  <EyeOff className="w-5 h-5" />
+                  <EyeOff className="w-4 h-4" />
                 ) : (
-                  <Eye className="w-5 h-5" />
+                  <Eye className="w-4 h-4" />
                 )}
               </button>
             </div>
             {touched.password && errors.password ? (
-              <p id="password-error" className="text-sm text-[#C24141]">
+              <p id="password-error" className="text-xs text-[#C24141]">
                 {errors.password}
               </p>
             ) : (
-              <p id="password-requirements" className="text-xs sm:text-[13px] text-[#66716B]">
+              <p id="password-requirements" className="text-xs text-[#556159]">
                 Must be at least 8 characters with at least one number or symbol.
               </p>
             )}
@@ -415,18 +415,14 @@ export const SignUp: React.FC<SignUpProps> = ({
                     setErrors((prev) => ({ ...prev, agreedToTerms: undefined }));
                   }
                 }}
-                className={`mt-1 h-4.5 w-4.5 rounded-[3px] text-[#064E3B] focus:ring-[#16A765] accent-[#064E3B] cursor-pointer shrink-0 ${
-                  touched.agreedToTerms && errors.agreedToTerms
-                    ? 'border-[#C24141]'
-                    : 'border-[#E1E6E1]'
-                }`}
+                className="mt-1 h-4 w-4 rounded border-[#E2E8E4] text-[#1B6E4A] focus:ring-[#1B6E4A] accent-[#1B6E4A] cursor-pointer shrink-0"
               />
-              <span className="text-sm text-[#66716B] leading-relaxed">
+              <span className="text-xs text-[#556159] leading-relaxed">
                 I agree to the{' '}
                 <button
                   type="button"
                   onClick={onNavigateToTerms}
-                  className="font-semibold text-[#064E3B] hover:text-[#043629] hover:underline transition-colors focus:outline-none cursor-pointer"
+                  className="font-semibold text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors focus:outline-none cursor-pointer"
                 >
                   Terms and Conditions
                 </button>{' '}
@@ -434,7 +430,7 @@ export const SignUp: React.FC<SignUpProps> = ({
                 <button
                   type="button"
                   onClick={onNavigateToPrivacy}
-                  className="font-semibold text-[#064E3B] hover:text-[#043629] hover:underline transition-colors focus:outline-none cursor-pointer"
+                  className="font-semibold text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors focus:outline-none cursor-pointer"
                 >
                   Privacy Policy
                 </button>
@@ -443,7 +439,7 @@ export const SignUp: React.FC<SignUpProps> = ({
               </span>
             </label>
             {touched.agreedToTerms && errors.agreedToTerms && (
-              <p id="terms-error" className="text-sm text-[#C24141] pl-7">
+              <p id="terms-error" className="text-xs text-[#C24141] pl-6">
                 {errors.agreedToTerms}
               </p>
             )}
@@ -454,7 +450,7 @@ export const SignUp: React.FC<SignUpProps> = ({
             <button
               type="submit"
               disabled={isLoading || isSuccess}
-              className="w-full h-11 px-4 bg-[#064E3B] hover:bg-[#043629] text-white text-base font-semibold rounded-[4px] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#16A765] focus:ring-offset-1 cursor-pointer"
+              className="w-full h-11 px-4 bg-[#1B6E4A] hover:bg-[#145639] text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-xs cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -469,13 +465,13 @@ export const SignUp: React.FC<SignUpProps> = ({
         </form>
 
         {/* Footer Navigation Link */}
-        <div className="pt-3 border-t border-[#E1E6E1] text-center">
-          <p className="text-sm text-[#66716B]">
+        <div className="pt-3 border-t border-[#E2E8E4] text-center">
+          <p className="text-xs text-[#556159]">
             Already have an account?{' '}
             <button
               type="button"
               onClick={onNavigateToSignIn}
-              className="font-semibold text-[#064E3B] hover:text-[#043629] hover:underline transition-colors focus:outline-none cursor-pointer"
+              className="font-semibold text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors focus:outline-none cursor-pointer"
             >
               Sign in
             </button>

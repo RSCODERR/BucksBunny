@@ -47,6 +47,23 @@ export async function apiClient<T>(
     const data = isJson ? await response.json() : null;
 
     if (!response.ok) {
+      if (
+        response.status === 401 &&
+        token &&
+        !cleanEndpoint.startsWith('/auth/signin') &&
+        !cleanEndpoint.startsWith('/auth/signup')
+      ) {
+        try {
+          localStorage.removeItem('bucksbunny_token');
+          localStorage.removeItem('bucksbunny_user');
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new Event('bucksbunny:unauthorized'));
+          }
+        } catch {
+          // ignore storage errors
+        }
+      }
+
       const errorMessage = data?.error?.message || `HTTP ${response.status}: ${response.statusText}`;
       throw new ApiError(errorMessage, response.status, data?.error?.details);
     }

@@ -15,22 +15,9 @@ export const Header: React.FC<HeaderProps> = ({
   onSignOut,
   onOpenAddExpenseModal,
 }) => {
-  const isAuthPage =
-    currentPage === 'signin' ||
-    currentPage === 'signup' ||
-    currentPage === 'verify-email' ||
-    currentPage === 'forgot-password' ||
-    currentPage === 'reset-password' ||
-    currentPage === 'add-expense';
 
   return (
-    <header
-      className={`sticky top-0 z-40 w-full border-b transition-colors backdrop-blur-sm ${
-        isAuthPage
-          ? 'border-[#E1E6E1] bg-[#F7F8F5]/90 text-[#17211D]'
-          : 'border-neutral-800 bg-neutral-950/95 text-neutral-100'
-      }`}
-    >
+    <header className="sticky top-0 z-40 w-full border-b border-[#E2E8E4] bg-[#F6F8F7]/95 backdrop-blur-md text-[#141C17] transition-colors">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between">
         {/* Logo and Brand */}
         <div
@@ -43,19 +30,11 @@ export const Header: React.FC<HeaderProps> = ({
             className="h-10 w-10 object-contain"
           />
           <div>
-            <span
-              className={`font-bold text-lg sm:text-xl tracking-tight ${
-                isAuthPage ? 'text-[#17211D]' : 'text-neutral-100'
-              }`}
-            >
+            <span className="font-bold text-lg sm:text-xl tracking-tight text-[#141C17]">
               BucksBunny
             </span>
-            <p
-              className={`text-xs ${
-                isAuthPage ? 'text-[#66716B]' : 'text-neutral-400'
-              }`}
-            >
-              Personal finance
+            <p className="text-xs text-[#556159]">
+              Your money companion
             </p>
           </div>
         </div>
@@ -73,12 +52,12 @@ export const Header: React.FC<HeaderProps> = ({
                     onNavigate('add-expense');
                   }
                 }}
-                className="px-3.5 py-2 text-sm font-semibold rounded-md transition-colors cursor-pointer bg-[#064E3B] text-white hover:bg-[#04392B] shadow-xs flex items-center gap-1.5"
+                className="px-4 py-2 text-sm font-semibold rounded-xl transition-colors cursor-pointer bg-[#1B6E4A] text-white hover:bg-[#145639] shadow-xs flex items-center gap-1.5"
               >
                 + Add Expense
               </button>
 
-              <span className="hidden sm:inline-block text-xs font-medium text-[#66716B] px-2.5 py-1 bg-[#EEF2ED] rounded border border-[#E1E6E1]">
+              <span className="hidden sm:inline-block text-xs font-medium text-[#556159] px-3 py-1.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8E4]">
                 {currentUser.username || currentUser.email}
               </span>
 
@@ -86,7 +65,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={onSignOut}
-                  className="px-3 py-2 text-sm font-medium text-[#66716B] hover:text-[#C24141] hover:bg-neutral-200/60 rounded-md transition-colors cursor-pointer"
+                  className="px-3.5 py-2 text-sm font-medium text-[#556159] hover:text-[#C24141] hover:bg-[#FEF2F2] rounded-xl transition-colors cursor-pointer"
                 >
                   Sign Out
                 </button>
@@ -97,14 +76,10 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate && onNavigate('signin')}
-                className={`px-3.5 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 text-sm font-medium rounded-xl transition-colors cursor-pointer ${
                   currentPage === 'signin'
-                    ? isAuthPage
-                      ? 'bg-[#E1E6E1] text-[#17211D] font-semibold'
-                      : 'bg-neutral-800 text-neutral-100'
-                    : isAuthPage
-                    ? 'text-[#66716B] hover:text-[#17211D] hover:bg-neutral-200/60'
-                    : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900'
+                    ? 'bg-[#18231E] text-white font-semibold shadow-xs'
+                    : 'text-[#556159] hover:text-[#141C17] hover:bg-[#EFF3F1]'
                 }`}
               >
                 Sign In
@@ -113,10 +88,10 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate && onNavigate('signup')}
-                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
+                className={`px-4 py-2 text-sm font-semibold rounded-xl transition-colors cursor-pointer ${
                   currentPage === 'signup'
-                    ? 'bg-[#043629] text-white shadow-xs'
-                    : 'bg-[#064E3B] text-white hover:bg-[#043629]'
+                    ? 'bg-[#18231E] text-white shadow-xs'
+                    : 'bg-[#1B6E4A] text-white hover:bg-[#145639] shadow-xs'
                 }`}
               >
                 Sign Up

@@ -61,14 +61,14 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
 
   if (loading && !data) {
     return (
-      <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-4 animate-pulse">
+      <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs space-y-4 animate-pulse">
         <div className="flex items-center justify-between">
-          <div className="w-36 h-4 bg-[#E2E8F0] rounded" />
-          <div className="w-24 h-4 bg-[#E2E8F0] rounded" />
+          <div className="w-36 h-4 bg-[#EFF3F1] rounded" />
+          <div className="w-24 h-4 bg-[#EFF3F1] rounded" />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-20 bg-[#F8FAF9] rounded-lg border border-[#E2E8F0]" />
+            <div key={i} className="h-20 bg-[#F8FAFC] rounded-xl border border-[#E2E8E4]" />
           ))}
         </div>
       </div>
@@ -84,200 +84,253 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
   }
 
   return (
-    <div className="bg-white border border-[#CBD5E1] rounded-xl p-5 shadow-xs space-y-4 hover:border-[#94A3B8] transition-colors">
-      {/* Section Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-[#064E3B]" />
-          <h3 className="text-sm font-bold text-[#111827] uppercase tracking-wider">
-            Spending Insights
-          </h3>
-          <span className="text-[11px] font-semibold text-[#064E3B] bg-[#ECFDF5] px-2 py-0.5 rounded border border-[#A7F3D0]">
-            {data.periodLabel}
-          </span>
-        </div>
-
-        {onNavigateToTab && (
-          <button
-            type="button"
-            onClick={() => onNavigateToTab('insights')}
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#064E3B] hover:text-[#04392B] transition-colors cursor-pointer group"
-          >
-            <span>View all insights</span>
-            <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-          </button>
-        )}
-      </div>
-
-      {/* A. Quick Financial Indicators Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {/* Indicator 1: Spending This Month */}
-        <div className="p-3 bg-[#F8FAF9] border border-[#E2E8F0] rounded-lg flex flex-col justify-between">
-          <span className="text-[11px] font-bold text-[#4B5563] uppercase tracking-wider">
-            Spending This Month
-          </span>
-          <div className="my-1">
-            <span className="text-lg font-bold font-mono text-[#111827]">
-              {formatRupees(data.spendingThisMonthInRupees)}
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px]">
-            {data.comparison.percentageChange !== null ? (
-              <span
-                className={`inline-flex items-center gap-0.5 font-bold ${
-                  data.comparison.direction === 'increased'
-                    ? 'text-[#DC2626]'
-                    : data.comparison.direction === 'decreased'
-                    ? 'text-[#059669]'
-                    : 'text-[#6B7280]'
-                }`}
-              >
-                {data.comparison.direction === 'increased' ? (
-                  <TrendingUp className="w-3 h-3" />
-                ) : data.comparison.direction === 'decreased' ? (
-                  <TrendingDown className="w-3 h-3" />
-                ) : (
-                  <Minus className="w-3 h-3" />
-                )}
-                {data.comparison.percentageChange > 0 ? '+' : ''}
-                {data.comparison.percentageChange}%
-              </span>
-            ) : (
-              <span className="text-[#6B7280] italic">First cycle</span>
-            )}
-            <span className="text-[#6B7280]">vs last month</span>
-          </div>
-        </div>
-
-        {/* Indicator 2: Cash Paid at Checkout */}
-        <div className="p-3 bg-[#F8FAF9] border border-[#E2E8F0] rounded-lg flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[#4B5563]">
-            <span className="text-[11px] font-bold uppercase tracking-wider">
-              Cash Paid
-            </span>
-            <Wallet className="w-3.5 h-3.5 text-[#9CA3AF]" />
-          </div>
-          <div className="my-1">
-            <span className="text-lg font-bold font-mono text-[#111827]">
-              {formatRupees(data.cashPaidThisMonthInRupees)}
-            </span>
-          </div>
-          <span className="text-[11px] text-[#6B7280]">
-            Out-of-pocket volume
-          </span>
-        </div>
-
-        {/* Indicator 3: Top Spending Category */}
-        <div className="p-3 bg-[#F8FAF9] border border-[#E2E8F0] rounded-lg flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[#4B5563]">
-            <span className="text-[11px] font-bold uppercase tracking-wider">
-              Top Category
-            </span>
-            <Tag className="w-3.5 h-3.5 text-[#9CA3AF]" />
-          </div>
-          <div className="my-1">
-            <span className="text-sm font-bold text-[#111827] truncate block">
-              {data.topCategory ? data.topCategory.category : 'None'}
-            </span>
-          </div>
-          <div className="text-[11px] text-[#6B7280] flex items-center justify-between">
-            {data.topCategory ? (
-              <>
-                <span className="font-mono text-[#111827] font-semibold">
-                  {formatShortRupees(data.topCategory.amountInRupees)}
-                </span>
-                <span className="font-bold text-[#059669]">
-                  {data.topCategory.percentage}% of total
-                </span>
-              </>
-            ) : (
-              <span>No categories logged</span>
-            )}
-          </div>
-        </div>
-
-        {/* Indicator 4: Budget Status */}
-        <div className="p-3 bg-[#F8FAF9] border border-[#E2E8F0] rounded-lg flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[#4B5563]">
-            <span className="text-[11px] font-bold uppercase tracking-wider">
-              Budget Target
-            </span>
-            <PieChart className="w-3.5 h-3.5 text-[#9CA3AF]" />
-          </div>
-          {data.budget && data.budget.isConfigured && data.budget.limitInRupees ? (
-            <>
-              <div className="my-1">
-                <span
-                  className={`text-lg font-bold font-mono ${
-                    data.budget.status === 'exceeded'
-                      ? 'text-[#DC2626]'
-                      : data.budget.status === 'warning'
-                      ? 'text-[#D97706]'
-                      : 'text-[#059669]'
-                  }`}
-                >
-                  {data.budget.percentageConsumed}%
-                </span>
-                <span className="text-xs text-[#6B7280] ml-1">consumed</span>
-              </div>
-              <span className="text-[11px] text-[#4B5563] truncate">
-                {data.budget.status === 'exceeded'
-                  ? `Exceeded by ${formatShortRupees(Math.abs(data.budget.remainingInRupees || 0))}`
-                  : `${formatShortRupees(data.budget.remainingInRupees || 0)} remaining`}
-              </span>
-            </>
-          ) : (
-            <>
-              <div className="my-1">
-                <span className="text-xs text-[#6B7280] italic">
-                  Not configured
+    <div className="space-y-4">
+      {/* 2-Column Row: Left Indicators Card + Right Bunny's Take Featured Card (Matches UXpilot screenshot) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Left: Quick Financial Indicators Card (7 cols) */}
+        <div className="lg:col-span-7 bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#CBD5D0] transition-colors">
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#1B6E4A]" />
+                <h3 className="text-sm font-bold text-[#141C17] uppercase tracking-wider">
+                  Spending Indicators
+                </h3>
+                <span className="text-[11px] font-semibold text-[#1B6E4A] bg-[#EAF7EE] px-2 py-0.5 rounded-lg border border-[#CDEED6]">
+                  {data.periodLabel}
                 </span>
               </div>
-              {onNavigateToTab ? (
+
+              {onNavigateToTab && (
                 <button
                   type="button"
                   onClick={() => onNavigateToTab('insights')}
-                  className="text-[11px] font-semibold text-[#064E3B] hover:underline text-left cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1B6E4A] hover:text-[#145639] transition-colors cursor-pointer group"
                 >
-                  Configure monthly limit →
+                  <span>Full insights</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                 </button>
-              ) : (
-                <span className="text-[11px] text-[#9CA3AF]">Optional target</span>
               )}
-            </>
+            </div>
+
+            {/* 4 Quick Indicators */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Indicator 1: Spending This Month */}
+              <div className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex flex-col justify-between">
+                <span className="text-[10px] font-bold text-[#7A867E] uppercase tracking-wider">
+                  Spending This Cycle
+                </span>
+                <div className="my-1.5">
+                  <span className="text-lg font-bold font-mono text-[#141C17]">
+                    {formatRupees(data.spendingThisMonthInRupees)}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 text-[11px]">
+                  {data.comparison.percentageChange !== null ? (
+                    <span
+                      className={`inline-flex items-center gap-0.5 font-bold ${
+                        data.comparison.direction === 'increased'
+                          ? 'text-[#DC2626]'
+                          : data.comparison.direction === 'decreased'
+                          ? 'text-[#1B6E4A]'
+                          : 'text-[#7A867E]'
+                      }`}
+                    >
+                      {data.comparison.direction === 'increased' ? (
+                        <TrendingUp className="w-3 h-3" />
+                      ) : data.comparison.direction === 'decreased' ? (
+                        <TrendingDown className="w-3 h-3" />
+                      ) : (
+                        <Minus className="w-3 h-3" />
+                      )}
+                      {data.comparison.percentageChange > 0 ? '+' : ''}
+                      {data.comparison.percentageChange}%
+                    </span>
+                  ) : (
+                    <span className="text-[#7A867E] italic">First cycle</span>
+                  )}
+                  <span className="text-[#7A867E]">vs last cycle</span>
+                </div>
+              </div>
+
+              {/* Indicator 2: Cash Paid at Checkout */}
+              <div className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex flex-col justify-between">
+                <div className="flex items-center justify-between text-[#7A867E]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider">
+                    Out-Of-Pocket Paid
+                  </span>
+                  <Wallet className="w-3.5 h-3.5 text-[#8C9890]" />
+                </div>
+                <div className="my-1.5">
+                  <span className="text-lg font-bold font-mono text-[#141C17]">
+                    {formatRupees(data.cashPaidThisMonthInRupees)}
+                  </span>
+                </div>
+                <span className="text-[11px] text-[#7A867E]">
+                  Upfront cash paid by you
+                </span>
+              </div>
+
+              {/* Indicator 3: Top Spending Category */}
+              <div className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex flex-col justify-between">
+                <div className="flex items-center justify-between text-[#7A867E]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider">
+                    Top Category
+                  </span>
+                  <Tag className="w-3.5 h-3.5 text-[#8C9890]" />
+                </div>
+                <div className="my-1.5">
+                  <span className="text-sm font-bold text-[#141C17] truncate block">
+                    {data.topCategory ? data.topCategory.category : 'None'}
+                  </span>
+                </div>
+                <div className="text-[11px] text-[#7A867E] flex items-center justify-between">
+                  {data.topCategory ? (
+                    <>
+                      <span className="font-mono text-[#141C17] font-semibold">
+                        {formatShortRupees(data.topCategory.amountInRupees)}
+                      </span>
+                      <span className="font-bold text-[#1B6E4A]">
+                        {data.topCategory.percentage}% of total
+                      </span>
+                    </>
+                  ) : (
+                    <span>No categories logged</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Indicator 4: Budget Status */}
+              <div className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex flex-col justify-between">
+                <div className="flex items-center justify-between text-[#7A867E]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider">
+                    Budget Target
+                  </span>
+                  <PieChart className="w-3.5 h-3.5 text-[#8C9890]" />
+                </div>
+                {data.budget && data.budget.isConfigured && data.budget.limitInRupees ? (
+                  <>
+                    <div className="my-1.5">
+                      <span
+                        className={`text-lg font-bold font-mono ${
+                          data.budget.status === 'exceeded'
+                            ? 'text-[#DC2626]'
+                            : data.budget.status === 'warning'
+                            ? 'text-[#D97706]'
+                            : 'text-[#1B6E4A]'
+                        }`}
+                      >
+                        {data.budget.percentageConsumed}%
+                      </span>
+                      <span className="text-xs text-[#7A867E] ml-1">consumed</span>
+                    </div>
+                    <span className="text-[11px] text-[#556159] truncate">
+                      {data.budget.status === 'exceeded'
+                        ? `Exceeded by ${formatShortRupees(Math.abs(data.budget.remainingInRupees || 0))}`
+                        : `${formatShortRupees(data.budget.remainingInRupees || 0)} remaining`}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <div className="my-1.5">
+                      <span className="text-xs text-[#7A867E] italic">
+                        Not configured
+                      </span>
+                    </div>
+                    {onNavigateToTab ? (
+                      <button
+                        type="button"
+                        onClick={() => onNavigateToTab('insights')}
+                        className="text-[11px] font-semibold text-[#1B6E4A] hover:underline text-left cursor-pointer"
+                      >
+                        Set monthly limit →
+                      </button>
+                    ) : (
+                      <span className="text-[11px] text-[#8C9890]">Optional target</span>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: "Bunny's Take" Dark Card (5 cols, matches UXpilot reference) */}
+        <div className="lg:col-span-5 bg-[#15241C] text-white rounded-2xl p-5 shadow-xs flex flex-col justify-between border border-[#23352A] relative overflow-hidden">
+          {/* Subtle background glow */}
+          <div className="w-36 h-36 rounded-full bg-[#1F3D2E] opacity-50 absolute -top-10 -right-10 pointer-events-none" />
+
+          <div className="relative z-10 space-y-3.5">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#5B46A3] text-white flex items-center justify-center shadow-xs">
+                  <Sparkles className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-sm text-white tracking-tight">
+                    Bunny's Take on {data.periodLabel}
+                  </h3>
+                  <p className="text-[11px] text-[#8B9D93]">Calculated from your verified ledger</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Insight Bullet Blocks (from real backend actionable insights) */}
+            <div className="space-y-2.5">
+              {data.actionableInsights.length > 0 ? (
+                data.actionableInsights.slice(0, 3).map((item, idx) => (
+                  <div
+                    key={item.id || idx}
+                    className="p-3 rounded-xl bg-[#1D2E24] border border-[#2B4234] space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg ${
+                          idx === 0
+                            ? 'bg-[#FEF2F2] text-[#C24141]'
+                            : idx === 1
+                            ? 'bg-[#EAF7EE] text-[#1B6E4A]'
+                            : 'bg-[#FFFBEB] text-[#B87A00]'
+                        }`}
+                      >
+                        {item.badgeText || (idx === 0 ? 'HEADS UP' : idx === 1 ? 'NICE WORK' : 'NOTE')}
+                      </span>
+                      <span className="text-xs font-bold text-white truncate">
+                        {item.title}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#A6B7AE] leading-relaxed line-clamp-2">
+                      {item.text}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <div className="p-3.5 rounded-xl bg-[#1D2E24] border border-[#2B4234] text-xs text-[#8B9D93]">
+                  Keep recording expenses to generate tailored spending trends and budget observations.
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Footer action */}
+          {onNavigateToTab && (
+            <div className="pt-3 border-t border-[#23352A] mt-3 relative z-10 flex items-center justify-between text-xs">
+              <span className="text-[11px] text-[#8B9D93]">
+                {data.actionableInsights.length} actionable {data.actionableInsights.length === 1 ? 'observation' : 'observations'}
+              </span>
+              <button
+                type="button"
+                onClick={() => onNavigateToTab('insights')}
+                className="font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 cursor-pointer"
+              >
+                <span>Full analysis</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           )}
         </div>
       </div>
-
-      {/* B. Actionable Insight Cards (at most 2) */}
-      {data.actionableInsights.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-[#F1F5F9]">
-          {data.actionableInsights.map((card) => (
-            <div
-              key={card.id}
-              onClick={() => onNavigateToTab && onNavigateToTab('insights')}
-              className="p-3 rounded-lg border border-[#E2E8F0] bg-[#FAFDFB] hover:border-[#A7F3D0] hover:bg-[#F0FDF4] transition-all cursor-pointer flex items-start gap-3 group"
-            >
-              <div className="w-7 h-7 rounded-md bg-[#E8F5ED] text-[#064E3B] flex items-center justify-center shrink-0 mt-0.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#064E3B]" />
-              </div>
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-xs font-bold text-[#111827] truncate group-hover:text-[#064E3B] transition-colors">
-                    {card.title}
-                  </h4>
-                  <span className="text-[10px] font-semibold text-[#064E3B] bg-[#ECFDF5] px-1.5 py-0.5 rounded border border-[#A7F3D0] shrink-0">
-                    {card.badgeText}
-                  </span>
-                </div>
-                <p className="text-[11px] text-[#4B5563] leading-relaxed line-clamp-2">
-                  {card.text}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 };

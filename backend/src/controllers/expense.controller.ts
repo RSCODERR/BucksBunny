@@ -14,6 +14,8 @@ import { Repayment } from '../models/Repayment';
 import { AppError } from '../errors/AppError';
 import { notificationService } from '../services/notification.service';
 import { invalidateUserAiInsights } from '../services/ai.service';
+import { invalidateUserBudgetCache } from '../services/budgetAi.service';
+import { evaluateAndDispatchBudgetAlerts } from '../services/budgetAlert.service';
 
 function escapeRegex(text: string): string {
   return text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
@@ -532,8 +534,12 @@ export const createExpense = async (req: Request, res: Response, next: NextFunct
       await netMutualDebts(req.user.id);
     }
 
-    // Invalidate cached AI insights so fresh summaries reflect newly added expense
+    // Invalidate cached AI insights & budget advice so fresh summaries reflect newly added expense
     invalidateUserAiInsights(req.user.id);
+    invalidateUserBudgetCache(req.user.id);
+
+    // Evaluate monthly budget thresholds and dispatch alerts if crossed
+    await evaluateAndDispatchBudgetAlerts(req.user.id, newExpense.date);
 
     // Notify eligible friend participants about the shared expense
     await notificationService.notifyExpenseCreated(newExpense, req.user.id);
@@ -808,6 +814,8 @@ export const updateExpense = async (req: Request, res: Response, next: NextFunct
     if (!existingExpense) {
       throw new AppError('Expense record not found or unauthorized.', 404);
     }
+
+    const previousDate = new Date(existingExpense.date);
 
     const previousParticipants = existingExpense.splitDetails?.participants
       ? existingExpense.splitDetails.participants.map((p) => ({ name: p.name, shareInPaise: p.shareInPaise }))
@@ -1448,8 +1456,18 @@ export const updateExpense = async (req: Request, res: Response, next: NextFunct
 
     await existingExpense.save();
 
-    // Invalidate cached AI insights so fresh summaries reflect the edit
+    // Invalidate cached AI insights & budget advice so fresh summaries reflect the edit
     invalidateUserAiInsights(req.user.id);
+    invalidateUserBudgetCache(req.user.id);
+
+    // Evaluate budget thresholds for both previous and updated month if date moved
+    await evaluateAndDispatchBudgetAlerts(req.user.id, existingExpense.date);
+    if (
+      previousDate.getFullYear() !== existingExpense.date.getFullYear() ||
+      previousDate.getMonth() !== existingExpense.date.getMonth()
+    ) {
+      await evaluateAndDispatchBudgetAlerts(req.user.id, previousDate);
+    }
 
     // Notify affected friend participants about share or expense updates
     await notificationService.notifyExpenseUpdated(existingExpense, req.user.id, previousParticipants);
@@ -2059,8 +2077,12 @@ export const deleteExpense = async (req: Request, res: Response, next: NextFunct
       // Re-net debts after deletion
       await netMutualDebts(req.user.id);
 
-      // Invalidate cached AI insights so fresh summaries reflect the deletion
+      // Invalidate cached AI insights & budget advice so fresh summaries reflect the deletion
       invalidateUserAiInsights(req.user.id);
+      invalidateUserBudgetCache(req.user.id);
+
+      // Re-evaluate budget alert state silently after expense removal
+      await evaluateAndDispatchBudgetAlerts(req.user.id, deletedExpense.date);
 
       // Notify previously eligible friend participants that shared expense was removed
       await notificationService.notifyExpenseDeleted(deletedExpense, req.user.id);
