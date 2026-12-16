@@ -112,7 +112,7 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
               <h3 id="send-request-title" className="text-sm font-bold text-[#141C17]">
                 Send Friend Request
               </h3>
-              <p className="text-[11px] text-[#556159]">
+              <p className="text-xs text-[#556159]">
                 Search registered BucksBunny users by username
               </p>
             </div>
@@ -147,7 +147,7 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
               <Loader2 className="w-4 h-4 animate-spin text-[#1B6E4A] absolute right-3.5 top-1/2 -translate-y-1/2" />
             )}
           </div>
-          <p className="text-[11px] text-[#556159]">
+          <p className="text-xs text-[#556159]">
             Enter at least 2 characters to search for registered accounts.
           </p>
         </div>
@@ -169,7 +169,7 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
             </div>
           ) : results.length > 0 ? (
             <div className="space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#556159]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#556159]">
                 Matching Accounts ({results.length})
               </span>
               {results.map((user) => {
@@ -177,7 +177,7 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
                 return (
                   <div
                     key={user.id}
-                    className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex items-center justify-between gap-3 hover:border-[#D1C9BD] transition-colors"
+                    className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex items-center justify-between gap-3 hover:border-[#CBD5D0] transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-xl bg-[#EAF7EE] border border-[#CDEED6] flex items-center justify-center text-xs font-bold text-[#1B6E4A]">
@@ -187,7 +187,7 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
                         <div className="text-sm font-bold text-[#141C17]">
                           {user.name || user.username}
                         </div>
-                        <div className="text-[11px] text-[#556159]">
+                        <div className="text-xs text-[#556159]">
                           @{user.username}
                         </div>
                       </div>
@@ -198,8 +198,8 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
                         <span>Already Friends</span>
                       </span>
                     ) : user.isPendingOutgoing ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FFFBEB] text-[#B86200] text-xs font-semibold rounded-lg border border-[#FAD9B5]">
-                        <Clock className="w-3.5 h-3.5 text-[#B86200]" />
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FFFBEB] text-[#B45309] text-xs font-semibold rounded-lg border border-[#FDE68A]">
+                        <Clock className="w-3.5 h-3.5 text-[#B45309]" />
                         <span>Request Sent</span>
                       </span>
                     ) : user.isPendingIncoming ? (
@@ -234,7 +234,7 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
           ) : hasSearched ? (
             <div className="py-8 text-center space-y-1 text-[#556159]">
               <p className="text-xs font-semibold text-[#141C17]">No registered users found</p>
-              <p className="text-[11px]">
+              <p className="text-xs">
                 No verified accounts matched your search for "{query}".
               </p>
             </div>
@@ -243,7 +243,7 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
               <p className="text-xs font-medium text-[#141C17]">
                 Connect with friends on BucksBunny
               </p>
-              <p className="text-[11px] max-w-xs mx-auto">
+              <p className="text-xs max-w-xs mx-auto">
                 Once a friend accepts your request, they will appear in your friends list and can be included in shared expenses.
               </p>
             </div>

@@ -8,7 +8,6 @@ import {
   Filter,
   Loader2,
   AlertCircle,
-  Plus,
   Smartphone,
   CreditCard,
   History,
@@ -25,12 +24,11 @@ import {
 import { RecordRepaymentModal } from '../components/debts/RecordRepaymentModal';
 
 interface DebtsAndDuesProps {
-  onOpenAddExpense: () => void;
+  onOpenAddExpense?: () => void;
   refreshTrigger?: number;
 }
 
 export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
-  onOpenAddExpense,
   refreshTrigger,
 }) => {
   const [debts, setDebts] = useState<DebtItem[]>([]);
@@ -181,25 +179,16 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6 text-[#141C17]">
-      {/* Page Title & Add Action */}
+      {/* Page Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#E2E8E4]">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#141C17] tracking-tight">
             Debts & Dues
           </h1>
-          <p className="text-xs sm:text-sm font-medium text-[#7A867E] mt-0.5">
+          <p className="text-sm font-medium text-[#7A867E] mt-0.5">
             Settlement ledgers, repayments, and mutual balance tracking.
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={onOpenAddExpense}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer shadow-xs self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>Add expense</span>
-        </button>
       </div>
 
       {/* Toast Notification */}
@@ -238,7 +227,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
               +₹{totalOwedToMe.toFixed(2)}
             </span>
             <div className="sm:mt-1">
-              <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4] px-2.5 py-0.5 rounded-lg whitespace-nowrap">
+              <span className="inline-block text-xs font-bold uppercase tracking-wider bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4] px-2.5 py-0.5 rounded-lg whitespace-nowrap">
                 {owedToMe.length} {owedToMe.length === 1 ? 'BALANCE' : 'BALANCES'}
               </span>
             </div>
@@ -263,7 +252,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
               -₹{totalIOwe.toFixed(2)}
             </span>
             <div className="sm:mt-1">
-              <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4] px-2.5 py-0.5 rounded-lg whitespace-nowrap">
+              <span className="inline-block text-xs font-bold uppercase tracking-wider bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4] px-2.5 py-0.5 rounded-lg whitespace-nowrap">
                 {iOwe.length} {iOwe.length === 1 ? 'BALANCE' : 'BALANCES'}
               </span>
             </div>
@@ -330,11 +319,11 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                             {debt.debtorName}
                           </h4>
                           {isPartiallyRepaid ? (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
+                            <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
                               Partially Repaid
                             </span>
                           ) : (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[#FFFBEB] text-[#B87A00] border border-[#FCE6BE]">
+                            <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-[#FFFBEB] text-[#B87A00] border border-[#FCE6BE]">
                               Unsettled
                             </span>
                           )}
@@ -346,7 +335,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A867E] block whitespace-nowrap">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#7A867E] block whitespace-nowrap">
                         REMAINING DUE
                       </span>
                       <span className="text-base sm:text-lg font-mono font-extrabold text-[#1B6E4A] whitespace-nowrap">
@@ -365,7 +354,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                   {/* Progress Bar for Partial Repayment */}
                   {isPartiallyRepaid && (
                     <div className="space-y-1.5 pt-1">
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-[#7A867E]">
+                      <div className="flex items-center justify-between text-xs font-semibold text-[#7A867E]">
                         <span>Repaid: ₹{paidAmt.toFixed(2)} ({percentageRepaid}%)</span>
                         <span>Total Split: ₹{initialAmt.toFixed(2)}</span>
                       </div>
@@ -465,7 +454,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                           <h4 className="text-sm font-bold text-[#141C17] truncate">
                             {debt.creditorName}
                           </h4>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[#FEF2F2] text-[#C24141] border border-[#FECACA]">
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-[#FEF2F2] text-[#C24141] border border-[#FECACA]">
                             Unsettled
                           </span>
                         </div>
@@ -476,7 +465,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A867E] block whitespace-nowrap">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#7A867E] block whitespace-nowrap">
                         YOU PAY
                       </span>
                       <span className="text-base sm:text-lg font-mono font-extrabold text-[#C24141] whitespace-nowrap">
@@ -550,7 +539,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
 
         {/* Filter bar */}
         {(showFilterBar || filterQuery) && (
-          <div className="p-3 bg-[#F8FAFC] border-b border-[#EDF1EF] flex items-center justify-between gap-3">
+          <div className="p-3 bg-[#F8FAFC] border-b border-[#EDF1EF] flex flex-wrap items-center justify-between gap-2.5">
             <input
               type="text"
               value={filterQuery}
@@ -584,7 +573,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
           <div className="overflow-x-auto no-scrollbar">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E8E4] bg-[#F8FAFC] text-[11px] font-bold text-[#7A867E] uppercase tracking-wider">
+                <tr className="border-b border-[#E2E8E4] bg-[#F8FAFC] text-xs font-bold text-[#7A867E] uppercase tracking-wider">
                   <th className="py-3 px-4 whitespace-nowrap">Date</th>
                   <th className="py-3 px-4 whitespace-nowrap">Counterparty</th>
                   <th className="py-3 px-4 whitespace-nowrap">Channel</th>
@@ -610,18 +599,18 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                       <td className="py-3 px-4 font-bold text-[#141C17] whitespace-nowrap">
                         {r.counterpartyName}
                         {!r.isReceivable && (
-                          <span className="text-[10px] text-[#7A867E] font-normal ml-1">
+                          <span className="text-xs text-[#7A867E] font-normal ml-1">
                             (Paid by You)
                           </span>
                         )}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4]">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4]">
                           {getChannelIcon(r.channel)}
                           <span>{r.channel}</span>
                         </span>
                       </td>
-                      <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-[#556159]">
+                      <td className="py-3 px-4 whitespace-nowrap font-mono text-xs text-[#556159]">
                         Balance: ₹{r.previousBalanceInRupees.toFixed(2)} →{' '}
                         {r.newBalanceInRupees === 0 ? (
                           <span className="text-[#1B6E4A] font-bold">₹0.00 (Settled)</span>

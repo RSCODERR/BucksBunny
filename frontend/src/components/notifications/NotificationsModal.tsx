@@ -162,7 +162,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
               Unread ({unreadCount})
             </button>
           </div>
-          <span className="text-[11px] text-[#556159]">Auto-clears after 24h</span>
+          <span className="text-xs text-[#556159]">Auto-clears after 24h</span>
         </div>
 
         {/* Feed List */}
@@ -201,7 +201,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                     <h4 className="text-xs sm:text-sm font-bold text-[#141C17] truncate">
                       {notif.title}
                     </h4>
-                    <span className="text-[11px] text-[#8A958E] whitespace-nowrap flex items-center gap-1 shrink-0">
+                    <span className="text-xs text-[#8A958E] whitespace-nowrap flex items-center gap-1 shrink-0">
                       <Clock className="w-3 h-3" />
                       {formatRelativeTime(notif.createdAt)}
                     </span>
@@ -215,7 +215,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                     {!notif.isRead && (
                       <span className="inline-block w-2 h-2 rounded-full bg-[#1B6E4A]" />
                     )}
-                    <span className="text-[11px] font-semibold text-[#1B6E4A] flex items-center gap-0.5 hover:underline">
+                    <span className="text-xs font-semibold text-[#1B6E4A] flex items-center gap-0.5 hover:underline">
                       <span>View details</span>
                       <ChevronRight className="w-3 h-3" />
                     </span>

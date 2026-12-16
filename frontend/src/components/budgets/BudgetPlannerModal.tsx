@@ -672,7 +672,7 @@ export const BudgetPlannerModal: React.FC<BudgetPlannerModalProps> = ({
                             <span className="font-mono text-[#556159]">
                               ~{formatRupees(cand.estimatedAmountInRupees)}
                             </span>
-                            <span className="text-[10px] text-[#7A867E]">
+                            <span className="text-xs text-[#7A867E]">
                               ({cand.occurrenceMonthsCount}m)
                             </span>
                             {included ? (
@@ -699,7 +699,7 @@ export const BudgetPlannerModal: React.FC<BudgetPlannerModalProps> = ({
                           <span className="font-semibold text-[#141C17] block truncate">
                             {fx.label}
                           </span>
-                          <span className="text-[11px] text-[#556159]">{fx.category}</span>
+                          <span className="text-xs text-[#556159]">{fx.category}</span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <span className="font-mono font-bold text-[#141C17]">
@@ -849,7 +849,7 @@ export const BudgetPlannerModal: React.FC<BudgetPlannerModalProps> = ({
                       </span>
                     </div>
                     <span
-                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-lg ${
+                      className={`text-xs font-semibold px-2 py-0.5 rounded-lg ${
                         recommendedSnapshot.isStarterSuggestion
                           ? 'bg-white text-[#C26118] border border-[#FDE68A]'
                           : 'bg-[#1F3D2E] text-[#CDEED6]'
@@ -866,7 +866,7 @@ export const BudgetPlannerModal: React.FC<BudgetPlannerModalProps> = ({
                     {recommendedSnapshot.overallExplanation}
                   </p>
                   {recommendedSnapshot.rateLimited && (
-                    <p className="text-[11px] text-[#FCD34D]">
+                    <p className="text-xs text-[#FCD34D]">
                       AI request rate limit reached briefly; generated using deterministic historical weighting.
                     </p>
                   )}
@@ -1008,15 +1008,15 @@ export const BudgetPlannerModal: React.FC<BudgetPlannerModalProps> = ({
                       <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-sm font-bold text-[#141C17]">{row.category}</span>
-                          <span className="text-[11px] font-mono text-[#556159] bg-[#F8FAFC] border border-[#E2E8E4] px-2 py-0.5 rounded-md">
+                          <span className="text-xs font-mono text-[#556159] bg-[#F8FAFC] border border-[#E2E8E4] px-2 py-0.5 rounded-md">
                             {pct}%
                           </span>
                           {row.historicalAverageInRupees > 0 ? (
-                            <span className="text-[11px] text-[#556159]">
+                            <span className="text-xs text-[#556159]">
                               Avg: {formatRupees(row.historicalAverageInRupees)}/mo
                             </span>
                           ) : (
-                            <span className="text-[11px] text-[#8C9890]">No prior history</span>
+                            <span className="text-xs text-[#8C9890]">No prior history</span>
                           )}
                         </div>
                         {row.rationale && (
@@ -1028,7 +1028,7 @@ export const BudgetPlannerModal: React.FC<BudgetPlannerModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleNudgeCategory(row.category, -500)}
-                          className="px-2 py-1.5 text-[11px] font-semibold bg-[#F8FAFC] hover:bg-[#EFF3F1] border border-[#E2E8E4] rounded-lg text-[#556159] cursor-pointer"
+                          className="px-2 py-1.5 text-xs font-semibold bg-[#F8FAFC] hover:bg-[#EFF3F1] border border-[#E2E8E4] rounded-lg text-[#556159] cursor-pointer"
                           title="Decrease by ₹500"
                         >
                           -500
@@ -1054,7 +1054,7 @@ export const BudgetPlannerModal: React.FC<BudgetPlannerModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleNudgeCategory(row.category, 500)}
-                          className="px-2 py-1.5 text-[11px] font-semibold bg-[#F8FAFC] hover:bg-[#EFF3F1] border border-[#E2E8E4] rounded-lg text-[#556159] cursor-pointer"
+                          className="px-2 py-1.5 text-xs font-semibold bg-[#F8FAFC] hover:bg-[#EFF3F1] border border-[#E2E8E4] rounded-lg text-[#556159] cursor-pointer"
                           title="Increase by ₹500"
                         >
                           +500

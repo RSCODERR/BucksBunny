@@ -154,7 +154,7 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
               {debt.isReceivable ? 'Record Received Payment' : 'Record Outgoing Settlement'}
             </h3>
             <span
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-lg uppercase tracking-wider ${
+              className={`text-xs font-bold px-2 py-0.5 rounded-lg uppercase tracking-wider ${
                 debt.isReceivable
                   ? 'bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]'
                   : 'bg-[#FEF2F2] text-[#C24141] border border-[#FECACA]'
@@ -198,18 +198,18 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
                 )}
               </div>
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A867E] block">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#7A867E] block">
                   Counterparty
                 </span>
                 <p className="text-sm font-bold text-[#141C17]">{calculation.counterparty}</p>
-                <p className="text-[11px] text-[#556159]">
+                <p className="text-xs text-[#556159]">
                   {debt.isReceivable ? 'Owes you money' : 'You owe this person'}
                 </p>
               </div>
             </div>
 
             <div className="text-right">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A867E] block">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#7A867E] block">
                 Current Due
               </span>
               <p
@@ -343,7 +343,7 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
               <span>Projected Balance After Settlement:</span>
             </div>
             <p className="font-semibold text-[13px]">{calculation.finalTitle}</p>
-            <p className="text-[11px] opacity-90">{calculation.finalDescription}</p>
+            <p className="text-xs opacity-90">{calculation.finalDescription}</p>
           </div>
 
           {/* Action Buttons */}

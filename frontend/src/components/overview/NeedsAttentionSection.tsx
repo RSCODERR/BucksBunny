@@ -70,7 +70,7 @@ export const NeedsAttentionSection: React.FC<NeedsAttentionSectionProps> = ({
           <h3 className="text-xs sm:text-sm font-bold text-[#141C17] uppercase tracking-wider">
             Needs Your Attention
           </h3>
-          <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
+          <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
             {items.length} {items.length === 1 ? 'item' : 'items'}
           </span>
         </div>
@@ -106,10 +106,10 @@ export const NeedsAttentionSection: React.FC<NeedsAttentionSectionProps> = ({
                 <p className="text-xs font-bold text-[#141C17] truncate">
                   {item.title}
                 </p>
-                <p className="text-[11px] text-[#556159] mt-0.5 line-clamp-2">
+                <p className="text-xs text-[#556159] mt-0.5 line-clamp-2">
                   {item.message}
                 </p>
-                <div className="flex items-center gap-1 mt-1 text-[10px] text-[#8C9890]">
+                <div className="flex items-center gap-1 mt-1 text-xs text-[#8C9890]">
                   <Clock className="w-3 h-3" />
                   <span>{formatRelativeTime(item.date)}</span>
                 </div>
@@ -119,7 +119,7 @@ export const NeedsAttentionSection: React.FC<NeedsAttentionSectionProps> = ({
             <button
               type="button"
               onClick={() => handleAction(item)}
-              className="px-2.5 py-1.5 bg-white hover:bg-[#EFF3F1] border border-[#E2E8E4] text-[#1B6E4A] text-[11px] font-semibold rounded-lg shrink-0 transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
+              className="px-2.5 py-1.5 bg-white hover:bg-[#EFF3F1] border border-[#E2E8E4] text-[#1B6E4A] text-xs font-semibold rounded-lg shrink-0 transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
             >
               <span>{item.actionLabel}</span>
               <ArrowRight className="w-3 h-3" />

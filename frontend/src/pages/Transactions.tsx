@@ -288,19 +288,10 @@ export const Transactions: React.FC<TransactionsProps> = ({
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#141C17] tracking-tight">
             Transactions
           </h1>
-          <p className="text-xs sm:text-sm font-medium text-[#7A867E] mt-0.5">
+          <p className="text-sm font-medium text-[#7A867E] mt-0.5">
             Personal and shared spending ledger.
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={onOpenAddExpense}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors shadow-xs cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>Add expense</span>
-        </button>
       </div>
 
       {/* Top Filter and Search Bar Card (Warm cream background, clean controls) */}
@@ -341,7 +332,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
             <span>Filters</span>
             {activeFilterCount > 0 && (
               <span
-                className={`px-1.5 py-0.2 rounded-lg text-[10px] font-bold ${
+                className={`px-1.5 py-0.2 rounded-lg text-xs font-bold ${
                   isFiltersOpen || activeFilterCount > 0
                     ? 'bg-white text-[#18231E]'
                     : 'bg-[#1B6E4A] text-white'
@@ -363,7 +354,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
           <div className="pt-3 border-t border-[#EDF1EF] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Date Filter Dropdown */}
             <div className="relative">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#7A867E] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#7A867E] mb-1">
                 Timeframe
               </label>
               <div className="relative">
@@ -384,7 +375,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
 
             {/* Category Filter Dropdown */}
             <div className="relative">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#7A867E] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#7A867E] mb-1">
                 Category
               </label>
               <div className="relative">
@@ -412,7 +403,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
 
             {/* Type Filter Dropdown */}
             <div className="relative">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#7A867E] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#7A867E] mb-1">
                 Entry Type
               </label>
               <div className="relative">
@@ -432,7 +423,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
 
             {/* Sort & Clear container */}
             <div className="relative">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#7A867E] mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#7A867E] mb-1">
                 Sort & Reset
               </label>
               <div className="flex items-center gap-2">
@@ -522,10 +513,10 @@ export const Transactions: React.FC<TransactionsProps> = ({
                           <Icon className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-bold text-xs sm:text-sm text-[#141C17] truncate">
+                          <div className="font-bold text-sm text-[#141C17] truncate">
                             {t.merchant || t.title}
                           </div>
-                          <div className="text-[11px] text-[#7A867E] truncate">
+                          <div className="text-xs text-[#7A867E] truncate">
                             {t.formattedDate} • {t.time}
                           </div>
                         </div>
@@ -535,7 +526,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                         <div className="font-mono font-bold text-sm text-[#141C17]">
                           ₹{t.totalAmountInRupees.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </div>
-                        <div className="text-[11px] font-semibold mt-0.5">
+                        <div className="text-xs font-semibold mt-0.5">
                           {isCredit ? (
                             <span className="font-mono font-bold text-[#1B6E4A]">
                               +₹{Math.abs(t.yourShareInRupees).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -555,7 +546,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                     </div>
 
                     {/* Middle: Badges (Category & Responsibility) */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-lg font-semibold border ${
@@ -635,7 +626,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
             <div className="hidden lg:block overflow-x-auto no-scrollbar">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#E2E8E4] bg-[#F8FAFC] text-[11px] font-bold text-[#7A867E] uppercase tracking-wider">
+                  <tr className="border-b border-[#E2E8E4] bg-[#F8FAFC] text-xs font-bold text-[#7A867E] uppercase tracking-wider">
                     <th className="py-3.5 px-4 font-bold whitespace-nowrap">DATE & TIME</th>
                     <th className="py-3.5 px-4 font-bold whitespace-nowrap">MERCHANT / TITLE</th>
                     <th className="py-3.5 px-4 font-bold whitespace-nowrap">CATEGORY</th>
@@ -662,7 +653,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                           <div className="font-semibold text-xs text-[#141C17]">
                             {t.formattedDate}
                           </div>
-                          <div className="text-[11px] text-[#7A867E] mt-0.5">
+                          <div className="text-xs text-[#7A867E] mt-0.5">
                             {t.time}
                           </div>
                         </td>
@@ -677,7 +668,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                               <div className="font-bold text-xs text-[#141C17] truncate">
                                 {t.merchant || t.title}
                               </div>
-                              <div className="text-[11px] text-[#7A867E] truncate mt-0.5">
+                              <div className="text-xs text-[#7A867E] truncate mt-0.5">
                                 {t.item || t.notes || (t.merchant ? t.title : 'Expense record')}
                               </div>
                             </div>
@@ -687,7 +678,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                         {/* Category Badge */}
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border ${
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold border ${
                               isSettlement
                                 ? 'bg-[#EAF7EE] text-[#1B6E4A] border-[#CDEED6]'
                                 : 'bg-[#F8FAFC] text-[#556159] border-[#E2E8E4]'
@@ -700,31 +691,31 @@ export const Transactions: React.FC<TransactionsProps> = ({
                         {/* Split & Responsibility Column */}
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           {t.splitResponsibility.kind === 'PERSONAL' ? (
-                            <span className="text-[11px] font-medium text-[#7A867E] flex items-center gap-1.5">
+                            <span className="text-xs font-medium text-[#7A867E] flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
                               <span>Personal</span>
                             </span>
                           ) : t.splitResponsibility.kind === 'SETTLEMENT' ? (
-                            <div className="text-[11px] font-medium text-[#1B6E4A] flex items-center gap-1.5">
+                            <div className="text-xs font-medium text-[#1B6E4A] flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-[#1B6E4A]"></span>
                               <span>{t.splitResponsibility.headline}</span>
                             </div>
                           ) : t.splitResponsibility.kind === 'SPLIT_OWE' ? (
                             <div className="leading-tight">
-                              <div className="text-[11px] font-semibold text-[#C24141] flex items-center gap-1">
+                              <div className="text-xs font-semibold text-[#C24141] flex items-center gap-1">
                                 <span className="w-1.5 h-1.5 rounded-full bg-[#C24141]"></span>
                                 <span>{t.splitResponsibility.headline}</span>
                               </div>
-                              <div className="text-[11px] font-bold text-[#C24141] mt-0.5">
+                              <div className="text-xs font-bold text-[#C24141] mt-0.5">
                                 {t.splitResponsibility.subline}
                               </div>
                             </div>
                           ) : (
                             <div className="leading-tight">
-                              <div className="text-[11px] font-semibold text-[#141C17]">
+                              <div className="text-xs font-semibold text-[#141C17]">
                                 {t.splitResponsibility.headline}
                               </div>
-                              <div className="text-[11px] font-medium text-[#1B6E4A] flex items-center gap-1 mt-0.5">
+                              <div className="text-xs font-medium text-[#1B6E4A] flex items-center gap-1 mt-0.5">
                                 <span className="w-1 h-2.5 bg-[#1B6E4A] rounded-xs inline-block"></span>
                                 <span>{t.splitResponsibility.subline}</span>
                               </div>
@@ -821,7 +812,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
           </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-1">
               {/* Previous */}
               <button
                 type="button"
@@ -910,7 +901,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                   <h3 className="text-sm sm:text-base font-bold text-[#141C17]">
                     Transaction Details
                   </h3>
-                  <p className="text-[11px] text-[#7A867E]">
+                  <p className="text-xs text-[#7A867E]">
                     {selectedTxForView.type === 'DEBT_SETTLEMENT'
                       ? 'Debt settlement ledger record'
                       : 'Recorded expense entry'}
@@ -932,7 +923,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
               {/* Amounts summary card */}
               <div className="p-4 bg-[#F8FAFC] border border-[#E2E8E4] rounded-2xl flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A867E]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#7A867E]">
                     TOTAL AMOUNT
                   </span>
                   <div className="text-xl font-mono font-extrabold text-[#141C17]">
@@ -940,7 +931,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A867E]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#7A867E]">
                     YOUR SHARE
                   </span>
                   <div
@@ -960,7 +951,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
               {/* Metadata attributes */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div className="p-3 bg-white border border-[#E2E8E4] rounded-xl">
-                  <span className="text-[10px] font-bold uppercase text-[#7A867E] block">
+                  <span className="text-xs font-bold uppercase text-[#7A867E] block">
                     Merchant / Payee
                   </span>
                   <span className="font-semibold text-[#141C17] mt-0.5 block truncate">
@@ -968,7 +959,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                   </span>
                 </div>
                 <div className="p-3 bg-white border border-[#E2E8E4] rounded-xl">
-                  <span className="text-[10px] font-bold uppercase text-[#7A867E] block">
+                  <span className="text-xs font-bold uppercase text-[#7A867E] block">
                     Category
                   </span>
                   <span className="font-semibold text-[#141C17] mt-0.5 block">
@@ -976,7 +967,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                   </span>
                 </div>
                 <div className="p-3 bg-white border border-[#E2E8E4] rounded-xl">
-                  <span className="text-[10px] font-bold uppercase text-[#7A867E] block">
+                  <span className="text-xs font-bold uppercase text-[#7A867E] block">
                     Date & Time
                   </span>
                   <span className="font-semibold text-[#141C17] mt-0.5 block">
@@ -984,7 +975,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                   </span>
                 </div>
                 <div className="p-3 bg-white border border-[#E2E8E4] rounded-xl">
-                  <span className="text-[10px] font-bold uppercase text-[#7A867E] block">
+                  <span className="text-xs font-bold uppercase text-[#7A867E] block">
                     Payment Method
                   </span>
                   <span className="font-semibold text-[#141C17] mt-0.5 block">
@@ -996,7 +987,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
               {/* Description / Item / Notes */}
               {(selectedTxForView.item || selectedTxForView.notes) && (
                 <div className="p-3 bg-white border border-[#E2E8E4] rounded-xl text-xs space-y-1">
-                  <span className="text-[10px] font-bold uppercase text-[#7A867E] block">
+                  <span className="text-xs font-bold uppercase text-[#7A867E] block">
                     Item Description / Notes
                   </span>
                   <p className="text-[#556159]">
@@ -1010,7 +1001,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                 <div className="p-3.5 bg-white border border-[#E2E8E4] rounded-2xl space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-[#141C17]">Split Allocation Breakdown</span>
-                    <span className="text-[11px] text-[#7A867E]">
+                    <span className="text-xs text-[#7A867E]">
                       Paid by {selectedTxForView.splitDetails.payerName}
                     </span>
                   </div>
@@ -1025,7 +1016,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                         </span>
                         <div className="flex items-center gap-2">
                           {p.percentage && (
-                            <span className="text-[10px] text-[#7A867E]">
+                            <span className="text-xs text-[#7A867E]">
                               {p.percentage}%
                             </span>
                           )}

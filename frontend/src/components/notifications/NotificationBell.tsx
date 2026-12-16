@@ -159,7 +159,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTo
       >
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C24141] text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">
+          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C24141] text-white text-xs font-bold flex items-center justify-center leading-none shadow-xs">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -181,7 +181,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTo
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-[#141C17]">Notifications</span>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
+                <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
                   {unreadCount} new
                 </span>
               )}
@@ -192,7 +192,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTo
                 type="button"
                 onClick={handleMarkAllAsRead}
                 disabled={isLoading}
-                className="text-[11px] font-semibold text-[#1B6E4A] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                className="text-xs font-semibold text-[#1B6E4A] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50"
               >
                 <CheckCheck className="w-3 h-3" />
                 <span>Mark all read</span>
@@ -210,7 +210,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTo
             ) : notifications.length === 0 ? (
               <div className="p-8 text-center space-y-1.5">
                 <p className="text-xs font-semibold text-[#141C17]">All caught up</p>
-                <p className="text-[11px] text-[#556159]">
+                <p className="text-xs text-[#556159]">
                   No notifications in the last 24 hours.
                 </p>
               </div>
@@ -234,20 +234,20 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTo
                       <p className="text-xs font-bold text-[#141C17] truncate">
                         {notif.title}
                       </p>
-                      <span className="text-[10px] text-[#8A958E] shrink-0 whitespace-nowrap flex items-center gap-0.5">
+                      <span className="text-xs text-[#8A958E] shrink-0 whitespace-nowrap flex items-center gap-0.5">
                         <Clock className="w-2.5 h-2.5" />
                         {formatRelativeTime(notif.createdAt)}
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-[#556159] mt-0.5 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#556159] mt-0.5 line-clamp-2 leading-relaxed">
                       {notif.message}
                     </p>
 
                     {!notif.isRead && (
                       <div className="flex items-center gap-1.5 mt-1.5">
                         <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#1B6E4A]" />
-                        <span className="text-[10px] font-semibold text-[#1B6E4A]">Unread</span>
+                        <span className="text-xs font-semibold text-[#1B6E4A]">Unread</span>
                       </div>
                     )}
                   </div>

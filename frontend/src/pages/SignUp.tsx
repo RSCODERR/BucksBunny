@@ -232,7 +232,7 @@ export const SignUp: React.FC<SignUpProps> = ({
               >
                 Full Name
               </label>
-              <span className="text-[11px] text-[#556159]">Displayed to friends</span>
+              <span className="text-xs text-[#556159]">Displayed to friends</span>
             </div>
             <input
               id="name"
@@ -273,7 +273,7 @@ export const SignUp: React.FC<SignUpProps> = ({
               >
                 Username
               </label>
-              <span className="text-[11px] text-[#556159]">Must include numbers</span>
+              <span className="text-xs text-[#556159]">Must include numbers</span>
             </div>
             <input
               id="username"

@@ -65,7 +65,7 @@ export const UnlinkConfirmModal: React.FC<UnlinkConfirmModalProps> = ({
               <h3 id="unlink-modal-title" className="text-sm font-bold text-[#C24141]">
                 Unlink Registered Account
               </h3>
-              <p className="text-[11px] text-[#A63523]">
+              <p className="text-xs text-[#A63523]">
                 Confirm account detachment
               </p>
             </div>
@@ -90,7 +90,7 @@ export const UnlinkConfirmModal: React.FC<UnlinkConfirmModalProps> = ({
             <ShieldAlert className="w-4 h-4 text-[#1B6E4A] shrink-0 mt-0.5" />
             <div className="space-y-1">
               <p className="font-semibold text-[#141C17]">Financial history is preserved</p>
-              <p className="text-[11px] text-[#556159]">
+              <p className="text-xs text-[#556159]">
                 All historical expenses, split amounts, debts, and settlement records for <strong className="font-semibold text-[#141C17]">{person.name}</strong> will remain intact. This person will revert to a manual contact and can be relinked later if needed.
               </p>
             </div>

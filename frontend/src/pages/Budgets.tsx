@@ -177,7 +177,7 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
   const renderStatusBadge = (status: 'within' | 'warning' | 'exceeded') => {
     if (status === 'exceeded') {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#FDF2F2] text-[#C24141] border border-[#F9D2D2]">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[#FDF2F2] text-[#C24141] border border-[#F9D2D2]">
           <AlertTriangle className="w-3 h-3 shrink-0" />
           <span>Exceeded</span>
         </span>
@@ -185,14 +185,14 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
     }
     if (status === 'warning') {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#FEF6EE] text-[#C26118] border border-[#FDE68A]">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[#FEF6EE] text-[#C26118] border border-[#FDE68A]">
           <AlertCircle className="w-3 h-3 shrink-0" />
           <span>Approaching</span>
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
         <CheckCircle2 className="w-3 h-3 shrink-0" />
         <span>On track</span>
       </span>
@@ -235,7 +235,7 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <div className="px-3 py-1 flex items-center gap-1.5 text-xs font-bold text-[#141C17] min-w-[130px] justify-center">
+            <div className="px-2 sm:px-3 py-1 flex items-center gap-1.5 text-xs font-bold text-[#141C17] min-w-[110px] sm:min-w-[130px] justify-center">
               <Calendar className="w-3.5 h-3.5 text-[#1B6E4A]" />
               <span>{periodLabel}</span>
             </div>
@@ -377,7 +377,7 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
 
               <div className="relative z-10 flex items-start justify-between gap-2">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#8B9D93]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#8B9D93]">
                     Monthly Budget ({periodLabel})
                   </span>
                   <div className="text-3xl font-extrabold font-mono text-white mt-1">
@@ -385,7 +385,7 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
                   </div>
                 </div>
                 {workspace.budget?.allocationMeta?.mode && (
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#1F3D2E] text-[#CDEED6] capitalize shrink-0">
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#1F3D2E] text-[#CDEED6] capitalize shrink-0">
                     {workspace.budget.allocationMeta.mode === 'ai'
                       ? 'AI Plan'
                       : workspace.budget.allocationMeta.mode === 'hybrid'
@@ -436,14 +436,14 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
                   <span className="text-xs font-bold uppercase tracking-wider text-[#7A867E]">
                     Spent
                   </span>
-                  <span className="text-[11px] font-medium text-[#556159]">
+                  <span className="text-xs font-medium text-[#556159]">
                     {workspace.actualSpending?.transactionCount || 0} entries
                   </span>
                 </div>
                 <div className="text-2xl font-extrabold font-mono text-[#141C17]">
                   {formatRupees(workspace.spentInRupees)}
                 </div>
-                <p className="text-[11px] text-[#7A867E]">
+                <p className="text-xs text-[#7A867E]">
                   Excludes friend split shares & repayments
                 </p>
               </div>
@@ -471,7 +471,7 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
                 >
                   {formatRupees(Math.abs(workspace.remainingInRupees))}
                 </div>
-                <p className="text-[11px] text-[#7A867E]">
+                <p className="text-xs text-[#7A867E]">
                   {workspace.remainingInPaise < 0
                     ? 'Spending exceeded monthly limit'
                     : 'Available for rest of period'}
@@ -512,7 +512,7 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
                     </span>
                   </div>
                 </div>
-                <p className="text-[11px] text-[#7A867E]">
+                <p className="text-xs text-[#7A867E]">
                   Version {workspace.budget?.version || 1}
                 </p>
               </div>
@@ -589,7 +589,7 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
                             <h3 className="text-sm font-bold text-[#141C17] truncate">
                               {cat.category}
                             </h3>
-                            <div className="flex items-center gap-2 text-[11px] text-[#556159]">
+                            <div className="flex items-center gap-2 text-xs text-[#556159]">
                               <span>{cat.transactionCount} txn(s)</span>
                               {cat.historicalAverageInRupees > 0 && (
                                 <>
@@ -605,21 +605,21 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
                       </div>
 
                       {/* Numbers Row */}
-                      <div className="grid grid-cols-3 gap-2 text-xs">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
                         <div>
-                          <span className="text-[11px] text-[#7A867E] block">Allocated</span>
+                          <span className="text-xs text-[#7A867E] block">Allocated</span>
                           <span className="font-mono font-bold text-[#141C17]">
                             {formatRupees(cat.allocatedInRupees)}
                           </span>
                         </div>
                         <div>
-                          <span className="text-[11px] text-[#7A867E] block">Spent</span>
+                          <span className="text-xs text-[#7A867E] block">Spent</span>
                           <span className="font-mono font-bold text-[#141C17]">
                             {formatRupees(cat.spentInRupees)}
                           </span>
                         </div>
                         <div className="text-right">
-                          <span className="text-[11px] text-[#7A867E] block">
+                          <span className="text-xs text-[#7A867E] block">
                             {cat.remainingInPaise < 0 ? 'Over by' : 'Remaining'}
                           </span>
                           <span
@@ -650,7 +650,7 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
                             }`}
                           />
                         </div>
-                        <div className="flex items-center justify-between text-[11px] text-[#556159]">
+                        <div className="flex items-center justify-between text-xs text-[#556159]">
                           <span>{cat.percentageConsumed}% consumed</span>
                           {cat.trendDirection !== 'stable' && cat.trendPercentage !== null && (
                             <span className="inline-flex items-center gap-0.5 font-medium">
@@ -690,7 +690,7 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
                 </div>
 
                 {advice && (
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#1F3D2E] text-[#CDEED6] self-start sm:self-auto">
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#1F3D2E] text-[#CDEED6] self-start sm:self-auto">
                     {advice.source === 'ai' ? 'AI Advisor' : 'Deterministic Summary'}
                   </span>
                 )}
@@ -703,17 +703,17 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
                 </div>
               ) : advice ? (
                 <div className="space-y-4">
-                  <p className="text-xs sm:text-sm text-[#E5EDE8] leading-relaxed">
+                  <p className="text-sm text-[#E5EDE8] leading-relaxed">
                     {advice.summary}
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {advice.sections.map((sec) => (
                       <div
                         key={sec.id}
-                        className="p-3.5 rounded-xl bg-[#1C2F25] border border-[#2A4235] space-y-1"
+                        className="p-4 rounded-xl bg-[#1C2F25] border border-[#2A4235] space-y-1.5"
                       >
-                        <h3 className="text-xs font-bold text-[#CDEED6]">{sec.title}</h3>
-                        <p className="text-xs text-[#C8D5CE] leading-relaxed">{sec.detail}</p>
+                        <h3 className="text-sm font-bold text-[#CDEED6]">{sec.title}</h3>
+                        <p className="text-sm text-[#C8D5CE] leading-relaxed">{sec.detail}</p>
                       </div>
                     ))}
                   </div>
@@ -738,7 +738,7 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
             </p>
           </div>
           {historyData?.mostExceededCategories && historyData.mostExceededCategories.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
               <span className="text-[#556159] font-medium">Repeat over-limit:</span>
               {historyData.mostExceededCategories.slice(0, 2).map((item) => (
                 <span
@@ -775,7 +775,7 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
                       </button>
                       {renderStatusBadge(item.status)}
                       {item.exceededCategoriesCount > 0 && (
-                        <span className="text-[11px] text-[#C24141] font-medium">
+                        <span className="text-xs text-[#C24141] font-medium">
                           {item.exceededCategoriesCount} category limit(s) exceeded
                         </span>
                       )}
@@ -815,7 +815,7 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
                           <div className="flex items-center justify-between">
                             <span className="font-bold text-[#141C17] truncate">{cat.category}</span>
                             <span
-                              className={`text-[10px] font-bold ${
+                              className={`text-xs font-bold ${
                                 cat.status === 'exceeded'
                                   ? 'text-[#C24141]'
                                   : cat.status === 'warning'
@@ -826,7 +826,7 @@ export const Budgets: React.FC<BudgetsProps> = ({ onOpenAddExpense, refreshTrigg
                               {cat.percentageConsumed}%
                             </span>
                           </div>
-                          <div className="font-mono text-[11px] text-[#556159]">
+                          <div className="font-mono text-xs text-[#556159]">
                             {formatRupees(cat.spentInRupees)} / {formatRupees(cat.allocatedInRupees)}
                           </div>
                         </div>

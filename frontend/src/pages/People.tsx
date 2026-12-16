@@ -31,12 +31,12 @@ import { UnlinkConfirmModal } from '../components/people/UnlinkConfirmModal';
 import { PersonDetailsModal } from '../components/people/PersonDetailsModal';
 
 interface PeopleProps {
-  onOpenAddExpense: () => void;
+  onOpenAddExpense?: () => void;
 }
 
 type TabType = 'all' | 'friends' | 'requests';
 
-export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
+export const People: React.FC<PeopleProps> = () => {
   const [activeTab, setActiveTab] = useState<TabType>('all');
 
   // People & Friends Data
@@ -244,7 +244,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#141C17] tracking-tight">
             Friends & Contacts
           </h1>
-          <p className="text-xs sm:text-sm font-medium text-[#7A867E] mt-0.5">
+          <p className="text-sm font-medium text-[#7A867E] mt-0.5">
             Registered friends, friend requests, and manual contacts for expense splits.
           </p>
         </div>
@@ -265,14 +265,6 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
           >
             <Plus className="w-3.5 h-3.5 text-[#7A867E]" />
             <span>Add Manual Person</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenAddExpense}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B6E4A] hover:bg-[#145639] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-xs"
-          >
-            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>Add expense</span>
           </button>
         </div>
       </div>
@@ -323,7 +315,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
               Cancel
             </button>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <input
               type="text"
               autoFocus
@@ -342,14 +334,14 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
               {isSubmittingPerson ? 'Saving...' : 'Save Contact'}
             </button>
           </div>
-          <p className="text-[11px] text-[#7A867E]">
+          <p className="text-xs text-[#7A867E]">
             Manual contacts can be included in split expenses immediately and linked to registered BucksBunny accounts later.
           </p>
         </form>
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex items-center border-b border-[#E2E8E4] gap-4 sm:gap-6 overflow-x-auto whitespace-nowrap pb-px">
+      <div className="flex items-center border-b border-[#E2E8E4] gap-4 sm:gap-6 overflow-x-auto no-scrollbar whitespace-nowrap pb-px">
         <button
           type="button"
           onClick={() => setActiveTab('all')}
@@ -360,7 +352,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
           }`}
         >
           <span>All Contacts</span>
-          <span className="px-2 py-0.5 rounded-lg text-[10px] bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4]">
+          <span className="px-2 py-0.5 rounded-lg text-xs bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4]">
             {people.length}
           </span>
         </button>
@@ -375,7 +367,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
           }`}
         >
           <span>Registered Friends</span>
-          <span className="px-2 py-0.5 rounded-lg text-[10px] bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
+          <span className="px-2 py-0.5 rounded-lg text-xs bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
             {friends.length}
           </span>
         </button>
@@ -391,7 +383,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
         >
           <span>Friend Requests</span>
           {incomingRequests.length > 0 && (
-            <span className="px-2 py-0.5 rounded-lg text-[10px] bg-[#FEF2F2] text-[#C24141] border border-[#FECACA] font-bold">
+            <span className="px-2 py-0.5 rounded-lg text-xs bg-[#FEF2F2] text-[#C24141] border border-[#FECACA] font-bold">
               {incomingRequests.length}
             </span>
           )}
@@ -418,7 +410,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
               <button
                 type="button"
                 onClick={() => setContactFilter('all')}
-                className={`px-3 py-1.5 text-[11px] font-semibold rounded-xl transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer ${
                   contactFilter === 'all'
                     ? 'bg-[#18231E] text-white shadow-2xs'
                     : 'bg-white border border-[#E2E8E4] text-[#556159] hover:bg-[#F8FAFC]'
@@ -429,7 +421,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
               <button
                 type="button"
                 onClick={() => setContactFilter('friends')}
-                className={`px-3 py-1.5 text-[11px] font-semibold rounded-xl transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer ${
                   contactFilter === 'friends'
                     ? 'bg-[#18231E] text-white shadow-2xs'
                     : 'bg-white border border-[#E2E8E4] text-[#556159] hover:bg-[#F8FAFC]'
@@ -440,7 +432,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
               <button
                 type="button"
                 onClick={() => setContactFilter('manual')}
-                className={`px-3 py-1.5 text-[11px] font-semibold rounded-xl transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer ${
                   contactFilter === 'manual'
                     ? 'bg-[#18231E] text-white shadow-2xs'
                     : 'bg-white border border-[#E2E8E4] text-[#556159] hover:bg-[#F8FAFC]'
@@ -451,7 +443,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
               <button
                 type="button"
                 onClick={() => setContactFilter('has_balance')}
-                className={`px-3 py-1.5 text-[11px] font-semibold rounded-xl transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer ${
                   contactFilter === 'has_balance'
                     ? 'bg-[#18231E] text-white shadow-2xs'
                     : 'bg-white border border-[#E2E8E4] text-[#556159] hover:bg-[#F8FAFC]'
@@ -530,19 +522,19 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
 
                           <div className="flex items-center gap-1 mt-0.5">
                             {person.origin === 'friend' ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#EAF7EE] text-[#1B6E4A] text-[10px] font-semibold rounded-lg border border-[#CDEED6]">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#EAF7EE] text-[#1B6E4A] text-xs font-semibold rounded-lg border border-[#CDEED6]">
                                 <UserCheck className="w-3 h-3 text-[#1B6E4A]" />
                                 <span>Friend {person.linkedUser ? `(@${person.linkedUser.username})` : ''}</span>
                               </span>
                             ) : person.isLinked ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#EAF4FB] text-[#1E6EA7] text-[10px] font-semibold rounded-lg border border-[#CFE6F7]">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#EAF4FB] text-[#1E6EA7] text-xs font-semibold rounded-lg border border-[#CFE6F7]">
                                 <Link2 className="w-3 h-3 text-[#1E6EA7]" />
                                 <span>
                                   {person.linkedUser?.name ? `${person.linkedUser.name} ` : ''}(@{person.linkedUser?.username})
                                 </span>
                               </span>
                             ) : (
-                              <span className="inline-flex items-center px-2 py-0.5 bg-[#F8FAFC] text-[#7A867E] text-[10px] font-semibold rounded-lg border border-[#E2E8E4]">
+                              <span className="inline-flex items-center px-2 py-0.5 bg-[#F8FAFC] text-[#7A867E] text-xs font-semibold rounded-lg border border-[#E2E8E4]">
                                 <span>Manual</span>
                               </span>
                             )}
@@ -589,7 +581,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                             )}
                             ₹{person.balanceInRupees.toFixed(2)}
                           </span>
-                          <p className="text-[10px] text-[#7A867E] font-medium">
+                          <p className="text-xs text-[#7A867E] font-medium">
                             {person.isReceivable ? 'owes you' : 'you owe'}
                           </p>
                         </div>
@@ -719,7 +711,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                       </div>
                       <div>
                         <h4 className="text-sm font-bold text-[#141C17]">{displayName}</h4>
-                        <div className="flex items-center gap-1.5 text-[11px] text-[#7A867E]">
+                        <div className="flex items-center gap-1.5 text-xs text-[#7A867E]">
                           <span className="font-semibold text-[#556159]">@{friend.username}</span>
                           <span className="inline-block w-1 h-1 rounded-full bg-[#B4BEB7]" />
                           <span className="flex items-center gap-0.5 text-[#1B6E4A] font-medium">
@@ -740,14 +732,6 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                           Details
                         </button>
                       )}
-                      <button
-                        type="button"
-                        onClick={onOpenAddExpense}
-                        title="Add to expense"
-                        className="p-2 text-[#1B6E4A] hover:bg-[#EAF7EE] rounded-xl transition-colors cursor-pointer"
-                      >
-                        <Plus className="w-4 h-4" />
-                      </button>
                       {contactRecord && !contactRecord.hasActiveDebt && (
                         <button
                           type="button"
@@ -775,7 +759,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#141C17] flex items-center gap-2">
                 <span>Incoming Requests</span>
-                <span className="px-2 py-0.5 rounded-lg text-[10px] bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
+                <span className="px-2 py-0.5 rounded-lg text-xs bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
                   {incomingRequests.length}
                 </span>
               </h3>
@@ -784,7 +768,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
             {incomingRequests.length === 0 ? (
               <div className="p-8 bg-white border border-[#E2E8E4] rounded-2xl text-center space-y-1 shadow-xs">
                 <p className="text-xs font-semibold text-[#556159]">No pending incoming requests</p>
-                <p className="text-[11px] text-[#7A867E]">
+                <p className="text-xs text-[#7A867E]">
                   When someone sends you a friend request, it will appear here.
                 </p>
               </div>
@@ -806,7 +790,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                         </div>
                         <div>
                           <h4 className="text-sm font-bold text-[#141C17]">{senderDisplayName}</h4>
-                          <div className="flex items-center gap-1.5 text-[11px] text-[#7A867E]">
+                          <div className="flex items-center gap-1.5 text-xs text-[#7A867E]">
                             {senderUsername && (
                               <span className="font-semibold text-[#556159]">@{senderUsername}</span>
                             )}
@@ -855,7 +839,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#141C17] flex items-center gap-2">
                 <span>Outgoing Requests</span>
-                <span className="px-2 py-0.5 rounded-lg text-[10px] bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4]">
+                <span className="px-2 py-0.5 rounded-lg text-xs bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4]">
                   {outgoingRequests.length}
                 </span>
               </h3>
@@ -864,7 +848,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
             {outgoingRequests.length === 0 ? (
               <div className="p-8 bg-white border border-[#E2E8E4] rounded-2xl text-center space-y-1 shadow-xs">
                 <p className="text-xs font-semibold text-[#556159]">No active outgoing requests</p>
-                <p className="text-[11px] text-[#7A867E]">
+                <p className="text-xs text-[#7A867E]">
                   Friend requests you have sent to others will be tracked here until accepted.
                 </p>
               </div>
@@ -886,7 +870,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                         </div>
                         <div>
                           <h4 className="text-sm font-bold text-[#141C17]">{recipientDisplayName}</h4>
-                          <div className="flex items-center gap-1.5 text-[11px] text-[#7A867E]">
+                          <div className="flex items-center gap-1.5 text-xs text-[#7A867E]">
                             {recipientUsername && (
                               <span className="font-semibold text-[#556159]">@{recipientUsername}</span>
                             )}
@@ -994,7 +978,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
             aria-labelledby="delete-person-title"
           >
             <div className="px-5 py-4 border-b border-[#EDF1EF] flex items-center justify-between bg-[#FEF2F2]">
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-white border border-[#FECACA] flex items-center justify-center text-[#C24141]">
                   <Trash2 className="w-4 h-4" />
                 </div>
@@ -1002,7 +986,7 @@ export const People: React.FC<PeopleProps> = ({ onOpenAddExpense }) => {
                   <h3 id="delete-person-title" className="text-sm font-bold text-[#C24141]">
                     {personToDelete.origin === 'friend' ? 'Remove Friend' : 'Remove Contact'}
                   </h3>
-                  <p className="text-[11px] text-[#A8321D]">
+                  <p className="text-xs text-[#A8321D]">
                     Confirm removal
                   </p>
                 </div>

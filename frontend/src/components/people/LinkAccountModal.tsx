@@ -141,7 +141,7 @@ export const LinkAccountModal: React.FC<LinkAccountModalProps> = ({
               <h3 id="link-modal-title" className="text-sm font-bold text-[#141C17]">
                 Link Contact to Registered Account
               </h3>
-              <p className="text-[11px] text-[#556159]">
+              <p className="text-xs text-[#556159]">
                 Connecting contact: <span className="font-semibold text-[#141C17]">{person.name}</span>
               </p>
             </div>
@@ -208,11 +208,11 @@ export const LinkAccountModal: React.FC<LinkAccountModalProps> = ({
                 <div>
                   <div className="flex items-center gap-1.5">
                     <span className="text-sm font-bold text-[#141C17]">{selectedUser.name || selectedUser.username}</span>
-                    <span className="px-2 py-0.5 bg-[#EAF7EE] text-[#1B6E4A] text-[10px] font-semibold rounded-lg border border-[#CDEED6]">
+                    <span className="px-2 py-0.5 bg-[#EAF7EE] text-[#1B6E4A] text-xs font-semibold rounded-lg border border-[#CDEED6]">
                       Selected
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#556159]">
+                  <p className="text-xs text-[#556159]">
                     @{selectedUser.username} · Linking to contact <strong className="text-[#141C17]">{person.name}</strong>
                   </p>
                 </div>
@@ -232,7 +232,7 @@ export const LinkAccountModal: React.FC<LinkAccountModalProps> = ({
             </div>
           ) : results.length > 0 ? (
             <div className="space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#556159]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#556159]">
                 Matching Accounts ({results.length})
               </span>
               {results.map((user) => (
@@ -247,7 +247,7 @@ export const LinkAccountModal: React.FC<LinkAccountModalProps> = ({
                     </div>
                     <div>
                       <div className="text-sm font-bold text-[#141C17]">{user.name || user.username}</div>
-                      <div className="text-[11px] text-[#556159]">@{user.username}</div>
+                      <div className="text-xs text-[#556159]">@{user.username}</div>
                     </div>
                   </div>
                   <span className="text-xs font-semibold text-[#1B6E4A]">Select</span>
@@ -257,7 +257,7 @@ export const LinkAccountModal: React.FC<LinkAccountModalProps> = ({
           ) : hasSearched ? (
             <div className="py-8 text-center space-y-1 text-[#556159]">
               <p className="text-xs font-semibold text-[#141C17]">No accounts found</p>
-              <p className="text-[11px]">No registered users matched "{query}".</p>
+              <p className="text-xs">No registered users matched "{query}".</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -268,7 +268,7 @@ export const LinkAccountModal: React.FC<LinkAccountModalProps> = ({
                 </div>
               ) : friends.length > 0 ? (
                 <div className="space-y-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#556159] flex items-center gap-1.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#556159] flex items-center gap-1.5">
                     <UserCheck className="w-3.5 h-3.5 text-[#1B6E4A]" />
                     <span>Quick Select From Friends ({friends.length})</span>
                   </span>
@@ -285,10 +285,10 @@ export const LinkAccountModal: React.FC<LinkAccountModalProps> = ({
                           </div>
                           <div>
                             <div className="text-xs font-bold text-[#141C17]">{friend.name || friend.username}</div>
-                            <div className="text-[10px] text-[#556159]">@{friend.username}</div>
+                            <div className="text-xs text-[#556159]">@{friend.username}</div>
                           </div>
                         </div>
-                        <span className="text-[11px] font-semibold text-[#1B6E4A]">Select</span>
+                        <span className="text-xs font-semibold text-[#1B6E4A]">Select</span>
                       </div>
                     ))}
                   </div>
@@ -297,7 +297,7 @@ export const LinkAccountModal: React.FC<LinkAccountModalProps> = ({
 
               <div className="py-4 text-center space-y-1 text-[#556159]">
                 <p className="text-xs font-medium text-[#141C17]">Find the registered account</p>
-                <p className="text-[11px] max-w-xs mx-auto">
+                <p className="text-xs max-w-xs mx-auto">
                   Type any username above to link <span className="font-semibold text-[#141C17]">{person.name}</span> to their registered BucksBunny account.
                 </p>
               </div>

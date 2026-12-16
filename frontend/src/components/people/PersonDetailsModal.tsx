@@ -126,17 +126,17 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
               {person && (
                 <div className="flex items-center gap-2 mt-0.5">
                   {person.origin === 'friend' ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#EAF7EE] text-[#1B6E4A] text-[11px] font-semibold rounded-lg border border-[#CDEED6]">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#EAF7EE] text-[#1B6E4A] text-xs font-semibold rounded-lg border border-[#CDEED6]">
                       <UserCheck className="w-3 h-3 text-[#1B6E4A]" />
                       <span>Registered Friend {person.linkedUser ? `(@${person.linkedUser.username})` : ''}</span>
                     </span>
                   ) : person.isLinked ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#EAF4FB] text-[#2563EB] text-[11px] font-semibold rounded-lg border border-[#BEDCF5]">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#EAF4FB] text-[#2563EB] text-xs font-semibold rounded-lg border border-[#BEDCF5]">
                       <Link2 className="w-3 h-3 text-[#2563EB]" />
                       <span>Linked: {person.linkedUser?.name ? `${person.linkedUser.name} ` : ''}(@{person.linkedUser?.username})</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#EFF3F1] text-[#556159] text-[11px] font-semibold rounded-lg border border-[#E2E8E4]">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#EFF3F1] text-[#556159] text-xs font-semibold rounded-lg border border-[#E2E8E4]">
                       <span>Manual Contact</span>
                     </span>
                   )}
@@ -176,7 +176,7 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
                   </span>
                   {balance.hasActiveDebt && balance.isReceivable !== null && (
                     <span
-                      className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-lg ${
+                      className={`text-xs font-semibold px-2.5 py-0.5 rounded-lg ${
                         balance.isReceivable
                           ? 'bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]'
                           : 'bg-[#FEF2F2] text-[#C24141] border border-[#FECACA]'
@@ -243,7 +243,7 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
                       <p className="font-semibold text-[#141C17]">
                         Connected Registered Friend
                       </p>
-                      <p className="text-[11px] text-[#556159] leading-relaxed">
+                      <p className="text-xs text-[#556159] leading-relaxed">
                         This person is a confirmed BucksBunny friend linked to their registered account (@{person.linkedUser?.username}). Friendships are permanent connections and cannot be unlinked through manual contact settings.
                       </p>
                     </div>
@@ -255,7 +255,7 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
                         <div className="font-semibold text-[#141C17]">
                           Linked Registered Account
                         </div>
-                        <div className="text-[11px] text-[#556159]">
+                        <div className="text-xs text-[#556159]">
                           Associated with <strong className="text-[#141C17]">@{person.linkedUser.username}</strong>
                         </div>
                       </div>
@@ -273,7 +273,7 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
                         </button>
                       )}
                     </div>
-                    <p className="text-[11px] text-[#556159] leading-relaxed">
+                    <p className="text-xs text-[#556159] leading-relaxed">
                       This contact was manually created and subsequently linked to @{person.linkedUser.username}. Unlinking will return the contact to manual status while leaving all existing expenses and debt records intact.
                     </p>
                   </div>
@@ -284,7 +284,7 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
                         <div className="font-semibold text-[#141C17]">
                           Manual Contact (Not Linked)
                         </div>
-                        <div className="text-[11px] text-[#556159]">
+                        <div className="text-xs text-[#556159]">
                           Available for local expense splits and debt tracking
                         </div>
                       </div>
@@ -300,7 +300,7 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
                         <span>Link Account</span>
                       </button>
                     </div>
-                    <p className="text-[11px] text-[#556159] leading-relaxed">
+                    <p className="text-xs text-[#556159] leading-relaxed">
                       If this person creates or already has a registered BucksBunny account, you can link them here to sync future expenses.
                     </p>
                   </div>
@@ -313,7 +313,7 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
                   <h4 className="text-xs font-bold uppercase tracking-wider text-[#556159]">
                     Shared Expense History
                   </h4>
-                  <span className="text-[11px] text-[#556159]">
+                  <span className="text-xs text-[#556159]">
                     {sharedExpenses.length} recent record{sharedExpenses.length === 1 ? '' : 's'}
                   </span>
                 </div>
@@ -322,7 +322,7 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
                   <div className="p-6 bg-[#F8FAFC] border border-[#E2E8E4] rounded-2xl text-center space-y-1.5">
                     <Receipt className="w-5 h-5 mx-auto text-[#8A958E]" />
                     <p className="text-xs font-semibold text-[#141C17]">No shared expenses yet</p>
-                    <p className="text-[11px] text-[#556159]">
+                    <p className="text-xs text-[#556159]">
                       Expenses split with {person.name} will appear here.
                     </p>
                   </div>
@@ -335,7 +335,7 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
                       >
                         <div className="space-y-0.5">
                           <p className="text-xs font-bold text-[#141C17]">{exp.title}</p>
-                          <div className="flex items-center gap-2 text-[11px] text-[#556159]">
+                          <div className="flex items-center gap-2 text-xs text-[#556159]">
                             <span className="flex items-center gap-1">
                               <Calendar className="w-3 h-3 text-[#8A958E]" />
                               <span>{exp.formattedDate}</span>
@@ -352,7 +352,7 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
                           <div className="text-xs font-bold font-mono text-[#141C17]">
                             ₹{exp.theirShareInRupees.toFixed(2)}
                           </div>
-                          <div className="text-[10px] text-[#556159]">
+                          <div className="text-xs text-[#556159]">
                             of ₹{exp.totalAmountInRupees.toFixed(2)} total
                           </div>
                         </div>
@@ -383,7 +383,7 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
               <span>{person.origin === 'friend' ? 'Remove Friend' : 'Remove Contact'}</span>
             </button>
           ) : (
-            <span className="text-[11px] text-[#8A958E]">
+            <span className="text-xs text-[#8A958E]">
               {balance?.hasActiveDebt && balance.balanceInRupees > 0
                 ? 'Settle active balance to remove contact'
                 : ''}

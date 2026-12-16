@@ -162,7 +162,7 @@ export const NotificationDetailsModal: React.FC<NotificationDetailsModalProps> =
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             {actorDisplayName && (
               <div className="p-3 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl space-y-1">
-                <span className="text-[11px] font-semibold text-[#556159] flex items-center gap-1">
+                <span className="text-xs font-semibold text-[#556159] flex items-center gap-1">
                   <User className="w-3 h-3 text-[#8A958E]" />
                   <span>Initiated by</span>
                 </span>
@@ -174,7 +174,7 @@ export const NotificationDetailsModal: React.FC<NotificationDetailsModalProps> =
 
             {shareFormatted && (
               <div className="p-3 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl space-y-1">
-                <span className="text-[11px] font-semibold text-[#556159] flex items-center gap-1">
+                <span className="text-xs font-semibold text-[#556159] flex items-center gap-1">
                   <Receipt className="w-3 h-3 text-[#8A958E]" />
                   <span>Your Share</span>
                 </span>

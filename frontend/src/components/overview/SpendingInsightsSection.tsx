@@ -96,7 +96,7 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
                 <h3 className="text-sm font-bold text-[#141C17] uppercase tracking-wider">
                   Spending Indicators
                 </h3>
-                <span className="text-[11px] font-semibold text-[#1B6E4A] bg-[#EAF7EE] px-2 py-0.5 rounded-lg border border-[#CDEED6]">
+                <span className="text-xs font-semibold text-[#1B6E4A] bg-[#EAF7EE] px-2 py-0.5 rounded-lg border border-[#CDEED6]">
                   {data.periodLabel}
                 </span>
               </div>
@@ -117,7 +117,7 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Indicator 1: Spending This Month */}
               <div className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex flex-col justify-between">
-                <span className="text-[10px] font-bold text-[#7A867E] uppercase tracking-wider">
+                <span className="text-xs font-bold text-[#7A867E] uppercase tracking-wider">
                   Spending This Cycle
                 </span>
                 <div className="my-1.5">
@@ -125,7 +125,7 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
                     {formatRupees(data.spendingThisMonthInRupees)}
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px]">
+                <div className="flex items-center gap-1.5 text-xs">
                   {data.comparison.percentageChange !== null ? (
                     <span
                       className={`inline-flex items-center gap-0.5 font-bold ${
@@ -156,7 +156,7 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
               {/* Indicator 2: Cash Paid at Checkout */}
               <div className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex flex-col justify-between">
                 <div className="flex items-center justify-between text-[#7A867E]">
-                  <span className="text-[10px] font-bold uppercase tracking-wider">
+                  <span className="text-xs font-bold uppercase tracking-wider">
                     Out-Of-Pocket Paid
                   </span>
                   <Wallet className="w-3.5 h-3.5 text-[#8C9890]" />
@@ -166,7 +166,7 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
                     {formatRupees(data.cashPaidThisMonthInRupees)}
                   </span>
                 </div>
-                <span className="text-[11px] text-[#7A867E]">
+                <span className="text-xs text-[#7A867E]">
                   Upfront cash paid by you
                 </span>
               </div>
@@ -174,7 +174,7 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
               {/* Indicator 3: Top Spending Category */}
               <div className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex flex-col justify-between">
                 <div className="flex items-center justify-between text-[#7A867E]">
-                  <span className="text-[10px] font-bold uppercase tracking-wider">
+                  <span className="text-xs font-bold uppercase tracking-wider">
                     Top Category
                   </span>
                   <Tag className="w-3.5 h-3.5 text-[#8C9890]" />
@@ -184,7 +184,7 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
                     {data.topCategory ? data.topCategory.category : 'None'}
                   </span>
                 </div>
-                <div className="text-[11px] text-[#7A867E] flex items-center justify-between">
+                <div className="text-xs text-[#7A867E] flex items-center justify-between">
                   {data.topCategory ? (
                     <>
                       <span className="font-mono text-[#141C17] font-semibold">
@@ -203,7 +203,7 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
               {/* Indicator 4: Budget Status */}
               <div className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex flex-col justify-between">
                 <div className="flex items-center justify-between text-[#7A867E]">
-                  <span className="text-[10px] font-bold uppercase tracking-wider">
+                  <span className="text-xs font-bold uppercase tracking-wider">
                     Budget Target
                   </span>
                   <PieChart className="w-3.5 h-3.5 text-[#8C9890]" />
@@ -224,7 +224,7 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
                       </span>
                       <span className="text-xs text-[#7A867E] ml-1">consumed</span>
                     </div>
-                    <span className="text-[11px] text-[#556159] truncate">
+                    <span className="text-xs text-[#556159] truncate">
                       {data.budget.status === 'exceeded'
                         ? `Exceeded by ${formatShortRupees(Math.abs(data.budget.remainingInRupees || 0))}`
                         : `${formatShortRupees(data.budget.remainingInRupees || 0)} remaining`}
@@ -241,12 +241,12 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
                       <button
                         type="button"
                         onClick={() => onNavigateToTab('insights')}
-                        className="text-[11px] font-semibold text-[#1B6E4A] hover:underline text-left cursor-pointer"
+                        className="text-xs font-semibold text-[#1B6E4A] hover:underline text-left cursor-pointer"
                       >
                         Set monthly limit →
                       </button>
                     ) : (
-                      <span className="text-[11px] text-[#8C9890]">Optional target</span>
+                      <span className="text-xs text-[#8C9890]">Optional target</span>
                     )}
                   </>
                 )}
@@ -264,14 +264,14 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
             {/* Header */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#5B46A3] text-white flex items-center justify-center shadow-xs">
+                <div className="w-8 h-8 rounded-xl bg-[#1B6E4A] text-white flex items-center justify-center shadow-xs">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="font-extrabold text-sm text-white tracking-tight">
                     Bunny's Take on {data.periodLabel}
                   </h3>
-                  <p className="text-[11px] text-[#8B9D93]">Calculated from your verified ledger</p>
+                  <p className="text-xs text-[#8B9D93]">Calculated from your verified ledger</p>
                 </div>
               </div>
             </div>
@@ -286,7 +286,7 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg ${
+                        className={`text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg ${
                           idx === 0
                             ? 'bg-[#FEF2F2] text-[#C24141]'
                             : idx === 1
@@ -300,7 +300,7 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
                         {item.title}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#A6B7AE] leading-relaxed line-clamp-2">
+                    <p className="text-sm text-[#C8D5CE] leading-relaxed line-clamp-2">
                       {item.text}
                     </p>
                   </div>
@@ -316,7 +316,7 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
           {/* Footer action */}
           {onNavigateToTab && (
             <div className="pt-3 border-t border-[#23352A] mt-3 relative z-10 flex items-center justify-between text-xs">
-              <span className="text-[11px] text-[#8B9D93]">
+              <span className="text-xs text-[#8B9D93]">
                 {data.actionableInsights.length} actionable {data.actionableInsights.length === 1 ? 'observation' : 'observations'}
               </span>
               <button
