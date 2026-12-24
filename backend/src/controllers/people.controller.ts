@@ -9,10 +9,7 @@ import { FriendRequest } from '../models/FriendRequest';
 import { AppError } from '../errors/AppError';
 import { netMutualDebts } from './expense.controller';
 import { notificationService } from '../services/notification.service';
-
-function escapeRegex(text: string): string {
-  return text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
-}
+import { escapeRegex, exactName, isSelfName } from '../services/ledger.service';
 
 /**
  * Returns canonical ordered pair of User ObjectIds for the Friendship model
@@ -114,7 +111,7 @@ export const getPeople = async (req: Request, res: Response, next: NextFunction)
     // Auto-sync any existing debt participants into the Person collection
     for (const debt of activeDebts) {
       const targetName = debt.isReceivable ? debt.debtorName : debt.creditorName;
-      if (targetName && targetName.trim() && !targetName.toLowerCase().startsWith('you')) {
+      if (targetName && targetName.trim() && !isSelfName(targetName)) {
         const normalized = targetName.trim().toLowerCase();
         await Person.findOneAndUpdate(
           { userId, normalizedName: normalized },
@@ -229,7 +226,7 @@ export const createPerson = async (req: Request, res: Response, next: NextFuncti
 
     // Disallow adding oneself as a contact
     const currentUser = await User.findById(userId, 'username');
-    if (normalizedName === 'you' || (currentUser && currentUser.username.toLowerCase() === normalizedName)) {
+    if (isSelfName(trimmedName) || (currentUser && currentUser.username.toLowerCase() === normalizedName)) {
       throw new AppError('You cannot add yourself as a contact.', 400);
     }
 
@@ -314,7 +311,7 @@ export const deletePerson = async (req: Request, res: Response, next: NextFuncti
     }
 
     // Check if there is an active unsettled balance with this person
-    const nameRegex = new RegExp(`^${escapeRegex(person.name)}$`, 'i');
+    const nameRegex = exactName(person.name);
     const activeDebt = await Debt.findOne({
       userId: req.user.id,
       isSettled: false,
@@ -1075,7 +1072,7 @@ export const getPersonDetails = async (req: Request, res: Response, next: NextFu
     await netMutualDebts(req.user.id, person.name);
 
     // Active debt
-    const nameRegex = new RegExp(`^${escapeRegex(person.name)}$`, 'i');
+    const nameRegex = exactName(person.name);
     const activeDebt = await Debt.findOne({
       userId: currentObjId,
       isSettled: false,

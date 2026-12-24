@@ -10,11 +10,17 @@ import { Notification } from '../models/Notification';
 import { Person } from '../models/Person';
 import { Friendship } from '../models/Friendship';
 import { FriendRequest } from '../models/FriendRequest';
+import { QuickAddItem } from '../models/QuickAddItem';
 import { AppError } from '../errors/AppError';
 import { hashPassword, verifyPassword } from '../utils/password';
 import { sendVerificationEmail, sendPasswordResetEmail } from '../services/email.service';
 import { generateAuthToken } from '../utils/auth.token';
 import { invalidateUserAiInsights } from '../services/ai.service';
+import { invalidateUserBudgetCache } from '../services/budgetAi.service';
+import { renameContactForLinkedUser } from '../services/ledger.service';
+
+/** Wrong guesses allowed before an emailed 6-digit code stops working. */
+const MAX_CODE_ATTEMPTS = 5;
 
 export const signUp = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
@@ -166,13 +172,19 @@ export const verifyEmail = async (req: Request, res: Response, next: NextFunctio
       );
     }
 
+    if (!user.emailVerificationCode) {
+      throw new AppError('Too many incorrect attempts. Please request a new verification code.', 400);
+    }
+
     if (user.emailVerificationCode !== code.trim()) {
+      await recordFailedCode(user._id, 'emailVerification');
       throw new AppError('Invalid verification code. Please check your inbox and try again.', 400);
     }
 
     // Mark as verified and clear temporary code
     user.isEmailVerified = true;
     user.emailVerificationCode = null;
+    user.emailVerificationAttempts = 0;
     user.emailVerificationExpires = null;
     await user.save();
 
@@ -232,6 +244,7 @@ export const resendVerification = async (req: Request, res: Response, next: Next
     // Generate fresh 6-digit code and update expiry (20 minutes)
     const newCode = crypto.randomInt(100000, 1000000).toString();
     user.emailVerificationCode = newCode;
+    user.emailVerificationAttempts = 0;
     user.emailVerificationExpires = new Date(Date.now() + 20 * 60 * 1000);
     await user.save();
 
@@ -324,6 +337,21 @@ export const signIn = async (req: Request, res: Response, next: NextFunction): P
   }
 };
 
+/** Counts a wrong guess and disables the code once the limit is reached. */
+async function recordFailedCode(
+  userId: mongoose.Types.ObjectId | unknown,
+  kind: 'emailVerification' | 'resetPassword'
+): Promise<void> {
+  const updated = await User.findByIdAndUpdate(
+    userId,
+    { $inc: { [`${kind}Attempts`]: 1 } },
+    { new: true }
+  );
+  if (updated && (updated.get(`${kind}Attempts`) as number) >= MAX_CODE_ATTEMPTS) {
+    await User.updateOne({ _id: userId }, { $set: { [`${kind}Code`]: null } });
+  }
+}
+
 // Purge any expired reset password codes from MongoDB
 export const purgeExpiredResetCodes = async (): Promise<void> => {
   try {
@@ -373,6 +401,7 @@ export const forgotPassword = async (req: Request, res: Response, next: NextFunc
       const resetCode = crypto.randomInt(100000, 1000000).toString();
       const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
       user.resetPasswordCode = resetCode;
+      user.resetPasswordAttempts = 0;
       user.resetPasswordExpires = expiresAt;
       await user.save();
 
@@ -427,16 +456,19 @@ export const resetPassword = async (req: Request, res: Response, next: NextFunct
     const normalizedEmail = email.trim().toLowerCase();
     const user = await User.findOne({ email: normalizedEmail });
 
-    if (!user) {
-      throw new AppError('No account found with this email address.', 404);
-    }
-
-    if (!user.resetPasswordExpires || user.resetPasswordExpires.getTime() < Date.now()) {
-      throw new AppError('The password reset code has expired. Please request a new one.', 400);
+    // Same message for unknown emails and dead codes, so this cannot be used to find accounts
+    if (
+      !user ||
+      !user.resetPasswordCode ||
+      !user.resetPasswordExpires ||
+      user.resetPasswordExpires.getTime() < Date.now()
+    ) {
+      throw new AppError('This password reset code is invalid or has expired. Please request a new one.', 400);
     }
 
     if (user.resetPasswordCode !== code.trim()) {
-      throw new AppError('Invalid password reset code. Please check your email and try again.', 400);
+      await recordFailedCode(user._id, 'resetPassword');
+      throw new AppError('This password reset code is invalid or has expired. Please request a new one.', 400);
     }
 
     // Hash and store new password, clear reset code, mark email as verified
@@ -478,8 +510,11 @@ export const updateUsername = async (req: Request, res: Response, next: NextFunc
       throw new AppError('Username must be between 3 and 20 characters.', 400);
     }
 
-    if (!/^[a-zA-Z0-9_]+$/.test(trimmed)) {
-      throw new AppError('Username can only contain letters, numbers, and underscores.', 400);
+    if (!/^(?=.*\d)[a-z0-9_]+$/.test(trimmed)) {
+      throw new AppError(
+        'Username must contain at least one number and only use letters, numbers, and underscores.',
+        400
+      );
     }
 
     const reservedUsernames = ['you', 'admin', 'bucksbunny', 'system', 'root', 'support'];
@@ -514,17 +549,8 @@ export const updateUsername = async (req: Request, res: Response, next: NextFunc
     }
     await user.save();
 
-    // If any other users have a Person contact linked to this account where the name was the old username, update it
-    await Person.updateMany(
-      {
-        linkedUserId: user._id,
-        normalizedName: oldUsername.toLowerCase(),
-      },
-      {
-        name: trimmed,
-        normalizedName: trimmed,
-      }
-    );
+    // Keep friends' contacts, balances and history attached to the renamed account
+    await renameContactForLinkedUser(user._id, oldUsername, trimmed);
 
     // Invalidate AI insights cache for this user
     invalidateUserAiInsights(currentUserId);
@@ -574,7 +600,7 @@ export const deleteAccount = async (req: Request, res: Response, next: NextFunct
     }
 
     if (!verifyPassword(password, user.password)) {
-      throw new AppError('Incorrect password. Account deletion was cancelled.', 401);
+      throw new AppError('Incorrect password. Account deletion was cancelled.', 403);
     }
 
     // 1. Delete all Expenses created by this user
@@ -617,10 +643,14 @@ export const deleteAccount = async (req: Request, res: Response, next: NextFunct
       $or: [{ senderId: currentObjId }, { recipientId: currentObjId }],
     });
 
-    // 10. Clear cached AI insights
-    invalidateUserAiInsights(currentUserId);
+    // 10. Delete Quick Add presets owned by this user
+    await QuickAddItem.deleteMany({ userId: currentObjId });
 
-    // 11. Delete the User record itself
+    // 11. Clear cached AI insights and budget recommendations
+    invalidateUserAiInsights(currentUserId);
+    invalidateUserBudgetCache(currentUserId);
+
+    // 12. Delete the User record itself
     await User.deleteOne({ _id: currentObjId });
 
     res.status(200).json({

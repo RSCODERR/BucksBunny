@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { AppError } from '../errors/AppError';
+import { User } from '../models/User';
 import { verifyAuthToken, AuthTokenPayload } from '../utils/auth.token';
 
 export interface AuthenticatedUser {
@@ -15,7 +16,11 @@ declare global {
   }
 }
 
-export const authenticateUser = (req: Request, res: Response, next: NextFunction): void => {
+export const authenticateUser = async (
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -28,6 +33,11 @@ export const authenticateUser = (req: Request, res: Response, next: NextFunction
 
     if (!payload) {
       throw new AppError('Session expired or invalid authentication token. Please sign in again.', 401);
+    }
+
+    // A signed token outlives a deleted account, so confirm the account still exists
+    if (!(await User.exists({ _id: payload.id }))) {
+      throw new AppError('This account no longer exists. Please sign in again.', 401);
     }
 
     req.user = {

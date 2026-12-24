@@ -28,13 +28,20 @@ export const errorHandler: ErrorRequestHandler = (
     // Mongoose cast errors (invalid ObjectId, etc.)
     statusCode = 400;
     message = 'Resource not found or invalid identifier format.';
-  } else if (err.message) {
+  } else if ((err as { type?: string }).type === 'entity.parse.failed') {
+    statusCode = 400;
+    message = 'Request body is not valid JSON.';
+  } else if ((err as { type?: string }).type === 'entity.too.large') {
+    statusCode = 413;
+    message = 'Request body is too large.';
+  } else if (err.message && env.NODE_ENV !== 'production') {
+    // Internal error text is never sent to users in production
     message = err.message;
   }
 
   // Log error in development or for 500 internal errors
   if (statusCode >= 500 || env.NODE_ENV === 'development') {
-    console.error(`[Error] ${statusCode} - ${message}`);
+    console.error(`[Error] ${statusCode} - ${err.message || message}`);
     if (err.stack && env.NODE_ENV === 'development') {
       console.error(err.stack);
     }

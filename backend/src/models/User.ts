@@ -10,7 +10,9 @@ export interface IUser extends Document {
   isEmailVerified: boolean;
   emailVerificationCode?: string | null;
   emailVerificationExpires?: Date | null;
+  emailVerificationAttempts?: number;
   resetPasswordCode?: string | null;
+  resetPasswordAttempts?: number;
   resetPasswordExpires?: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -71,6 +73,14 @@ const UserSchema = new Schema<IUser>(
     emailVerificationExpires: {
       type: Date,
       default: null,
+    },
+    emailVerificationAttempts: {
+      type: Number,
+      default: 0,
+    },
+    resetPasswordAttempts: {
+      type: Number,
+      default: 0,
     },
     resetPasswordCode: {
       type: String,

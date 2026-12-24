@@ -438,14 +438,17 @@ export const getInsights = async (
 
     // 8. User Budget Lookup
     const now = new Date();
-    const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    let userBudget = await Budget.findOne({ userId, monthKey: currentMonthKey, category: null });
-    if (!userBudget) {
-      userBudget = await Budget.findOne({ userId, monthKey: 'default', category: null });
-    }
+    // A monthly limit is only comparable with one month of spending. Ranges longer than a month use the current month.
+    const budgetMonthStart = new Date(now.getFullYear(), now.getMonth() - (rangeParam === 'last-month' ? 1 : 0), 1);
+    const budgetMonthEnd = new Date(budgetMonthStart.getFullYear(), budgetMonthStart.getMonth() + 1, 0, 23, 59, 59, 999);
+    const budgetMonthKey = `${budgetMonthStart.getFullYear()}-${String(budgetMonthStart.getMonth() + 1).padStart(2, '0')}`;
+    const monthlyPlan = await Budget.findOne({ userId, monthKey: budgetMonthKey, category: null });
+    const userBudget = monthlyPlan || (await Budget.findOne({ userId, monthKey: 'default', category: null }));
 
     let budgetData: {
       isConfigured: boolean;
+      isMonthlyPlan?: boolean;
+      periodLabel?: string;
       budgetLimitInRupees?: number;
       budgetLimitInPaise?: number;
       remainingInRupees?: number;
@@ -455,11 +458,23 @@ export const getInsights = async (
     } = { isConfigured: false };
 
     if (userBudget) {
+      const budgetMonthExpenses = await Expense.find({
+        userId,
+        date: { $gte: budgetMonthStart, $lte: budgetMonthEnd },
+      });
+      const budgetMonthSpentPaise = budgetMonthExpenses.reduce(
+        (sum, e) =>
+          sum +
+          (e.isSplit && e.splitDetails && typeof e.splitDetails.personalExpenseInPaise === 'number'
+            ? e.splitDetails.personalExpenseInPaise
+            : e.amountInPaise),
+        0
+      );
       const budgetLimitPaise = userBudget.amountInPaise;
-      const remainingPaise = budgetLimitPaise - totalPersonalSpendingInPaise;
-      const consumedPct = Math.round((totalPersonalSpendingInPaise / budgetLimitPaise) * 1000) / 10;
+      const remainingPaise = budgetLimitPaise - budgetMonthSpentPaise;
+      const consumedPct = Math.round((budgetMonthSpentPaise / budgetLimitPaise) * 1000) / 10;
       let status: 'within' | 'warning' | 'exceeded' = 'within';
-      if (totalPersonalSpendingInPaise > budgetLimitPaise) {
+      if (budgetMonthSpentPaise > budgetLimitPaise) {
         status = 'exceeded';
       } else if (consumedPct >= 80) {
         status = 'warning';
@@ -467,6 +482,8 @@ export const getInsights = async (
 
       budgetData = {
         isConfigured: true,
+        isMonthlyPlan: Boolean(monthlyPlan),
+        periodLabel: budgetMonthStart.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
         budgetLimitInPaise: budgetLimitPaise,
         budgetLimitInRupees: budgetLimitPaise / 100,
         remainingInPaise: remainingPaise,

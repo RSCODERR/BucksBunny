@@ -1,6 +1,15 @@
 import https from 'https';
 import { env } from '../config/env';
 
+/** User-supplied names go into HTML emails, so markup in them must not be rendered. */
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 interface SendVerificationEmailOptions {
   toEmail: string;
   username: string;
@@ -57,7 +66,7 @@ export const sendVerificationEmail = async ({
                 Verify your email address
               </h1>
               <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #4B5563;">
-                Hello <strong>${name || username}</strong>,
+                Hello <strong>${escapeHtml(name || username)}</strong>,
               </p>
               <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 1.6; color: #4B5563;">
                 Thank you for creating an account with BucksBunny. Enter the 6-digit verification code below to confirm your email address and activate your account.
@@ -74,7 +83,7 @@ export const sendVerificationEmail = async ({
               </div>
 
               <p style="margin: 0 0 16px 0; font-size: 13px; line-height: 1.5; color: #6B7280;">
-                This code will expire in 15 minutes. For your security, never share this code with anyone.
+                This code will expire in 20 minutes. For your security, never share this code with anyone.
               </p>
               <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #9CA3AF;">
                 If you did not request this verification, you can safely ignore this email.

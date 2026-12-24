@@ -28,6 +28,11 @@ function validateEnv(): EnvConfig {
     missingVars.push('CORS_ORIGIN');
   }
 
+  const rawAuthSecret = process.env.AUTH_SECRET;
+  if (!rawAuthSecret || rawAuthSecret.trim() === '') {
+    missingVars.push('AUTH_SECRET');
+  }
+
   if (missingVars.length > 0) {
     const errorDetails = missingVars.map((varName) => {
       switch (varName) {
@@ -35,6 +40,8 @@ function validateEnv(): EnvConfig {
           return '  - MONGODB_URI: MongoDB connection string (e.g. mongodb://localhost:27017/bucksbunny)';
         case 'CORS_ORIGIN':
           return '  - CORS_ORIGIN: Allowed frontend origin URL (e.g. http://localhost:5173)';
+        case 'AUTH_SECRET':
+          return '  - AUTH_SECRET: Strong random signing secret (generate with: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))")';
         default:
           return `  - ${varName}`;
       }
@@ -63,6 +70,13 @@ function validateEnv(): EnvConfig {
     );
   }
 
+  const trimmedAuthSecret = rawAuthSecret!.trim();
+  if (trimmedAuthSecret.length < 32) {
+    throw new Error(
+      '[Configuration Error] AUTH_SECRET must be at least 32 characters long. Generate a strong secret with crypto.randomBytes(32).toString("hex").'
+    );
+  }
+
   return {
     PORT: parsedPort,
     NODE_ENV: rawEnv,
@@ -71,7 +85,7 @@ function validateEnv(): EnvConfig {
     BREVO_API_KEY: (process.env.BREVO_API_KEY || '').trim(),
     BREVO_SENDER_EMAIL: (process.env.BREVO_SENDER_EMAIL || 'bucksbunnyft@gmail.com').trim(),
     BREVO_SENDER_NAME: (process.env.BREVO_SENDER_NAME || 'BucksBunny').trim(),
-    AUTH_SECRET: (process.env.AUTH_SECRET || 'bucksbunny_auth_secret_dev_key_2026').trim(),
+    AUTH_SECRET: trimmedAuthSecret,
   };
 }
 

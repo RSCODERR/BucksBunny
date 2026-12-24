@@ -50,7 +50,7 @@ export const connectToDatabase = async (): Promise<typeof mongoose> => {
         );
       } else {
         console.warn(
-          `[Database Warning] Could not connect to primary URI (${env.MONGODB_URI}). Trying local MongoDB instance...`
+          `[Database Warning] Could not connect to the configured MONGODB_URI. Trying local MongoDB instance...`
         );
       }
 
