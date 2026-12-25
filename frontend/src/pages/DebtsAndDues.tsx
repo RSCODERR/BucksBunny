@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { formatRupees } from '../utils/money';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -21,6 +22,7 @@ import {
   DebtItem,
   RepaymentItem,
 } from '../services/expenseService';
+import { toLocalDateInput } from '../utils/dateTime';
 import { RecordRepaymentModal } from '../components/debts/RecordRepaymentModal';
 
 interface DebtsAndDuesProps {
@@ -110,7 +112,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
     const headers = ['Date', 'Counterparty', 'Direction', 'Channel', 'Amount (INR)', 'Previous Balance (INR)', 'New Balance (INR)', 'Memo'];
     const rows = repayments.map((r) => [
       r.date.split('T')[0],
-      `"${r.counterpartyName}"`,
+      `"${r.counterpartyName.replace(/"/g, '""')}"`,
       r.isReceivable ? 'Received by You' : 'Paid by You',
       `"${r.channel}"`,
       r.amountInRupees.toFixed(2),
@@ -124,10 +126,11 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `BucksBunny_Repayment_Audit_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `BucksBunny_Repayment_Audit_${toLocalDateInput()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   // Grouped debts
@@ -210,7 +213,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
       {/* Top Summary Cards (UXpilot aesthetic) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Card 1: Owed to Me */}
-        <div className="p-5 bg-white border border-[#E2E8E4] rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[#CBD5D0] transition-colors">
+        <div className="p-5 bg-white border border-[#E2E8E4] rounded-2xl shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-4 hover:border-[#CBD5D0] transition-colors">
           <div className="flex items-start gap-3.5 min-w-0">
             <div className="w-11 h-11 rounded-xl bg-[#EAF7EE] border border-[#CDEED6] flex items-center justify-center text-[#1B6E4A] shrink-0 shadow-2xs">
               <ArrowDownLeft className="w-5 h-5 rotate-180" />
@@ -222,11 +225,11 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
               </p>
             </div>
           </div>
-          <div className="flex sm:flex-col items-baseline sm:items-end justify-between sm:justify-center pt-2 sm:pt-0 border-t sm:border-t-0 border-[#EDF1EF] shrink-0">
+          <div className="flex flex-wrap xl:flex-col items-baseline xl:items-end justify-between xl:justify-center gap-x-3 pt-2 xl:pt-0 border-t xl:border-t-0 border-[#EDF1EF] shrink-0">
             <span className="text-2xl sm:text-[28px] font-mono font-extrabold text-[#1B6E4A]">
-              +₹{totalOwedToMe.toFixed(2)}
+              +{formatRupees(totalOwedToMe)}
             </span>
-            <div className="sm:mt-1">
+            <div className="xl:mt-1">
               <span className="inline-block text-xs font-bold uppercase tracking-wider bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4] px-2.5 py-0.5 rounded-lg whitespace-nowrap">
                 {owedToMe.length} {owedToMe.length === 1 ? 'BALANCE' : 'BALANCES'}
               </span>
@@ -235,7 +238,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
         </div>
 
         {/* Card 2: I Owe */}
-        <div className="p-5 bg-white border border-[#E2E8E4] rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[#CBD5D0] transition-colors">
+        <div className="p-5 bg-white border border-[#E2E8E4] rounded-2xl shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-4 hover:border-[#CBD5D0] transition-colors">
           <div className="flex items-start gap-3.5 min-w-0">
             <div className="w-11 h-11 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[#C24141] shrink-0 shadow-2xs">
               <ArrowUpRight className="w-5 h-5" />
@@ -247,11 +250,11 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
               </p>
             </div>
           </div>
-          <div className="flex sm:flex-col items-baseline sm:items-end justify-between sm:justify-center pt-2 sm:pt-0 border-t sm:border-t-0 border-[#EDF1EF] shrink-0">
+          <div className="flex flex-wrap xl:flex-col items-baseline xl:items-end justify-between xl:justify-center gap-x-3 pt-2 xl:pt-0 border-t xl:border-t-0 border-[#EDF1EF] shrink-0">
             <span className="text-2xl sm:text-[28px] font-mono font-extrabold text-[#C24141]">
-              -₹{totalIOwe.toFixed(2)}
+              -{formatRupees(totalIOwe)}
             </span>
-            <div className="sm:mt-1">
+            <div className="xl:mt-1">
               <span className="inline-block text-xs font-bold uppercase tracking-wider bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4] px-2.5 py-0.5 rounded-lg whitespace-nowrap">
                 {iOwe.length} {iOwe.length === 1 ? 'BALANCE' : 'BALANCES'}
               </span>
@@ -269,7 +272,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
               RECEIVABLES (OWED TO ME)
             </h4>
             <span className="text-xs font-medium text-[#7A867E]">
-              {owedToMe.length} active ledger items
+              {owedToMe.length} {owedToMe.length === 1 ? 'balance' : 'balances'}
             </span>
           </div>
 
@@ -314,8 +317,8 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                         {getInitials(debt.debtorName)}
                       </div>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-bold text-[#141C17] truncate">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <h4 className="text-sm font-bold text-[#141C17] truncate max-w-full">
                             {debt.debtorName}
                           </h4>
                           {isPartiallyRepaid ? (
@@ -339,7 +342,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                         REMAINING DUE
                       </span>
                       <span className="text-base sm:text-lg font-mono font-extrabold text-[#1B6E4A] whitespace-nowrap">
-                        +₹{debt.amountInRupees.toFixed(2)}
+                        +{formatRupees(debt.amountInRupees)}
                       </span>
                     </div>
                   </div>
@@ -347,16 +350,16 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                   {/* Summary context */}
                   <p className="text-xs text-[#556159]">
                     {isPartiallyRepaid
-                      ? `Original total ₹${initialAmt.toFixed(2)}. Received ₹${paidAmt.toFixed(2)} in partial settlements.`
-                      : `Awaiting full settlement of ₹${debt.amountInRupees.toFixed(2)}.`}
+                      ? `Original total ${formatRupees(initialAmt)}. Received ${formatRupees(paidAmt)} in partial settlements.`
+                      : `Awaiting full settlement of ${formatRupees(debt.amountInRupees)}.`}
                   </p>
 
                   {/* Progress Bar for Partial Repayment */}
                   {isPartiallyRepaid && (
                     <div className="space-y-1.5 pt-1">
                       <div className="flex items-center justify-between text-xs font-semibold text-[#7A867E]">
-                        <span>Repaid: ₹{paidAmt.toFixed(2)} ({percentageRepaid}%)</span>
-                        <span>Total Split: ₹{initialAmt.toFixed(2)}</span>
+                        <span>Repaid: {formatRupees(paidAmt)} ({percentageRepaid}%)</span>
+                        <span>Total Split: {formatRupees(initialAmt)}</span>
                       </div>
                       <div className="w-full h-2 bg-[#EFF3F1] rounded-full overflow-hidden">
                         <div
@@ -412,7 +415,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
               PAYABLES (I OWE)
             </h4>
             <span className="text-xs font-medium text-[#7A867E]">
-              {iOwe.length} liabilities
+              {iOwe.length} {iOwe.length === 1 ? 'balance' : 'balances'}
             </span>
           </div>
 
@@ -450,8 +453,8 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                         {getInitials(debt.creditorName)}
                       </div>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-bold text-[#141C17] truncate">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <h4 className="text-sm font-bold text-[#141C17] truncate max-w-full">
                             {debt.creditorName}
                           </h4>
                           <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-[#FEF2F2] text-[#C24141] border border-[#FECACA]">
@@ -469,7 +472,7 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                         YOU PAY
                       </span>
                       <span className="text-base sm:text-lg font-mono font-extrabold text-[#C24141] whitespace-nowrap">
-                        -₹{debt.amountInRupees.toFixed(2)}
+                        -{formatRupees(debt.amountInRupees)}
                       </span>
                     </div>
                   </div>
@@ -611,18 +614,18 @@ export const DebtsAndDues: React.FC<DebtsAndDuesProps> = ({
                         </span>
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap font-mono text-xs text-[#556159]">
-                        Balance: ₹{r.previousBalanceInRupees.toFixed(2)} →{' '}
+                        Balance: {formatRupees(r.previousBalanceInRupees)} →{' '}
                         {r.newBalanceInRupees === 0 ? (
                           <span className="text-[#1B6E4A] font-bold">₹0.00 (Settled)</span>
                         ) : (
                           <span className="font-bold text-[#141C17]">
-                            ₹{r.newBalanceInRupees.toFixed(2)}
+                            {formatRupees(r.newBalanceInRupees)}
                           </span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-right font-mono font-bold whitespace-nowrap">
                         <span className={r.isReceivable ? 'text-[#1B6E4A]' : 'text-[#C24141]'}>
-                          {r.isReceivable ? '+' : '-'} ₹{r.amountInRupees.toFixed(2)}
+                          {r.isReceivable ? '+' : '-'} {formatRupees(r.amountInRupees)}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-[#556159] max-w-xs truncate">

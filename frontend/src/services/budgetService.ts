@@ -173,7 +173,8 @@ export interface BudgetRecommendationResponse {
     generatedAt: string;
     isApproved: boolean;
     cached?: boolean;
-    rateLimited?: boolean;
+    /** Set when an AI limit or outage affected this result. */
+    notice?: string | null;
     detectedRecurring: DetectedRecurringCandidate[];
   };
 }
@@ -196,6 +197,7 @@ export interface BudgetAdviceResponse {
       sections: BudgetAdviceSection[];
       generatedAt: string;
       cached?: boolean;
+      notice?: string | null;
     } | null;
   };
 }

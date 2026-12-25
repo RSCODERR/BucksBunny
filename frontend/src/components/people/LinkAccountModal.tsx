@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Search, Link2, Loader2, AlertCircle, ShieldCheck, UserCheck } from 'lucide-react';
+import { useEscapeKey } from '../../utils/useEscapeKey';
 import { peopleService, LinkedUserInfo, PersonItem, FriendUser } from '../../services/peopleService';
 
 interface LinkAccountModalProps {
@@ -89,6 +90,8 @@ export const LinkAccountModal: React.FC<LinkAccountModalProps> = ({
       }
     };
   }, [query]);
+
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen || !person) return null;
 
@@ -220,7 +223,7 @@ export const LinkAccountModal: React.FC<LinkAccountModalProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedUser(null)}
-                className="text-xs text-[#1B6E4A] hover:underline font-semibold cursor-pointer"
+                className="tap-target text-xs text-[#1B6E4A] hover:underline font-semibold cursor-pointer"
               >
                 Change
               </button>

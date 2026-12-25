@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   LayoutGrid,
   Receipt,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { AuthUserData } from '../../services/authService';
 import { NotificationBell } from '../notifications/NotificationBell';
+import { getGreeting } from '../../utils/dateTime';
 
 export type DashboardTab =
   | 'overview'
@@ -60,7 +61,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
-  const getInitials = (name?: string, email?: string) => {
+  const getInitials = (name?: string) => {
     if (name && name.trim()) {
       const parts = name.trim().split(' ');
       if (parts.length >= 2) {
@@ -68,44 +69,45 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       }
       return name.slice(0, 2).toUpperCase();
     }
-    if (email && email.trim()) {
-      return email.slice(0, 2).toUpperCase();
-    }
     return 'BB';
   };
 
   const displayName = useMemo(() => {
-    if (currentUser?.username) {
-      const first = currentUser.username.trim().split(' ')[0];
-      return first.charAt(0).toUpperCase() + first.slice(1);
-    }
-    if (currentUser?.email) {
-      const prefix = currentUser.email.split('@')[0];
-      return prefix.charAt(0).toUpperCase() + prefix.slice(1);
-    }
-    return 'Friend';
+    // First name only. Accounts without a name are greeted by username.
+    const first = (currentUser?.name?.trim() || currentUser?.username || 'Friend').split(/\s+/)[0];
+    return first.charAt(0).toUpperCase() + first.slice(1);
   }, [currentUser]);
 
-  const formattedDate = useMemo(() => {
-    const now = new Date();
-    return now.toLocaleDateString('en-US', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    });
+  // Keeps the greeting and date right while the page stays open, and after the device wakes
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const update = () => setNow(new Date());
+    const timer = setInterval(update, 60 * 1000);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', update);
+    };
   }, []);
+
+  const greeting = getGreeting(displayName, now);
+  const formattedDate = now.toLocaleDateString('en-US', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
 
   return (
     <div className="min-h-screen bg-[#F6F8F7] flex flex-col md:flex-row text-[#141C17]">
       {/* Mobile Top Navigation */}
       <header className="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-[#E2E8E4] sticky top-0 z-30">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#141C17] flex items-center justify-center p-1.5 shadow-2xs">
+          <div className="w-8 h-8 rounded-xl bg-[#141C17] dark:border dark:border-[#2C3F35] flex items-center justify-center p-1.5 shadow-2xs">
             <img src="/logo.png" alt="BucksBunny" className="w-full h-full object-contain" />
           </div>
           <span className="font-bold text-base tracking-tight text-[#141C17]">BucksBunny</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <NotificationBell onNavigateToTab={onTabChange} />
           <button
             type="button"
@@ -115,9 +117,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           >
             {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
-          <div className="w-8 h-8 rounded-xl bg-[#EAF7EE] border border-[#CDEED6] flex items-center justify-center text-xs font-bold text-[#1B6E4A]">
-            {getInitials(currentUser?.username, currentUser?.email)}
-          </div>
         </div>
       </header>
 
@@ -132,7 +131,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
       {/* Sidebar for Desktop & Mobile Drawer */}
       <aside
-        className={`fixed md:sticky top-0 left-0 h-screen z-50 md:z-20 w-64 bg-white border-r border-[#E2E8E4] flex flex-col justify-between transition-transform duration-200 ease-in-out md:translate-x-0 ${
+        className={`fixed md:sticky top-0 left-0 h-screen z-50 md:z-20 w-64 md:w-56 lg:w-64 shrink-0 bg-white border-r border-[#E2E8E4] flex flex-col justify-between transition-transform duration-200 ease-in-out md:translate-x-0 ${
           isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -140,7 +139,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           {/* Logo & Subtitle */}
           <div className="p-5 border-b border-[#EDF1EF]">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#141C17] flex items-center justify-center p-1.5 shadow-xs shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#141C17] dark:border dark:border-[#2C3F35] flex items-center justify-center p-1.5 shadow-xs shrink-0">
                 <img
                   src="/logo.png"
                   alt="BucksBunny Logo"
@@ -151,7 +150,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 <h1 className="font-extrabold text-base text-[#141C17] leading-tight tracking-tight">
                   BucksBunny
                 </h1>
-                <p className="text-[11px] text-[#7A867E] font-medium">your money companion</p>
+                <p className="text-xs text-[#7A867E] font-medium">your money companion</p>
               </div>
             </div>
           </div>
@@ -171,7 +170,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                   }}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer text-left ${
                     isActive
-                      ? 'bg-[#18231E] text-white shadow-xs'
+                      ? 'bg-[#18231E] dark:bg-[#1B6E4A] text-white shadow-xs'
                       : 'text-[#556159] hover:bg-[#EFF3F1] hover:text-[#18231E]'
                   }`}
                 >
@@ -185,7 +184,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                   </div>
                   {item.badge && (
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                      className={`text-xs font-bold px-2 py-0.5 rounded-md ${
                         item.badgeColor || 'bg-[#EAF7EE] text-[#1B6E4A]'
                       }`}
                     >
@@ -203,14 +202,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           <div className="flex items-center justify-between p-2 rounded-xl hover:bg-[#F8FAF9] transition-colors">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-[#EAF7EE] border border-[#CDEED6] flex items-center justify-center text-xs font-bold text-[#1B6E4A] shrink-0">
-                {getInitials(currentUser?.username, currentUser?.email)}
+                {getInitials(currentUser?.username)}
               </div>
               <div className="min-w-0 truncate">
                 <p className="text-xs font-bold text-[#141C17] truncate">
                   {currentUser?.username || 'Personal Ledger'}
-                </p>
-                <p className="text-[11px] text-[#7A867E] truncate">
-                  {currentUser?.email || ''}
                 </p>
               </div>
             </div>
@@ -218,6 +214,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               type="button"
               onClick={onSignOut}
               title="Sign Out"
+              aria-label="Sign out"
               className="p-1.5 text-[#7A867E] hover:text-[#DC2626] hover:bg-[#FEF2F2] rounded-lg transition-colors cursor-pointer shrink-0"
             >
               <LogOut className="w-4 h-4" />
@@ -229,28 +226,28 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       {/* Main Workspace */}
       <div className="flex-1 flex flex-col min-w-0 pb-20 md:pb-6">
         {/* Top Header Bar (Desktop >= md, matches UXpilot reference) */}
-        <header className="hidden md:flex h-20 bg-[#F6F8F7] px-6 lg:px-8 items-center justify-between sticky top-0 z-20 border-b border-[#E2E8E4]/60 backdrop-blur-md">
+        <header className="hidden md:flex h-20 bg-[#F6F8F7] dark:bg-[#0C120F]/95 px-5 lg:px-8 items-center justify-between gap-4 sticky top-0 z-20 border-b border-[#E2E8E4]/60 backdrop-blur-md">
           {/* Greeting Area */}
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-[#7A867E]">
               {formattedDate}
             </p>
-            <h2 className="text-lg lg:text-xl font-extrabold text-[#141C17] tracking-tight">
-              Hey {displayName}, you're doing well this month! 🐰
+            <h2 className="text-base lg:text-xl font-extrabold text-[#141C17] tracking-tight truncate">
+              {greeting}
             </h2>
           </div>
 
           {/* Right Header Actions */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 lg:gap-3 shrink-0">
             {/* Search Pill */}
-            <div className="relative">
+            <div className="relative hidden lg:block">
               <Search className="w-3.5 h-3.5 text-[#7A867E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Find in ledger or friends..."
                 onClick={() => onTabChange('transactions')}
                 readOnly
-                className="pl-8 pr-4 py-2 bg-white border border-[#E2E8E4] rounded-xl text-xs text-[#141C17] placeholder-[#8C9890] shadow-2xs hover:border-[#CBD5D0] focus:outline-none transition-colors w-48 lg:w-56 cursor-pointer"
+                className="pl-8 pr-4 py-2 bg-white border border-[#E2E8E4] rounded-xl text-xs text-[#141C17] placeholder-[#8C9890] shadow-2xs hover:border-[#CBD5D0] focus:outline-none transition-colors w-44 xl:w-56 cursor-pointer"
               />
             </div>
 
@@ -266,24 +263,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Add expense</span>
             </button>
-
-            {/* User Profile Avatar */}
-            <div
-              title={currentUser?.email || currentUser?.username}
-              className="w-9 h-9 rounded-xl bg-[#EAF7EE] border border-[#CDEED6] flex items-center justify-center font-bold text-xs text-[#1B6E4A] cursor-pointer"
-            >
-              {getInitials(currentUser?.username, currentUser?.email)}
-            </div>
           </div>
         </header>
 
         {/* Mobile Sub-Header Greeting */}
         <div className="md:hidden px-4 pt-4 pb-2">
-          <p className="text-[11px] font-medium text-[#7A867E]">
+          <p className="text-xs font-medium text-[#7A867E]">
             {formattedDate}
           </p>
-          <h2 className="text-base font-extrabold text-[#141C17] tracking-tight">
-            Hey {displayName}, you're doing well! 🐰
+          <h2 className="text-base font-extrabold text-[#141C17] tracking-tight break-words">
+            {greeting}
           </h2>
         </div>
 
@@ -303,7 +292,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           }`}
         >
           <LayoutGrid className="w-5 h-5" />
-          <span className="text-[10px] font-semibold">Home</span>
+          <span className="text-xs font-semibold">Home</span>
         </button>
 
         <button
@@ -314,7 +303,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           }`}
         >
           <ArrowLeftRight className="w-5 h-5" />
-          <span className="text-[10px] font-semibold">Dues</span>
+          <span className="text-xs font-semibold">Dues</span>
         </button>
 
         {/* Prominent Elevated Center Plus Button */}
@@ -335,7 +324,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           }`}
         >
           <Users className="w-5 h-5" />
-          <span className="text-[10px] font-semibold">Friends</span>
+          <span className="text-xs font-semibold">Friends</span>
         </button>
 
         <button
@@ -346,7 +335,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           }`}
         >
           <Settings className="w-5 h-5" />
-          <span className="text-[10px] font-semibold">Settings</span>
+          <span className="text-xs font-semibold">Settings</span>
         </button>
       </nav>
     </div>

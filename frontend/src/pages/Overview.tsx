@@ -27,6 +27,8 @@ import {
 import { budgetService, BudgetData } from '../services/budgetService';
 import { NeedsAttentionSection } from '../components/overview/NeedsAttentionSection';
 import { SpendingInsightsSection } from '../components/overview/SpendingInsightsSection';
+import { QuickAddSection } from '../components/overview/QuickAddSection';
+import { useTheme, resolveChartColor } from '../utils/theme';
 
 interface OverviewProps {
   onOpenAddExpense: () => void;
@@ -59,6 +61,7 @@ export const Overview: React.FC<OverviewProps> = ({
   onNavigateToTab,
   refreshTrigger = 0,
 }) => {
+  const { isDark } = useTheme();
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [overviewData, setOverviewData] = useState<ExpenseOverviewData | null>(null);
@@ -67,6 +70,7 @@ export const Overview: React.FC<OverviewProps> = ({
   const [actionSuccessMsg, setActionSuccessMsg] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [transactionFilter, setTransactionFilter] = useState<'all' | 'personal' | 'shared'>('all');
+  const [localRefreshTrigger, setLocalRefreshTrigger] = useState<number>(0);
 
   const fetchOverview = useCallback(async () => {
     try {
@@ -99,7 +103,7 @@ export const Overview: React.FC<OverviewProps> = ({
   }, [fetchOverview, refreshTrigger]);
 
   const handleDeleteExpense = async (txId: string, title: string) => {
-    if (!window.confirm(`Are you sure you want to delete "${title}"? This will permanently remove it from your database.`)) {
+    if (!window.confirm(`Delete "${title}"? This cannot be undone.`)) {
       return;
     }
 
@@ -111,7 +115,7 @@ export const Overview: React.FC<OverviewProps> = ({
       // Re-fetch overview to guarantee exact database recalculation
       await fetchOverview();
 
-      setActionSuccessMsg(`Transaction "${title}" deleted from database.`);
+      setActionSuccessMsg(`Deleted "${title}".`);
       setTimeout(() => {
         setActionSuccessMsg(null);
       }, 4000);
@@ -121,6 +125,15 @@ export const Overview: React.FC<OverviewProps> = ({
     } finally {
       setDeletingTxId(null);
     }
+  };
+
+  const handleQuickExpenseTriggered = async (message: string) => {
+    await fetchOverview();
+    setLocalRefreshTrigger((prev) => prev + 1);
+    setActionSuccessMsg(message);
+    setTimeout(() => {
+      setActionSuccessMsg((prev) => (prev === message ? null : prev));
+    }, 4000);
   };
 
   const formatRupees = (amountInRupees: number) => {
@@ -227,7 +240,13 @@ export const Overview: React.FC<OverviewProps> = ({
       {/* Needs Your Attention Section (only visible when actionable items exist) */}
       <NeedsAttentionSection
         onNavigateToTab={onNavigateToTab}
+        refreshTrigger={refreshTrigger + localRefreshTrigger}
+      />
+
+      {/* Quick Add Frequent Items (Dashboard-only, max 5 saved presets) */}
+      <QuickAddSection
         refreshTrigger={refreshTrigger}
+        onExpenseTriggered={handleQuickExpenseTriggered}
       />
 
       {!hasExpensesOrDebts ? (
@@ -260,7 +279,7 @@ export const Overview: React.FC<OverviewProps> = ({
           {/* 4 Metric Cards Grid (Matches UXpilot screenshot top row) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Metric 1: Featured Dark Card (Total Spending / Net Volume) */}
-            <div className="bg-[#15241C] text-white border border-[#23352A] rounded-2xl p-5 shadow-xs relative overflow-hidden flex flex-col justify-between min-h-[135px]">
+            <div className="bg-[#15241C] text-white border border-[#23352A] rounded-2xl p-5 shadow-xs relative overflow-hidden @container flex flex-col justify-between min-h-[135px]">
               {/* Subtle top right decorative arc */}
               <div className="w-24 h-24 rounded-full bg-[#1F3D2E] opacity-50 absolute -top-6 -right-6 pointer-events-none" />
 
@@ -269,13 +288,13 @@ export const Overview: React.FC<OverviewProps> = ({
                   Total Spending
                 </span>
                 <div className="my-1.5">
-                  <span className="text-2xl sm:text-[30px] font-extrabold text-white font-mono tracking-tight">
+                  <span className="stat-amount font-extrabold text-white font-mono tracking-tight">
                     {formatRupees(data.totalSpendingInRupees)}
                   </span>
                 </div>
               </div>
 
-              <div className="relative z-10 text-xs text-[#8B9D93] flex items-center gap-2">
+              <div className="relative z-10 text-xs text-[#8B9D93] flex flex-wrap items-center gap-x-2">
                 <span>{formatRupees(data.personalShareInRupees)} personal</span>
                 <span>•</span>
                 <span>{data.transactionCount} entries</span>
@@ -283,7 +302,7 @@ export const Overview: React.FC<OverviewProps> = ({
             </div>
 
             {/* Metric 2: Your Personal Share */}
-            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#CBD5D0] transition-colors min-h-[135px]">
+            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs @container flex flex-col justify-between hover:border-[#CBD5D0] transition-colors min-h-[135px]">
               <div className="flex items-center justify-between text-[#7A867E]">
                 <span className="text-xs font-bold uppercase tracking-wider">
                   Personal Share
@@ -293,7 +312,7 @@ export const Overview: React.FC<OverviewProps> = ({
                 </div>
               </div>
               <div className="my-1.5">
-                <span className="text-2xl sm:text-[28px] font-extrabold text-[#141C17] font-mono tracking-tight">
+                <span className="stat-amount font-extrabold text-[#141C17] font-mono tracking-tight">
                   {formatRupees(data.personalShareInRupees)}
                 </span>
               </div>
@@ -303,7 +322,7 @@ export const Overview: React.FC<OverviewProps> = ({
             </div>
 
             {/* Metric 3: Money Owed to You */}
-            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#CBD5D0] transition-colors min-h-[135px]">
+            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs @container flex flex-col justify-between hover:border-[#CBD5D0] transition-colors min-h-[135px]">
               <div className="flex items-center justify-between text-[#7A867E]">
                 <span className="text-xs font-bold uppercase tracking-wider">
                   You're Owed
@@ -313,7 +332,7 @@ export const Overview: React.FC<OverviewProps> = ({
                 </div>
               </div>
               <div className="my-1.5">
-                <span className="text-2xl sm:text-[28px] font-extrabold text-[#1B6E4A] font-mono tracking-tight">
+                <span className="stat-amount font-extrabold text-[#1B6E4A] font-mono tracking-tight">
                   +{formatRupees(data.moneyOwedToUserInRupees)}
                 </span>
               </div>
@@ -324,7 +343,7 @@ export const Overview: React.FC<OverviewProps> = ({
             </div>
 
             {/* Metric 4: Money You Owe */}
-            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#CBD5D0] transition-colors min-h-[135px]">
+            <div className="bg-white border border-[#E2E8E4] rounded-2xl p-5 shadow-xs @container flex flex-col justify-between hover:border-[#CBD5D0] transition-colors min-h-[135px]">
               <div className="flex items-center justify-between text-[#7A867E]">
                 <span className="text-xs font-bold uppercase tracking-wider">
                   You Owe
@@ -334,7 +353,7 @@ export const Overview: React.FC<OverviewProps> = ({
                 </div>
               </div>
               <div className="my-1.5">
-                <span className="text-2xl sm:text-[28px] font-extrabold text-[#C24141] font-mono tracking-tight">
+                <span className="stat-amount font-extrabold text-[#C24141] font-mono tracking-tight">
                   -{formatRupees(data.moneyUserOwesInRupees)}
                 </span>
               </div>
@@ -349,7 +368,7 @@ export const Overview: React.FC<OverviewProps> = ({
           <SpendingInsightsSection
             onNavigateToTab={onNavigateToTab}
             onOpenAddExpense={onOpenAddExpense}
-            refreshTrigger={refreshTrigger}
+            refreshTrigger={refreshTrigger + localRefreshTrigger}
           />
 
           {/* Middle Grid: Left ~60% (7 cols), Right ~40% (5 cols) */}
@@ -365,7 +384,7 @@ export const Overview: React.FC<OverviewProps> = ({
                       Spending Breakdown
                     </h3>
                     <p className="text-xs text-[#7A867E] mt-0.5">
-                      Classified ledger distribution for current cycle
+                      All recorded expenses, by category
                     </p>
                   </div>
                   <span className="text-sm sm:text-base font-extrabold text-[#141C17] font-mono">
@@ -382,7 +401,7 @@ export const Overview: React.FC<OverviewProps> = ({
                         title={`${cat.category}: ${formatRupees(cat.totalInRupees)} (${cat.percentage}%)`}
                         style={{
                           width: `${cat.percentage}%`,
-                          backgroundColor: cat.color,
+                          backgroundColor: resolveChartColor(cat.color, isDark),
                         }}
                         className="h-full transition-all duration-300"
                       />
@@ -394,7 +413,7 @@ export const Overview: React.FC<OverviewProps> = ({
 
                 {/* Category Legend Grid (2 columns) */}
                 {data.categoryBreakdown.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-1">
+                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-6 gap-y-2.5 pt-1">
                     {data.categoryBreakdown.map((cat, idx) => (
                       <div
                         key={idx}
@@ -403,21 +422,21 @@ export const Overview: React.FC<OverviewProps> = ({
                         <div className="flex items-center gap-2 min-w-0">
                           <span
                             className="w-2.5 h-2.5 rounded-full shrink-0"
-                            style={{ backgroundColor: cat.color }}
+                            style={{ backgroundColor: resolveChartColor(cat.color, isDark) }}
                           />
                           <span className="font-semibold text-[#141C17] truncate">
                             {cat.category}
                           </span>
                         </div>
                         <span className="font-mono font-medium text-[#556159] shrink-0 ml-2">
-                          {formatRupees(cat.totalInRupees)} ({cat.percentage}%)
+                          {formatRupees(cat.totalInRupees)} ({cat.percentage === 0 && cat.totalInRupees > 0 ? '<1' : cat.percentage}%)
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
                   <p className="text-xs text-[#7A867E] text-center py-2">
-                    No categorized spending recorded for this cycle.
+                    No categorized spending recorded yet.
                   </p>
                 )}
               </div>
@@ -434,7 +453,7 @@ export const Overview: React.FC<OverviewProps> = ({
                       Recent expenditure trend across ledger
                     </p>
                   </div>
-                  <span className="text-[11px] bg-[#F8FAFC] text-[#556159] px-2.5 py-0.5 rounded-lg border border-[#E2E8E4] font-semibold">
+                  <span className="text-xs bg-[#F8FAFC] text-[#556159] px-2.5 py-0.5 rounded-lg border border-[#E2E8E4] font-semibold">
                     Past Cycles
                   </span>
                 </div>
@@ -492,7 +511,7 @@ export const Overview: React.FC<OverviewProps> = ({
                             </td>
                             <td className="py-2.5 text-right">
                               <span
-                                className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-lg border ${
+                                className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-lg border ${
                                   row.status === 'Active'
                                     ? 'bg-[#EAF7EE] text-[#1B6E4A] border-[#CDEED6]'
                                     : 'bg-[#F8FAFC] text-[#7A867E] border-[#E2E8E4]'
@@ -526,7 +545,7 @@ export const Overview: React.FC<OverviewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateToTab?.('debts')}
-                    className="text-xs font-semibold text-[#1B6E4A] hover:underline flex items-center gap-0.5 cursor-pointer"
+                    className="tap-target text-xs font-semibold text-[#1B6E4A] hover:underline flex items-center gap-0.5 cursor-pointer"
                   >
                     <span>View all</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -534,7 +553,7 @@ export const Overview: React.FC<OverviewProps> = ({
                 </div>
 
                 {/* Net pill strip (Matches UXpilot screenshot Net +$194.50 | Owed ... | Owe ...) */}
-                <div className="flex items-center justify-between p-2.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl text-[11px] font-medium">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 p-2.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl text-xs font-medium">
                   <div>
                     <span className="text-[#7A867E] mr-1">Net</span>
                     <span className={`font-bold font-mono ${
@@ -595,11 +614,11 @@ export const Overview: React.FC<OverviewProps> = ({
                                 {personDisplayName}
                               </span>
                               {debt.notes ? (
-                                <p className="text-[11px] text-[#7A867E] truncate">
+                                <p className="text-xs text-[#7A867E] truncate">
                                   {debt.notes}
                                 </p>
                               ) : (
-                                <p className="text-[11px] text-[#7A867E]">
+                                <p className="text-xs text-[#7A867E]">
                                   {debt.isReceivable ? 'Pending settlement' : 'To be settled'}
                                 </p>
                               )}
@@ -617,7 +636,7 @@ export const Overview: React.FC<OverviewProps> = ({
                             >
                               {debt.isReceivable ? '+' : '-'}{formatRupees(debt.amountInRupees)}
                             </span>
-                            <span className="text-[10px] text-[#7A867E]">
+                            <span className="text-xs text-[#7A867E]">
                               {debt.isReceivable ? 'owes you' : 'you owe'}
                             </span>
                           </div>
@@ -657,7 +676,7 @@ export const Overview: React.FC<OverviewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateToTab?.('budgets')}
-                    className="text-xs font-semibold text-[#1B6E4A] hover:underline flex items-center gap-0.5 cursor-pointer"
+                    className="tap-target text-xs font-semibold text-[#1B6E4A] hover:underline flex items-center gap-0.5 cursor-pointer"
                   >
                     <span>{budgetSummary?.isConfigured ? 'Manage' : 'Set up'}</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -668,19 +687,19 @@ export const Overview: React.FC<OverviewProps> = ({
                   <div className="space-y-3">
                     <div className="grid grid-cols-3 gap-2 text-xs">
                       <div>
-                        <span className="text-[11px] text-[#7A867E] block">Budget</span>
+                        <span className="text-xs text-[#7A867E] block">Budget</span>
                         <span className="font-mono font-bold text-[#141C17]">
                           {formatRupees(budgetSummary.budgetLimitInRupees)}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[11px] text-[#7A867E] block">Spent</span>
+                        <span className="text-xs text-[#7A867E] block">Spent</span>
                         <span className="font-mono font-bold text-[#141C17]">
                           {formatRupees(budgetSummary.spentInRupees)}
                         </span>
                       </div>
                       <div className="text-right">
-                        <span className="text-[11px] text-[#7A867E] block">
+                        <span className="text-xs text-[#7A867E] block">
                           {budgetSummary.remainingInPaise < 0 ? 'Over by' : 'Remaining'}
                         </span>
                         <span
@@ -712,7 +731,7 @@ export const Overview: React.FC<OverviewProps> = ({
                           }`}
                         />
                       </div>
-                      <div className="flex items-center justify-between text-[11px] text-[#556159]">
+                      <div className="flex items-center justify-between text-xs text-[#556159]">
                         <span>{budgetSummary.percentageConsumed}% consumed</span>
                         {budgetSummary.periodTiming && (
                           <span>{budgetSummary.periodTiming.daysRemaining}d left</span>
@@ -728,7 +747,7 @@ export const Overview: React.FC<OverviewProps> = ({
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-[#141C17]">No monthly budget yet</p>
-                        <p className="text-[11px] text-[#556159] truncate">
+                        <p className="text-xs text-[#556159] truncate">
                           Set one limit and let Bunny suggest category caps.
                         </p>
                       </div>
@@ -759,7 +778,7 @@ export const Overview: React.FC<OverviewProps> = ({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2.5 flex-wrap">
+              <div className="flex items-center gap-2.5 flex-wrap w-full sm:w-auto">
                 {/* Segmented Filter Pills (All / Personal / Shared) */}
                 <div className="p-1 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex items-center gap-1 text-xs">
                   <button
@@ -798,14 +817,14 @@ export const Overview: React.FC<OverviewProps> = ({
                 </div>
 
                 {/* Search Pill */}
-                <div className="relative">
+                <div className="relative flex-1 sm:flex-initial min-w-[140px]">
                   <Search className="w-3.5 h-3.5 text-[#8C9890] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search..."
-                    className="bg-white border border-[#D5DDD8] rounded-xl shadow-2xs pl-8 pr-3 py-1.5 text-xs text-[#141C17] placeholder-[#8C9890] focus:outline-none focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15 w-36 sm:w-44 transition-colors"
+                    className="bg-white border border-[#D5DDD8] rounded-xl shadow-2xs pl-8 pr-3 py-1.5 text-xs text-[#141C17] placeholder-[#8C9890] focus:outline-none focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15 w-full sm:w-44 transition-colors"
                   />
                 </div>
               </div>
@@ -821,54 +840,50 @@ export const Overview: React.FC<OverviewProps> = ({
                   const isSplit = tx.splitStatus.toLowerCase().includes('split') || tx.splitStatus.toLowerCase().includes('owe');
 
                   return (
-                    <div key={tx.id} className="py-3.5 space-y-2 hover:bg-[#F8FAFC] px-2 rounded-xl transition-colors">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className={`w-9 h-9 rounded-xl ${bg} ${text} border ${border} flex items-center justify-center shrink-0 shadow-2xs`}>
-                            <Icon className="w-4 h-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="font-bold text-xs sm:text-sm text-[#141C17] truncate">
-                              {tx.merchant || tx.title}
-                            </div>
-                            <div className="text-[11px] text-[#7A867E] flex items-center gap-1.5 flex-wrap">
-                              <span className="font-medium">{tx.category}</span>
-                              <span>•</span>
-                              <span>{tx.date}</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="text-right shrink-0">
-                          <div className="font-mono font-bold text-xs sm:text-sm text-[#141C17]">
-                            -{formatRupees(tx.amountInRupees)}
-                          </div>
-                          <div className="text-[11px]">
-                            {isOwed ? (
-                              <span className="text-[#C24141] font-semibold">{tx.splitStatus}</span>
-                            ) : isSplit ? (
-                              <span className="text-[#1B6E4A] font-semibold">{tx.splitStatus}</span>
-                            ) : (
-                              <span className="text-[#7A867E]">Personal</span>
-                            )}
-                          </div>
-                        </div>
+                    <div key={tx.id} className="py-3.5 px-2 flex items-start gap-3 hover:bg-[#F8FAFC] rounded-xl transition-colors">
+                      <div className={`w-9 h-9 rounded-xl ${bg} ${text} border ${border} flex items-center justify-center shrink-0 shadow-2xs`}>
+                        <Icon className="w-4 h-4" />
                       </div>
-
-                      <div className="flex items-center justify-end pt-0.5">
-                        <button
-                          type="button"
-                          disabled={isDeleting}
-                          onClick={() => handleDeleteExpense(tx.id, tx.title)}
-                          title="Delete transaction"
-                          className="p-1 text-[#8C9890] hover:text-[#DC2626] rounded transition-colors cursor-pointer disabled:opacity-50"
-                        >
-                          {isDeleting ? (
-                            <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#DC2626]" />
-                          ) : (
-                            <Trash2 className="w-3.5 h-3.5" />
-                          )}
-                        </button>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <span className="font-bold text-sm text-[#141C17] truncate min-w-0">
+                            {tx.merchant || tx.title}
+                          </span>
+                          <span className="font-mono font-bold text-sm text-[#141C17] shrink-0">
+                            -{formatRupees(tx.amountInRupees)}
+                          </span>
+                        </div>
+                        <div className="flex items-end justify-between gap-3">
+                          <div className="min-w-0 text-xs">
+                            <p className="text-[#7A867E] mt-0.5">
+                              <span className="font-medium">{tx.category}</span> • {tx.date}
+                            </p>
+                            <p
+                              className={`mt-0.5 break-words ${
+                                isOwed
+                                  ? 'text-[#C24141] font-semibold'
+                                  : isSplit
+                                  ? 'text-[#1B6E4A] font-semibold'
+                                  : 'text-[#7A867E]'
+                              }`}
+                            >
+                              {isOwed || isSplit ? tx.splitStatus : 'Personal'}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={isDeleting}
+                            onClick={() => handleDeleteExpense(tx.id, tx.title)}
+                            aria-label={`Delete ${tx.merchant || tx.title}`}
+                            className="p-2.5 -mr-2 -mb-2 shrink-0 text-[#8C9890] hover:text-[#DC2626] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            {isDeleting ? (
+                              <RefreshCw className="w-4 h-4 animate-spin text-[#DC2626]" />
+                            ) : (
+                              <Trash2 className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );
@@ -920,7 +935,7 @@ export const Overview: React.FC<OverviewProps> = ({
 
                           {/* Category */}
                           <td className="py-3.5 px-4">
-                            <span className="bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4] text-[11px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap">
+                            <span className="bg-[#F8FAFC] text-[#556159] border border-[#E2E8E4] text-xs font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap">
                               {tx.category}
                             </span>
                           </td>

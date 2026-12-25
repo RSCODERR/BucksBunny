@@ -73,6 +73,10 @@ export interface ItemHabitItem {
 
 export interface BudgetPerformanceData {
   isConfigured: boolean;
+  /** True when the month has its own plan, which is edited in Budgets. */
+  isMonthlyPlan?: boolean;
+  /** The month that the limit and percentage refer to. */
+  periodLabel?: string;
   budgetLimitInPaise?: number;
   budgetLimitInRupees?: number;
   remainingInPaise?: number;
@@ -95,6 +99,8 @@ export interface AiInsightItem {
 export interface AiInsightsPayload {
   source: 'ai' | 'deterministic';
   items: AiInsightItem[];
+  /** Set when an AI limit or outage affected these notes. */
+  notice: string | null;
 }
 
 export interface MonthlyTrendMonth {
@@ -205,6 +211,7 @@ export const insightsService = {
 
     return apiClient<InsightsApiResponse>(`/insights?${params.toString()}`, {
       method: 'GET',
+      timeoutMs: 14000, // The first view after a change can wait for the AI model
     });
   },
 

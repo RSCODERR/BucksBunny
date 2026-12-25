@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { formatRupees } from '../../utils/money';
+import { useEscapeKey } from '../../utils/useEscapeKey';
 import {
   X,
   UserCheck,
@@ -73,6 +75,8 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
       setIsLoading(false);
     }
   };
+
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -200,7 +204,7 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
                         ) : (
                           <ArrowUpRight className="w-5 h-5" />
                         )}
-                        ₹{balance.balanceInRupees.toFixed(2)}
+                        {formatRupees(balance.balanceInRupees)}
                       </span>
                     </div>
                   ) : (
@@ -350,10 +354,10 @@ export const PersonDetailsModal: React.FC<PersonDetailsModalProps> = ({
 
                         <div className="text-right">
                           <div className="text-xs font-bold font-mono text-[#141C17]">
-                            ₹{exp.theirShareInRupees.toFixed(2)}
+                            {formatRupees(exp.theirShareInRupees)}
                           </div>
                           <div className="text-xs text-[#556159]">
-                            of ₹{exp.totalAmountInRupees.toFixed(2)} total
+                            of {formatRupees(exp.totalAmountInRupees)} total
                           </div>
                         </div>
                       </div>

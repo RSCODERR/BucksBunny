@@ -66,7 +66,7 @@ export const NeedsAttentionSection: React.FC<NeedsAttentionSectionProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#1B6E4A] animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-[#1B6E4A]" />
           <h3 className="text-xs sm:text-sm font-bold text-[#141C17] uppercase tracking-wider">
             Needs Your Attention
           </h3>
@@ -79,7 +79,7 @@ export const NeedsAttentionSection: React.FC<NeedsAttentionSectionProps> = ({
           <button
             type="button"
             onClick={() => onNavigateToTab?.('people')}
-            className="text-xs font-semibold text-[#1B6E4A] hover:underline flex items-center gap-0.5 cursor-pointer"
+            className="tap-target text-xs font-semibold text-[#1B6E4A] hover:underline flex items-center gap-0.5 cursor-pointer"
           >
             <span>View all</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -92,9 +92,9 @@ export const NeedsAttentionSection: React.FC<NeedsAttentionSectionProps> = ({
         {items.slice(0, 4).map((item) => (
           <div
             key={item.id}
-            className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex items-start justify-between gap-3 hover:border-[#CBD5D0] transition-colors"
+            className="p-3.5 bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl flex flex-wrap items-start justify-end gap-3 hover:border-[#CBD5D0] transition-colors"
           >
-            <div className="flex items-start gap-3 min-w-0">
+            <div className="flex items-start gap-3 min-w-0 flex-1 basis-52">
               <div className="w-8 h-8 rounded-xl bg-white border border-[#E2E8E4] flex items-center justify-center shrink-0 shadow-2xs">
                 {item.type === 'friend_request' ? (
                   <UserPlus className="w-4 h-4 text-[#1B6E4A]" />
@@ -103,13 +103,13 @@ export const NeedsAttentionSection: React.FC<NeedsAttentionSectionProps> = ({
                 )}
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#141C17] truncate">
+                <p className="text-xs font-bold text-[#141C17]">
                   {item.title}
                 </p>
                 <p className="text-xs text-[#556159] mt-0.5 line-clamp-2">
                   {item.message}
                 </p>
-                <div className="flex items-center gap-1 mt-1 text-xs text-[#8C9890]">
+                <div className="flex items-center gap-1 mt-1 text-xs text-[#7A867E]">
                   <Clock className="w-3 h-3" />
                   <span>{formatRelativeTime(item.date)}</span>
                 </div>

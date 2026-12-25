@@ -16,6 +16,7 @@ import {
   ChevronLeft,
 } from 'lucide-react';
 import { EXPENSE_CATEGORIES, ExpenseCategory } from '../../services/expenseService';
+import { useEscapeKey } from '../../utils/useEscapeKey';
 import {
   AllocationSource,
   BudgetAllocationMode,
@@ -100,7 +101,7 @@ export const BudgetPlannerModal: React.FC<BudgetPlannerModalProps> = ({
     adviceNotes: string[];
     promptVersion: string;
     generatedAt: string;
-    rateLimited?: boolean;
+    notice?: string | null;
   } | null>(null);
 
   const [hasManualEdits, setHasManualEdits] = useState<boolean>(false);
@@ -227,6 +228,8 @@ export const BudgetPlannerModal: React.FC<BudgetPlannerModalProps> = ({
     };
   }, [rows, parsedOverallPaise]);
 
+  useEscapeKey(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const detectedRecurring = existingWorkspace?.detectedRecurring || [];
@@ -341,7 +344,8 @@ export const BudgetPlannerModal: React.FC<BudgetPlannerModalProps> = ({
         overallBudgetInPaise: parsedOverallPaise,
         fixedExpenses: buildFixedPayload(),
         goal: buildGoalPayload(),
-        forceRegenerate,
+        // Only a repeat request needs a new answer. The first one can use a saved answer.
+        forceRegenerate: forceRegenerate && recommendedSnapshot !== null,
       });
 
       const rec = res.data;
@@ -354,7 +358,7 @@ export const BudgetPlannerModal: React.FC<BudgetPlannerModalProps> = ({
         adviceNotes: rec.adviceNotes,
         promptVersion: rec.promptVersion,
         generatedAt: rec.generatedAt,
-        rateLimited: rec.rateLimited,
+        notice: rec.notice,
       });
 
       const rowSource: AllocationSource =
@@ -865,9 +869,12 @@ export const BudgetPlannerModal: React.FC<BudgetPlannerModalProps> = ({
                   >
                     {recommendedSnapshot.overallExplanation}
                   </p>
-                  {recommendedSnapshot.rateLimited && (
+                  {recommendedSnapshot.notice && (
                     <p className="text-xs text-[#FCD34D]">
-                      AI request rate limit reached briefly; generated using deterministic historical weighting.
+                      {recommendedSnapshot.notice}
+                      {recommendedSnapshot.source === 'ai'
+                        ? ' This is your previous suggestion.'
+                        : ' This suggestion is calculated from your spending history.'}
                     </p>
                   )}
                 </div>

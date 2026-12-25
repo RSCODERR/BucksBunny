@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (.dark &);
 
 @layer base {
   :root {
@@ -20,6 +21,25 @@
 
   code, pre {
     font-family: var(--font-mono);
+  }
+}
+
+@layer components {
+  /* Money totals scale with their card (needs @container on the card) so crore amounts still fit */
+  .stat-amount {
+    font-size: clamp(1.0625rem, 10cqi, 1.75rem);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  /* Gives small text links a finger-sized touch area without changing the layout */
+  .tap-target {
+    position: relative;
+  }
+  .tap-target::after {
+    content: '';
+    position: absolute;
+    inset: -12px -8px;
   }
 }
 

@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { formatRupees } from '../utils/money';
+import { useEscapeKey } from '../utils/useEscapeKey';
 import {
   Users,
   UserPlus,
@@ -32,11 +34,12 @@ import { PersonDetailsModal } from '../components/people/PersonDetailsModal';
 
 interface PeopleProps {
   onOpenAddExpense?: () => void;
+  refreshTrigger?: number;
 }
 
 type TabType = 'all' | 'friends' | 'requests';
 
-export const People: React.FC<PeopleProps> = () => {
+export const People: React.FC<PeopleProps> = ({ refreshTrigger = 0 }) => {
   const [activeTab, setActiveTab] = useState<TabType>('all');
 
   // People & Friends Data
@@ -65,6 +68,7 @@ export const People: React.FC<PeopleProps> = () => {
   const [personToLink, setPersonToLink] = useState<PersonItem | null>(null);
   const [personToUnlink, setPersonToUnlink] = useState<PersonItem | null>(null);
   const [personToDelete, setPersonToDelete] = useState<PersonItem | null>(null);
+  useEscapeKey(Boolean(personToDelete), () => setPersonToDelete(null));
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [activeRepaymentDebt, setActiveRepaymentDebt] = useState<DebtItem | null>(null);
 
@@ -105,7 +109,7 @@ export const People: React.FC<PeopleProps> = () => {
 
   useEffect(() => {
     loadAllData();
-  }, []);
+  }, [refreshTrigger]);
 
   const handleAddManualPerson = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -287,7 +291,7 @@ export const People: React.FC<PeopleProps> = () => {
           <button
             type="button"
             onClick={() => setError(null)}
-            className="text-xs text-[#C24141] hover:underline cursor-pointer"
+            className="tap-target text-xs text-[#C24141] hover:underline cursor-pointer"
           >
             Dismiss
           </button>
@@ -579,7 +583,7 @@ export const People: React.FC<PeopleProps> = () => {
                             ) : (
                               <ArrowUpRight className="w-3.5 h-3.5" />
                             )}
-                            ₹{person.balanceInRupees.toFixed(2)}
+                            {formatRupees(person.balanceInRupees)}
                           </span>
                           <p className="text-xs text-[#7A867E] font-medium">
                             {person.isReceivable ? 'owes you' : 'you owe'}
@@ -991,7 +995,7 @@ export const People: React.FC<PeopleProps> = () => {
                   </p>
                 </div>
               </div>
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setPersonToDelete(null)}
                 className="p-1 text-[#7A867E] hover:text-[#141C17] rounded-lg transition-colors cursor-pointer"

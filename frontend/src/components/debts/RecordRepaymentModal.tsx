@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { formatRupees } from '../../utils/money';
+import { useEscapeKey } from '../../utils/useEscapeKey';
 import {
   X,
   Check,
@@ -9,6 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { expenseService, DebtItem } from '../../services/expenseService';
+import { toLocalDateInput } from '../../utils/dateTime';
 
 export interface RecordRepaymentModalProps {
   isOpen: boolean;
@@ -27,7 +30,7 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
   const [repayAmount, setRepayAmount] = useState<string>('');
   const [paymentChannel, setPaymentChannel] = useState<string>('UPI Transfer');
   const [repayMemo, setRepayMemo] = useState<string>('');
-  const [repayDate, setRepayDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [repayDate, setRepayDate] = useState<string>(() => toLocalDateInput());
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,7 +46,7 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
           ? `Settled full payment from ${counterparty}`
           : `Settled full payment to ${counterparty}`
       );
-      setRepayDate(new Date().toISOString().split('T')[0]);
+      setRepayDate(toLocalDateInput());
       setError(null);
       setIsSubmitting(false);
     }
@@ -77,18 +80,18 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
       finalDescription = 'Neither party owes anything. Account is completely clear.';
     } else if (finalNet > 0) {
       finalStatus = 'OWED_TO_USER';
-      finalTitle = `${counterparty} will owe you ₹${finalNet.toFixed(2)}`;
+      finalTitle = `${counterparty} will owe you ${formatRupees(finalNet)}`;
       finalDescription =
         debt.isReceivable && validAmount < previousBalance
-          ? `Partial payment recorded. ₹${finalNet.toFixed(2)} remains due.`
+          ? `Partial payment recorded. ${formatRupees(finalNet)} remains due.`
           : `Overpayment recorded. Direction reverses to receivable.`;
     } else {
       finalStatus = 'USER_OWES';
       const absNet = Math.abs(finalNet);
-      finalTitle = `You will owe ${counterparty} ₹${absNet.toFixed(2)}`;
+      finalTitle = `You will owe ${counterparty} ${formatRupees(absNet)}`;
       finalDescription =
         !debt.isReceivable && validAmount < previousBalance
-          ? `Partial payment recorded. ₹${absNet.toFixed(2)} remaining liability.`
+          ? `Partial payment recorded. ${formatRupees(absNet)} remaining liability.`
           : `Overpayment recorded. Direction reverses to payable liability.`;
     }
 
@@ -102,6 +105,8 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
       counterparty,
     };
   }, [debt, settlementType, repayAmount]);
+
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen || !debt || !calculation) return null;
 
@@ -163,7 +168,7 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
               {debt.isReceivable ? 'Receivable' : 'Payable'}
             </span>
           </div>
-          <button
+          <button aria-label="Close"
             type="button"
             onClick={onClose}
             className="p-1 text-[#7A867E] hover:text-[#141C17] rounded-lg transition-colors cursor-pointer"
@@ -217,7 +222,7 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
                   debt.isReceivable ? 'text-[#1B6E4A]' : 'text-[#C24141]'
                 }`}
               >
-                ₹{calculation.previousBalance.toFixed(2)}
+                {formatRupees(calculation.previousBalance)}
               </p>
             </div>
           </div>
@@ -245,7 +250,7 @@ export const RecordRepaymentModal: React.FC<RecordRepaymentModalProps> = ({
                     : 'text-[#7A867E] hover:text-[#141C17]'
                 }`}
               >
-                Full Settlement (₹{debt.amountInRupees.toFixed(2)})
+                Full Settlement ({formatRupees(debt.amountInRupees)})
               </button>
               <button
                 type="button"

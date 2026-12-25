@@ -17,6 +17,16 @@ interface SpendingInsightsSectionProps {
   refreshTrigger?: number;
 }
 
+/** Red for overspending, green for good news, amber for everything else. */
+const badgeTone = (type: string, badgeText = ''): string => {
+  const value = parseFloat(badgeText);
+  const isBad = (type === 'comparison' && value > 0) || (type === 'budget' && value > 100);
+  const isGood = (type === 'comparison' && value < 0) || (type === 'budget' && value < 80);
+  if (isBad) return 'bg-[#FEF2F2] text-[#C24141]';
+  if (isGood) return 'bg-[#EAF7EE] text-[#1B6E4A]';
+  return 'bg-[#FFFBEB] text-[#B87A00]';
+};
+
 export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = ({
   onNavigateToTab,
   refreshTrigger = 0,
@@ -241,7 +251,7 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
                       <button
                         type="button"
                         onClick={() => onNavigateToTab('insights')}
-                        className="text-xs font-semibold text-[#1B6E4A] hover:underline text-left cursor-pointer"
+                        className="tap-target text-xs font-semibold text-[#1B6E4A] hover:underline text-left cursor-pointer"
                       >
                         Set monthly limit →
                       </button>
@@ -287,11 +297,7 @@ export const SpendingInsightsSection: React.FC<SpendingInsightsSectionProps> = (
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={`text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg ${
-                          idx === 0
-                            ? 'bg-[#FEF2F2] text-[#C24141]'
-                            : idx === 1
-                            ? 'bg-[#EAF7EE] text-[#1B6E4A]'
-                            : 'bg-[#FFFBEB] text-[#B87A00]'
+                          badgeTone(item.type, item.badgeText)
                         }`}
                       >
                         {item.badgeText || (idx === 0 ? 'HEADS UP' : idx === 1 ? 'NICE WORK' : 'NOTE')}

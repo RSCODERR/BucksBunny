@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Link2Off, Loader2, AlertCircle, ShieldAlert } from 'lucide-react';
+import { useEscapeKey } from '../../utils/useEscapeKey';
 import { peopleService, PersonItem } from '../../services/peopleService';
 
 interface UnlinkConfirmModalProps {
@@ -17,6 +18,8 @@ export const UnlinkConfirmModal: React.FC<UnlinkConfirmModalProps> = ({
 }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen || !person) return null;
 

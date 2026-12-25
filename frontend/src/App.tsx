@@ -84,6 +84,7 @@ export const App: React.FC = () => {
     localStorage.removeItem('bucksbunny_user');
     setCurrentUser(null);
     setIsModalOpen(false);
+    setActiveDashboardTab('overview');
     setCurrentPage('signin');
   }, []);
 
@@ -94,6 +95,11 @@ export const App: React.FC = () => {
     window.addEventListener('bucksbunny:unauthorized', onUnauthorized);
     return () => window.removeEventListener('bucksbunny:unauthorized', onUnauthorized);
   }, [handleSignOut]);
+
+  // Start each page and tab at the top instead of keeping the previous scroll position
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentPage, activeDashboardTab]);
 
   const handleUpdateUser = (updatedUser: AuthUserData) => {
     setCurrentUser(updatedUser);
@@ -134,6 +140,7 @@ export const App: React.FC = () => {
         ) : activeDashboardTab === 'people' ? (
           <People
             onOpenAddExpense={() => setIsModalOpen(true)}
+            refreshTrigger={refreshTrigger}
           />
         ) : activeDashboardTab === 'budgets' ? (
           <Budgets

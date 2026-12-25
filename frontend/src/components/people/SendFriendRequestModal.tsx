@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Search, UserPlus, Loader2, AlertCircle, UserCheck, Clock } from 'lucide-react';
+import { useEscapeKey } from '../../utils/useEscapeKey';
 import { peopleService, LinkedUserInfo } from '../../services/peopleService';
 
 interface SendFriendRequestModalProps {
@@ -71,6 +72,8 @@ export const SendFriendRequestModal: React.FC<SendFriendRequestModalProps> = ({
       }
     };
   }, [query]);
+
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
 

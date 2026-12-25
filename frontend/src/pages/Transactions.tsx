@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { formatRupees } from '../utils/money';
+import { useEscapeKey } from '../utils/useEscapeKey';
 import {
   Search,
   Calendar,
@@ -27,8 +29,10 @@ import {
 } from 'lucide-react';
 import {
   expenseService,
+  EXPENSE_CATEGORIES,
   UnifiedTransaction,
 } from '../services/expenseService';
+import { formatTime } from '../utils/dateTime';
 import { AddNewExpenseModal } from '../components/expenses/AddNewExpenseModal';
 
 interface TransactionsProps {
@@ -73,6 +77,9 @@ export const Transactions: React.FC<TransactionsProps> = ({
   const [selectedTxForView, setSelectedTxForView] = useState<UnifiedTransaction | null>(null);
   const [editingTx, setEditingTx] = useState<UnifiedTransaction | null>(null);
   const [deletingTx, setDeletingTx] = useState<UnifiedTransaction | null>(null);
+  useEscapeKey(Boolean(selectedTxForView), () => setSelectedTxForView(null));
+  useEscapeKey(Boolean(deletingTx), () => setDeletingTx(null));
+
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
   // Compute Current Month Dates
@@ -308,7 +315,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
               className="w-full pl-9 pr-8 py-2 text-xs font-semibold text-[#141C17] bg-white border border-[#D5DDD8] rounded-xl shadow-2xs focus:outline-none focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15 transition-colors placeholder-[#8C9890]"
             />
             {searchQuery && (
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setSearchQuery('')}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-[#7A867E] hover:text-[#141C17] cursor-pointer"
@@ -385,17 +392,12 @@ export const Transactions: React.FC<TransactionsProps> = ({
                   className="w-full appearance-none pl-3 pr-7 py-2 text-xs font-semibold text-[#141C17] bg-white border border-[#D5DDD8] rounded-xl shadow-2xs focus:outline-none focus:border-[#1B6E4A] cursor-pointer"
                 >
                   <option value="ALL">All Categories</option>
-                  <option value="Food & Dining">Food & Drink</option>
-                  <option value="Groceries">Groceries</option>
-                  <option value="Transport">Transport</option>
-                  <option value="Bills & Utilities">Utilities</option>
+                  {EXPENSE_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
                   <option value="Debt Settlement">Debt Settlement</option>
-                  <option value="Dining Out">Dining Out</option>
-                  <option value="Shopping">Shopping</option>
-                  <option value="Health">Health</option>
-                  <option value="Entertainment">Entertainment</option>
-                  <option value="Education">Education</option>
-                  <option value="Other">Other</option>
                 </select>
                 <ChevronDown className="w-3.5 h-3.5 text-[#7A867E] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
@@ -517,7 +519,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                             {t.merchant || t.title}
                           </div>
                           <div className="text-xs text-[#7A867E] truncate">
-                            {t.formattedDate} • {t.time}
+                            {[t.formattedDate, formatTime(t.time)].filter(Boolean).join(' • ')}
                           </div>
                         </div>
                       </div>
@@ -654,7 +656,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                             {t.formattedDate}
                           </div>
                           <div className="text-xs text-[#7A867E] mt-0.5">
-                            {t.time}
+                            {formatTime(t.time)}
                           </div>
                         </td>
 
@@ -909,7 +911,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                 </div>
               </div>
 
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setSelectedTxForView(null)}
                 className="p-1.5 text-[#7A867E] hover:text-[#141C17] rounded-lg cursor-pointer"
@@ -927,7 +929,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                     TOTAL AMOUNT
                   </span>
                   <div className="text-xl font-mono font-extrabold text-[#141C17]">
-                    ₹{selectedTxForView.totalAmountInRupees.toFixed(2)}
+                    {formatRupees(selectedTxForView.totalAmountInRupees)}
                   </div>
                 </div>
                 <div className="text-right">
@@ -943,7 +945,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                         : 'text-[#141C17]'
                     }`}
                   >
-                    {selectedTxForView.isCredit ? '+' : ''}₹{Math.abs(selectedTxForView.yourShareInRupees).toFixed(2)}
+                    {selectedTxForView.isCredit ? '+' : ''}{formatRupees(Math.abs(selectedTxForView.yourShareInRupees))}
                   </div>
                 </div>
               </div>
@@ -971,7 +973,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                     Date & Time
                   </span>
                   <span className="font-semibold text-[#141C17] mt-0.5 block">
-                    {selectedTxForView.formattedDate} at {selectedTxForView.time}
+                    {[selectedTxForView.formattedDate, formatTime(selectedTxForView.time)].filter(Boolean).join(' at ')}
                   </span>
                 </div>
                 <div className="p-3 bg-white border border-[#E2E8E4] rounded-xl">
@@ -979,7 +981,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                     Payment Method
                   </span>
                   <span className="font-semibold text-[#141C17] mt-0.5 block">
-                    {selectedTxForView.paymentMethod || 'UPI'}
+                    {selectedTxForView.paymentMethod || 'Not recorded'}
                   </span>
                 </div>
               </div>
@@ -1021,7 +1023,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                             </span>
                           )}
                           <span className="font-mono font-bold text-[#141C17]">
-                            ₹{(p.shareInPaise / 100).toFixed(2)}
+                            {formatRupees(p.shareInPaise / 100)}
                           </span>
                         </div>
                       </div>
@@ -1083,7 +1085,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
             <p className="text-xs text-[#556159] leading-relaxed">
               Are you sure you want to delete{' '}
               <strong className="text-[#141C17]">"{deletingTx.merchant || deletingTx.title}"</strong> for{' '}
-              <strong className="font-mono text-[#141C17]">₹{deletingTx.totalAmountInRupees.toFixed(2)}</strong>?
+              <strong className="font-mono text-[#141C17]">{formatRupees(deletingTx.totalAmountInRupees)}</strong>?
               {deletingTx.isSplit ? ' Any participant debts tied to this expense will be safely reconciled.' : ''}
             </p>
 
