@@ -14,6 +14,15 @@ export interface IUser extends Document {
   resetPasswordCode?: string | null;
   resetPasswordAttempts?: number;
   resetPasswordExpires?: Date | null;
+  /** New address waiting for its code. The current email stays in use until then. */
+  pendingEmail?: string | null;
+  emailChangeCode?: string | null;
+  emailChangeAttempts?: number;
+  emailChangeExpires?: Date | null;
+  /** Raised to sign the user out everywhere. Tokens carry the value they were issued with. */
+  sessionVersion?: number;
+  /** Raised by every balance change, so two changes to one account cannot overlap. */
+  ledgerRevision?: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -89,6 +98,32 @@ const UserSchema = new Schema<IUser>(
     resetPasswordExpires: {
       type: Date,
       default: null,
+    },
+    pendingEmail: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: null,
+    },
+    emailChangeCode: {
+      type: String,
+      default: null,
+    },
+    emailChangeAttempts: {
+      type: Number,
+      default: 0,
+    },
+    emailChangeExpires: {
+      type: Date,
+      default: null,
+    },
+    sessionVersion: {
+      type: Number,
+      default: 0,
+    },
+    ledgerRevision: {
+      type: Number,
+      default: 0,
     },
   },
   {

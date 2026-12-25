@@ -10,11 +10,9 @@ import {
   computeDeterministicAllocation,
   normalizeExpenseCategory,
 } from './budget.service';
+import { AiUnavailableError, generateWithCache } from './aiGateway.service';
 
 const BUDGET_PROMPT_VERSION = 'v1';
-const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
-const MAX_REQUESTS_PER_WINDOW = 10;
 
 export interface BudgetRecommendationItem {
   categoryId: ExpenseCategory;
@@ -39,7 +37,8 @@ export interface BudgetRecommendationResult {
   promptVersion: string;
   generatedAt: string;
   cached?: boolean;
-  rateLimited?: boolean;
+  /** Shown to the user when an AI limit or outage affected this result. */
+  notice?: string | null;
 }
 
 export interface BudgetAdviceSection {
@@ -57,96 +56,11 @@ export interface BudgetAdviceResult {
   sections: BudgetAdviceSection[];
   generatedAt: string;
   cached?: boolean;
-}
-
-interface CacheEntry<T> {
-  value: T;
-  timestamp: number;
-}
-
-const recommendationCache = new Map<string, CacheEntry<BudgetRecommendationResult>>();
-const adviceCache = new Map<string, CacheEntry<BudgetAdviceResult>>();
-const userRateLog = new Map<string, number[]>();
-
-/**
- * Invalidates all cached AI budget recommendations and advice for a user.
- */
-export function invalidateUserBudgetCache(userId: string): void {
-  const prefix = `${userId}:`;
-  for (const key of recommendationCache.keys()) {
-    if (key.startsWith(prefix)) {
-      recommendationCache.delete(key);
-    }
-  }
-  for (const key of adviceCache.keys()) {
-    if (key.startsWith(prefix)) {
-      adviceCache.delete(key);
-    }
-  }
-}
-
-function checkAndRecordUserRateLimit(userId: string): boolean {
-  const now = Date.now();
-  const recent = (userRateLog.get(userId) || []).filter(
-    (ts) => now - ts < RATE_LIMIT_WINDOW_MS
-  );
-  if (recent.length >= MAX_REQUESTS_PER_WINDOW) {
-    userRateLog.set(userId, recent);
-    return false;
-  }
-  recent.push(now);
-  userRateLog.set(userId, recent);
-  return true;
+  notice?: string | null;
 }
 
 function sanitizeText(text: string, maxLen: number): string {
   return text.replace(/—/g, ', ').replace(/\s+/g, ' ').trim().slice(0, maxLen);
-}
-
-function buildRecommendationCacheKey(
-  userId: string,
-  monthKey: string,
-  overallBudgetInPaise: number,
-  history: SpendingHistoryAnalysis,
-  fixedExpenses: IFixedExpenseItem[],
-  goal?: IBudgetGoal | null
-): string {
-  const histHash = EXPENSE_CATEGORIES.map(
-    (cat) => `${cat}:${history.categories[cat].averageMonthlyPaise}:${history.categories[cat].lastMonthPaise}`
-  ).join(',');
-  const fixedHash = fixedExpenses
-    .map((fx) => `${normalizeExpenseCategory(fx.category)}:${fx.amountInPaise}`)
-    .sort()
-    .join(',');
-  const goalHash = goal
-    ? `${goal.type || ''}:${goal.targetSavingsInPaise || 0}:${(goal.notes || '').trim()}`
-    : 'none';
-
-  return `${userId}:${monthKey}:${overallBudgetInPaise}:${history.monthsAnalyzedCount}:${histHash}:${fixedHash}:${goalHash}:${BUDGET_PROMPT_VERSION}`;
-}
-
-function buildAdviceCacheKey(
-  userId: string,
-  monthKey: string,
-  overallBudgetInPaise: number,
-  allocations: ICategoryAllocation[],
-  actual: MonthlyActualSpending,
-  fixedExpenses: IFixedExpenseItem[],
-  goal?: IBudgetGoal | null
-): string {
-  const allocHash = allocations.map((a) => `${a.category}:${a.allocatedInPaise}`).join(',');
-  const spendHash = EXPENSE_CATEGORIES.map(
-    (cat) => `${cat}:${actual.byCategory[cat].spentInPaise}`
-  ).join(',');
-  const fixedHash = fixedExpenses
-    .map((fx) => `${normalizeExpenseCategory(fx.category)}:${fx.amountInPaise}`)
-    .sort()
-    .join(',');
-  const goalHash = goal
-    ? `${goal.type || ''}:${goal.targetSavingsInPaise || 0}:${(goal.notes || '').trim()}`
-    : 'none';
-
-  return `${userId}:${monthKey}:${overallBudgetInPaise}:${allocHash}:${spendHash}:${fixedHash}:${goalHash}:${BUDGET_PROMPT_VERSION}`;
 }
 
 /**
@@ -278,52 +192,6 @@ export function validateAiRecommendationPayload(
   };
 }
 
-async function callGroqJson(prompt: string, maxTokens: number): Promise<unknown> {
-  const groqApiKey = process.env.GROQ_API || process.env.GROQ_API_KEY;
-  if (!groqApiKey) {
-    throw new Error('GROQ_API key is not configured.');
-  }
-
-  const model = process.env.GROQ_MODEL || 'qwen/qwen3.8-27b';
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 8000);
-
-  try {
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${groqApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.2,
-        max_tokens: maxTokens,
-      }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      throw new Error(`Groq API returned HTTP ${response.status}`);
-    }
-
-    const data = await response.json();
-    const content = data?.choices?.[0]?.message?.content?.trim();
-    if (!content) {
-      throw new Error('Empty response from Groq API');
-    }
-
-    const cleaned = content
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/\s*```$/i, '')
-      .trim();
-    return JSON.parse(cleaned);
-  } finally {
-    clearTimeout(timeoutId);
-  }
-}
-
 /**
  * Generates a validated monthly budget allocation proposal.
  * Never saves automatically to the database.
@@ -375,23 +243,7 @@ export async function generateBudgetRecommendation(params: {
     };
   }
 
-  const cacheKey = buildRecommendationCacheKey(
-    userId,
-    monthKey,
-    overallBudgetInPaise,
-    history,
-    fixedExpenses,
-    goal
-  );
-
-  if (!forceRegenerate) {
-    const cached = recommendationCache.get(cacheKey);
-    if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
-      return { ...cached.value, cached: true };
-    }
-  }
-
-  const buildDeterministicFallback = (rateLimited = false): BudgetRecommendationResult => {
+  const buildDeterministicFallback = (notice: string | null): BudgetRecommendationResult => {
     const det = computeDeterministicAllocation(overallBudgetInPaise, history, fixedExpenses, goal);
     return {
       monthKey,
@@ -413,17 +265,9 @@ export async function generateBudgetRecommendation(params: {
       })),
       promptVersion: BUDGET_PROMPT_VERSION,
       generatedAt: nowIso,
-      rateLimited,
+      notice,
     };
   };
-
-  if (!process.env.GROQ_API && !process.env.GROQ_API_KEY) {
-    return buildDeterministicFallback(false);
-  }
-
-  if (!checkAndRecordUserRateLimit(userId)) {
-    return buildDeterministicFallback(true);
-  }
 
   // Anonymized aggregate category payload (zero PII, zero descriptions/merchants/friend names)
   const fixedByCategory = {} as Record<ExpenseCategory, number>;
@@ -492,42 +336,53 @@ REQUIRED JSON SCHEMA:
   ]
 }`;
 
-  let lastFailureReason = '';
-  for (let attempt = 1; attempt <= 2; attempt++) {
-    try {
-      const prompt =
-        attempt === 1
-          ? basePrompt
-          : `${basePrompt}\n\nPREVIOUS OUTPUT REJECTED BECAUSE: ${lastFailureReason}\nFix that error and ensure exact sum equals ${overallBudgetInRupees.toFixed(2)} across all 8 categories.`;
+  const outcome = await generateWithCache<BudgetRecommendationResult>({
+    userId,
+    feature: 'budget-plan',
+    prompt: basePrompt,
+    forceNew: forceRegenerate,
+    produce: async (callModel) => {
+      let lastFailureReason = '';
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const prompt =
+            attempt === 1
+              ? basePrompt
+              : `${basePrompt}\n\nPREVIOUS OUTPUT REJECTED BECAUSE: ${lastFailureReason}\nFix that error and ensure exact sum equals ${overallBudgetInRupees.toFixed(2)} across all 8 categories.`;
 
-      const parsed = await callGroqJson(prompt, 1200);
-      const validation = validateAiRecommendationPayload(parsed, overallBudgetInPaise, history);
-      if (validation.valid) {
-        const result: BudgetRecommendationResult = {
-          monthKey,
-          overallBudgetInPaise,
-          overallBudgetInRupees,
-          source: 'ai',
-          isStarterSuggestion: false,
-          monthsAnalyzedCount: history.monthsAnalyzedCount,
-          confidence: history.confidence,
-          overallExplanation: validation.overallExplanation,
-          adviceNotes: validation.adviceNotes,
-          allocations: validation.allocations,
-          promptVersion: BUDGET_PROMPT_VERSION,
-          generatedAt: new Date().toISOString(),
-        };
-        recommendationCache.set(cacheKey, { value: result, timestamp: Date.now() });
-        return result;
+          const parsed = await callModel(prompt, { maxTokens: 1200 });
+          const validation = validateAiRecommendationPayload(parsed, overallBudgetInPaise, history);
+          if (validation.valid) {
+            return {
+              monthKey,
+              overallBudgetInPaise,
+              overallBudgetInRupees,
+              source: 'ai',
+              isStarterSuggestion: false,
+              monthsAnalyzedCount: history.monthsAnalyzedCount,
+              confidence: history.confidence,
+              overallExplanation: validation.overallExplanation,
+              adviceNotes: validation.adviceNotes,
+              allocations: validation.allocations,
+              promptVersion: BUDGET_PROMPT_VERSION,
+              generatedAt: new Date().toISOString(),
+            };
+          }
+          lastFailureReason = validation.reason;
+        } catch (err) {
+          // A second attempt only helps when the model answered with something unusable
+          if (err instanceof AiUnavailableError) throw err;
+          lastFailureReason = (err as Error).message;
+        }
       }
-      lastFailureReason = validation.reason;
-    } catch (err) {
-      lastFailureReason = (err as Error).message;
-    }
-  }
+      console.warn(`[BudgetAI] Model output rejected twice: ${lastFailureReason}`);
+      return null;
+    },
+  });
 
-  console.warn(`[BudgetAI] Falling back deterministically for ${userId}/${monthKey}: ${lastFailureReason}`);
-  return buildDeterministicFallback(false);
+  return outcome.status === 'unavailable'
+    ? buildDeterministicFallback(outcome.notice)
+    : { ...outcome.value, cached: outcome.status === 'cached', notice: outcome.notice };
 }
 
 function buildDeterministicBudgetAdvice(params: {
@@ -709,28 +564,9 @@ export async function getBudgetAdviceForPlan(params: {
 }): Promise<BudgetAdviceResult> {
   const { userId, monthKey, overallBudgetInPaise, allocations, actual, history, fixedExpenses, goal } = params;
 
-  const cacheKey = buildAdviceCacheKey(
-    userId,
-    monthKey,
-    overallBudgetInPaise,
-    allocations,
-    actual,
-    fixedExpenses,
-    goal
-  );
-
-  const cached = adviceCache.get(cacheKey);
-  if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
-    return { ...cached.value, cached: true };
-  }
-
   const fallback = buildDeterministicBudgetAdvice(params);
 
-  if ((!process.env.GROQ_API && !process.env.GROQ_API_KEY) || !history.hasSufficientHistory) {
-    return fallback;
-  }
-
-  if (!checkAndRecordUserRateLimit(userId)) {
+  if (!history.hasSufficientHistory) {
     return fallback;
   }
 
@@ -779,15 +615,16 @@ REQUIRED JSON SCHEMA:
 }
 Include 3 to 5 sections covering largest allocations, rising trends, potential reductions, realism vs history, fixed expenses impact, or goal alignment where applicable.`;
 
-  try {
-    const parsed = (await callGroqJson(prompt, 950)) as Record<string, unknown>;
-    if (
-      parsed &&
-      typeof parsed.summary === 'string' &&
-      parsed.summary.trim() &&
-      Array.isArray(parsed.sections) &&
-      parsed.sections.length > 0
-    ) {
+  const outcome = await generateWithCache<BudgetAdviceResult>({
+    userId,
+    feature: 'budget-advice',
+    prompt,
+    produce: async (callModel) => {
+      const parsed = (await callModel(prompt, { maxTokens: 950 })) as Record<string, unknown>;
+      if (!parsed || typeof parsed.summary !== 'string' || !parsed.summary.trim() || !Array.isArray(parsed.sections)) {
+        return null;
+      }
+
       const validTopics = ['largest', 'trend', 'savings', 'realism', 'fixed', 'goal'];
       const sections: BudgetAdviceSection[] = [];
       for (let i = 0; i < Math.min(parsed.sections.length, 5); i++) {
@@ -808,22 +645,19 @@ Include 3 to 5 sections covering largest allocations, rising trends, potential r
           });
         }
       }
+      if (sections.length === 0) return null;
 
-      if (sections.length > 0) {
-        const result: BudgetAdviceResult = {
-          monthKey,
-          source: 'ai',
-          summary: sanitizeText(parsed.summary, 350),
-          sections,
-          generatedAt: new Date().toISOString(),
-        };
-        adviceCache.set(cacheKey, { value: result, timestamp: Date.now() });
-        return result;
-      }
-    }
-  } catch (err) {
-    console.warn('[BudgetAI] Advice fallback:', (err as Error).message);
-  }
+      return {
+        monthKey,
+        source: 'ai',
+        summary: sanitizeText(parsed.summary, 350),
+        sections,
+        generatedAt: new Date().toISOString(),
+      };
+    },
+  });
 
-  return fallback;
+  return outcome.status === 'unavailable'
+    ? { ...fallback, notice: outcome.notice }
+    : { ...outcome.value, cached: outcome.status === 'cached', notice: outcome.notice };
 }

@@ -1,6 +1,9 @@
 import mongoose from 'mongoose';
 import { env } from './env';
 
+// Every query made inside connection.transaction() joins that transaction automatically
+mongoose.set('transactionAsyncLocalStorage', true);
+
 const READY_STATES: Record<number, string> = {
   0: 'disconnected',
   1: 'connected',
@@ -15,6 +18,41 @@ export const getDatabaseStatus = (): { status: string; isConnected: boolean } =>
     isConnected: readyState === 1,
   };
 };
+
+/** Asks the database for a reply, which also counts as use of a free Atlas cluster. */
+export const checkDatabase = async (): Promise<'ok' | 'unavailable'> => {
+  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) return 'unavailable';
+  let timer: NodeJS.Timeout | undefined;
+  const deadline = new Promise<'unavailable'>((resolve) => {
+    timer = setTimeout(() => resolve('unavailable'), 5000);
+  });
+  const ping = mongoose.connection.db.command({ ping: 1 }).then(
+    () => 'ok' as const,
+    () => 'unavailable' as const
+  );
+  try {
+    // The driver's own timeoutMS option is avoided: it could mix up replies (GHSA-77w5-j825-v4qm)
+    return await Promise.race([ping, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+let transactionsSupported = true;
+
+/** False only for a standalone MongoDB during development. Atlas always supports transactions. */
+export const canUseTransactions = (): boolean => transactionsSupported;
+
+async function detectTransactionSupport(): Promise<void> {
+  if (env.NODE_ENV === 'production') return; // Never save money records without them
+  const hello = await mongoose.connection.db!.command({ hello: 1 });
+  transactionsSupported = Boolean(hello.setName) || hello.msg === 'isdbgrid';
+  if (!transactionsSupported) {
+    console.warn(
+      '[Database Notice] This local MongoDB is not a replica set, so balance changes are not saved as one unit. Use a replica set or Atlas to test that.'
+    );
+  }
+}
 
 export const connectToDatabase = async (): Promise<typeof mongoose> => {
   if (mongoose.connection.listenerCount('error') === 0) {
@@ -35,37 +73,16 @@ export const connectToDatabase = async (): Promise<typeof mongoose> => {
 
   try {
     const conn = await mongoose.connect(env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 3000,
+      serverSelectionTimeoutMS: 7000, // Atlas can take over 4 seconds. The app gives up after 8.
     });
+    await detectTransactionSupport();
     return conn;
-  } catch (error: any) {
-    if (env.NODE_ENV === 'development') {
-      const isAtlasDenied =
-        error?.message?.includes('whitelist') ||
-        error?.cause?.code === 'ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR';
-
-      if (isAtlasDenied) {
-        console.warn(
-          `[Database Notice] MongoDB Atlas access was denied (IP not whitelisted in Atlas Network Access). Falling back to local MongoDB...`
-        );
-      } else {
-        console.warn(
-          `[Database Warning] Could not connect to the configured MONGODB_URI. Trying local MongoDB instance...`
-        );
-      }
-
-      try {
-        const localConn = await mongoose.connect('mongodb://127.0.0.1:27017/bucksbunny', {
-          serverSelectionTimeoutMS: 3000,
-        });
-        console.log(`[Database] Connected to local MongoDB instance successfully.`);
-        return localConn;
-      } catch (localErr) {
-        console.error(`[Database] Local MongoDB instance connection also failed.`);
-      }
-    }
-
-    console.error(`[Database] Failed to connect to MongoDB:`, error?.message || error);
+  } catch (error) {
+    // Never switch to another database here: accounts and records would seem to disappear
+    console.error(
+      '[Database] Could not connect to MONGODB_URI. Check your internet connection and, for Atlas, that your IP address is allowed under Network Access.'
+    );
+    console.error(`[Database] ${error instanceof Error ? error.message : String(error)}`);
     throw error;
   }
 };

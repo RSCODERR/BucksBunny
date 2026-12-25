@@ -13,14 +13,29 @@ import { FriendRequest } from '../models/FriendRequest';
 import { QuickAddItem } from '../models/QuickAddItem';
 import { AppError } from '../errors/AppError';
 import { hashPassword, verifyPassword } from '../utils/password';
-import { sendVerificationEmail, sendPasswordResetEmail } from '../services/email.service';
+import {
+  sendVerificationEmail,
+  sendPasswordResetEmail,
+  sendEmailChangeCode,
+  sendEmailChangedNotice,
+} from '../services/email.service';
 import { generateAuthToken } from '../utils/auth.token';
-import { invalidateUserAiInsights } from '../services/ai.service';
-import { invalidateUserBudgetCache } from '../services/budgetAi.service';
-import { renameContactForLinkedUser } from '../services/ledger.service';
+import { deleteUserAiAnswers } from '../services/aiGateway.service';
+import { renameContactForLinkedUser, runLedgerChange } from '../services/ledger.service';
 
 /** Wrong guesses allowed before an emailed 6-digit code stops working. */
 const MAX_CODE_ATTEMPTS = 5;
+
+const EMAIL_CHANGE_CODE_MS = 15 * 60 * 1000;
+
+const NO_EMAIL_CHANGE = {
+  pendingEmail: null,
+  emailChangeCode: null,
+  emailChangeAttempts: 0,
+  emailChangeExpires: null,
+};
+
+const EMAIL_FAILED_MESSAGE = 'We could not send the email with your code. Please try again in a few minutes.';
 
 export const signUp = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
@@ -105,12 +120,18 @@ export const signUp = async (req: Request, res: Response, next: NextFunction): P
     });
 
     // Send transactional verification email via Brevo HTTPS API
-    await sendVerificationEmail({
+    const emailSent = await sendVerificationEmail({
       toEmail: normalizedEmail,
       username: normalizedUsername,
       name: newUser.name,
       code: verificationCode,
     });
+
+    if (!emailSent) {
+      // Without a code the account cannot be used, and keeping it would block another attempt
+      await User.deleteOne({ _id: newUser._id, isEmailVerified: false });
+      throw new AppError(`${EMAIL_FAILED_MESSAGE} Your account was not created.`, 503);
+    }
 
     res.status(201).json({
       success: true,
@@ -241,19 +262,21 @@ export const resendVerification = async (req: Request, res: Response, next: Next
       );
     }
 
-    // Generate fresh 6-digit code and update expiry (20 minutes)
+    // Generate a fresh 6-digit code. It replaces the old one only once it has been sent.
     const newCode = crypto.randomInt(100000, 1000000).toString();
-    user.emailVerificationCode = newCode;
-    user.emailVerificationAttempts = 0;
-    user.emailVerificationExpires = new Date(Date.now() + 20 * 60 * 1000);
-    await user.save();
-
-    // Send email via Brevo
-    await sendVerificationEmail({
+    const emailSent = await sendVerificationEmail({
       toEmail: user.email,
       username: user.username,
       code: newCode,
     });
+    if (!emailSent) {
+      throw new AppError(EMAIL_FAILED_MESSAGE, 503);
+    }
+
+    user.emailVerificationCode = newCode;
+    user.emailVerificationAttempts = 0;
+    user.emailVerificationExpires = new Date(Date.now() + 20 * 60 * 1000);
+    await user.save();
 
     res.status(200).json({
       success: true,
@@ -286,7 +309,7 @@ export const signIn = async (req: Request, res: Response, next: NextFunction): P
     });
 
     if (!user || !verifyPassword(password, user.password)) {
-      throw new AppError('Invalid email or password. Please try again.', 401);
+      throw new AppError('That email or username and password do not match an account. Please check both and try again.', 401);
     }
 
     // Check email verification status
@@ -314,6 +337,7 @@ export const signIn = async (req: Request, res: Response, next: NextFunction): P
     const token = generateAuthToken({
       id: user._id.toString(),
       email: user.email,
+      sessionVersion: user.sessionVersion ?? 0,
     });
 
     res.status(200).json({
@@ -339,7 +363,7 @@ export const signIn = async (req: Request, res: Response, next: NextFunction): P
 
 /** Counts a wrong guess and disables the code once the limit is reached. */
 async function recordFailedCode(
-  userId: mongoose.Types.ObjectId | unknown,
+  userId: mongoose.Types.ObjectId,
   kind: 'emailVerification' | 'resetPassword'
 ): Promise<void> {
   const updated = await User.findByIdAndUpdate(
@@ -352,7 +376,7 @@ async function recordFailedCode(
   }
 }
 
-// Purge any expired reset password codes from MongoDB
+// Purge any expired password reset and email change codes from MongoDB
 export const purgeExpiredResetCodes = async (): Promise<void> => {
   try {
     await User.updateMany(
@@ -363,8 +387,9 @@ export const purgeExpiredResetCodes = async (): Promise<void> => {
         $set: { resetPasswordCode: null, resetPasswordExpires: null },
       }
     );
+    await User.updateMany({ emailChangeExpires: { $ne: null, $lt: new Date() } }, { $set: NO_EMAIL_CHANGE });
   } catch (err) {
-    console.error('[Auth] Error purging expired password reset codes:', err);
+    console.error('[Auth] Error purging expired codes:', err);
   }
 };
 
@@ -399,36 +424,27 @@ export const forgotPassword = async (req: Request, res: Response, next: NextFunc
 
     if (user) {
       const resetCode = crypto.randomInt(100000, 1000000).toString();
-      const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
-      user.resetPasswordCode = resetCode;
-      user.resetPasswordAttempts = 0;
-      user.resetPasswordExpires = expiresAt;
-      await user.save();
-
-      // Ensure the reset OTP is deleted from the backend after 15 minutes if not used
-      setTimeout(async () => {
-        try {
-          await User.updateOne(
-            { _id: user._id, resetPasswordCode: resetCode },
-            { $set: { resetPasswordCode: null, resetPasswordExpires: null } }
-          );
-        } catch (timerErr) {
-          console.error('[Auth] Error clearing 15-minute expired reset OTP:', timerErr);
-        }
-      }, 15 * 60 * 1000);
-
-      await sendPasswordResetEmail({
+      const emailSent = await sendPasswordResetEmail({
         toEmail: user.email,
         username: user.username,
         code: resetCode,
       });
+
+      // An earlier code keeps working if this one could not be sent. Expired codes are purged every minute.
+      if (emailSent) {
+        user.resetPasswordCode = resetCode;
+        user.resetPasswordAttempts = 0;
+        user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+        await user.save();
+      }
     }
 
-    // Always respond with a consistent message to prevent account enumeration
+    // The same reply in every case, so this cannot be used to find accounts. It must also be true if sending failed.
     res.status(200).json({
       success: true,
       data: {
-        message: 'If an account exists with this email address, a 6-digit password reset code has been sent.',
+        message:
+          'If an account exists with this email address, a 6-digit reset code should arrive shortly. If it does not, check your spam folder or try again in a few minutes.',
         email: normalizedEmail,
       },
     });
@@ -471,17 +487,74 @@ export const resetPassword = async (req: Request, res: Response, next: NextFunct
       throw new AppError('This password reset code is invalid or has expired. Please request a new one.', 400);
     }
 
+    // Checked only after the code, so this cannot be used to guess passwords. The code stays valid.
+    if (verifyPassword(newPassword, user.password)) {
+      throw new AppError('This is already your password. Sign in with it, or choose a different one.', 400);
+    }
+
     // Hash and store new password, clear reset code, mark email as verified
     user.password = hashPassword(newPassword);
     user.resetPasswordCode = null;
     user.resetPasswordExpires = null;
     user.isEmailVerified = true;
+    user.set(NO_EMAIL_CHANGE); // Someone else may have started it
+    user.sessionVersion = (user.sessionVersion ?? 0) + 1; // Ends every existing session
     await user.save();
 
     res.status(200).json({
       success: true,
       data: {
-        message: 'Password has been reset successfully. You can now sign in with your new password.',
+        message: 'Password reset. All devices have been signed out, so sign in with your new password.',
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * PATCH /api/v1/auth/name
+ * Changes the display name. Balances are tied to the username, so nothing else needs updating.
+ */
+export const updateName = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    if (!req.user || !req.user.id) {
+      throw new AppError('Authentication required to change your name.', 401);
+    }
+
+    const { name } = req.body;
+    // Control characters and repeated spaces have no place in a name
+    const cleaned = typeof name === 'string' ? name.replace(/[\s\p{Cc}]+/gu, ' ').trim() : '';
+    if (cleaned.length < 2) {
+      throw new AppError('Full name is required and must be at least 2 characters.', 400);
+    }
+    if (cleaned.length > 100) {
+      throw new AppError('Full name cannot exceed 100 characters.', 400);
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      { $set: { name: cleaned } },
+      { new: true, runValidators: true }
+    );
+    if (!user) {
+      throw new AppError('User account not found.', 404);
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        message: 'Name updated.',
+        user: {
+          id: user._id.toString(),
+          name: user.name,
+          username: user.username,
+          email: user.email,
+          agreedToTerms: user.agreedToTerms,
+          agreedToTermsAt: user.agreedToTermsAt?.toISOString(),
+          isEmailVerified: user.isEmailVerified,
+          createdAt: user.createdAt.toISOString(),
+        },
       },
     });
   } catch (error) {
@@ -523,37 +596,39 @@ export const updateUsername = async (req: Request, res: Response, next: NextFunc
     }
 
     const currentUserId = req.user.id;
-    const user = await User.findById(currentUserId);
-    if (!user) {
-      throw new AppError('User account not found.', 404);
-    }
+    // The new name and every friend's records that use it are saved together, or not at all
+    const user = await runLedgerChange(currentUserId, async () => {
+      const user = await User.findById(currentUserId);
+      if (!user) {
+        throw new AppError('User account not found.', 404);
+      }
 
-    if (user.username.toLowerCase() === trimmed) {
-      throw new AppError('New username must be different from your current username.', 400);
-    }
+      if (user.username.toLowerCase() === trimmed) {
+        throw new AppError('New username must be different from your current username.', 400);
+      }
 
-    // Check if new username is already taken by another user
-    const existing = await User.findOne({
-      username: trimmed,
-      _id: { $ne: user._id },
+      // Check if new username is already taken by another user
+      const existing = await User.findOne({
+        username: trimmed,
+        _id: { $ne: user._id },
+      });
+      if (existing) {
+        throw new AppError('This username is already taken. Please choose another.', 409);
+      }
+
+      const oldUsername = user.username;
+      user.username = trimmed;
+      // Keep user.name synchronized if it was matching the previous username or was empty
+      if (!user.name || user.name.toLowerCase() === oldUsername.toLowerCase()) {
+        user.name = trimmed;
+      }
+      await user.save();
+
+      // Keep friends' contacts, balances and history attached to the renamed account
+      await renameContactForLinkedUser(user._id, oldUsername, trimmed);
+
+      return user;
     });
-    if (existing) {
-      throw new AppError('This username is already taken. Please choose another.', 409);
-    }
-
-    const oldUsername = user.username;
-    user.username = trimmed;
-    // Keep user.name synchronized if it was matching the previous username or was empty
-    if (!user.name || user.name.toLowerCase() === oldUsername.toLowerCase()) {
-      user.name = trimmed;
-    }
-    await user.save();
-
-    // Keep friends' contacts, balances and history attached to the renamed account
-    await renameContactForLinkedUser(user._id, oldUsername, trimmed);
-
-    // Invalidate AI insights cache for this user
-    invalidateUserAiInsights(currentUserId);
 
     res.status(200).json({
       success: true,
@@ -568,6 +643,166 @@ export const updateUsername = async (req: Request, res: Response, next: NextFunc
           agreedToTermsAt: user.agreedToTermsAt?.toISOString(),
           isEmailVerified: user.isEmailVerified,
           createdAt: user.createdAt.toISOString(),
+        },
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/v1/auth/email-change
+ * Sends a code to the new address. The current email keeps working until that code is entered.
+ */
+export const requestEmailChange = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    if (!req.user || !req.user.id) {
+      throw new AppError('Authentication required to change your email.', 401);
+    }
+
+    const { email, password } = req.body;
+    if (!email || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      throw new AppError('Please enter a valid email address.', 400);
+    }
+    if (!password || typeof password !== 'string') {
+      throw new AppError('Your current password is required to change your email.', 400);
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      throw new AppError('User account not found.', 404);
+    }
+    // 403, because the app treats 401 as an ended session
+    if (!verifyPassword(password, user.password)) {
+      throw new AppError('Incorrect password. Your email was not changed.', 403);
+    }
+
+    const newEmail = email.trim().toLowerCase();
+    if (newEmail === user.email) {
+      throw new AppError('This is already your email address.', 400);
+    }
+
+    await purgeExpiredUnverifiedUsers();
+    if (await User.exists({ email: newEmail })) {
+      throw new AppError('An account with this email address already exists.', 409);
+    }
+
+    const code = crypto.randomInt(100000, 1000000).toString();
+    const emailSent = await sendEmailChangeCode({ toEmail: newEmail, username: user.username, code });
+    if (!emailSent) {
+      throw new AppError(EMAIL_FAILED_MESSAGE, 503);
+    }
+
+    // Only if the session is still valid, so a password reset during sending cancels this too
+    const saved = await User.updateOne(
+      { _id: user._id, password: user.password },
+      {
+        $set: {
+          pendingEmail: newEmail,
+          emailChangeCode: code,
+          emailChangeAttempts: 0,
+          emailChangeExpires: new Date(Date.now() + EMAIL_CHANGE_CODE_MS),
+        },
+      }
+    );
+    if (saved.matchedCount === 0) {
+      throw new AppError('Your password was changed. Please sign in again.', 401);
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        message: `We sent a 6-digit code to ${newEmail}.`,
+        email: newEmail,
+        expiresInSeconds: EMAIL_CHANGE_CODE_MS / 1000,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/v1/auth/email-change/confirm
+ * Switches to the new address, signs out other devices and tells the old address.
+ */
+export const confirmEmailChange = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    if (!req.user || !req.user.id) {
+      throw new AppError('Authentication required to change your email.', 401);
+    }
+
+    const { code } = req.body;
+    if (!code || typeof code !== 'string' || !/^\d{6}$/.test(code.trim())) {
+      throw new AppError('Please enter the 6-digit code from the email.', 400);
+    }
+
+    // Counting the attempt first means parallel guesses cannot get past the limit
+    const user = await User.findOneAndUpdate(
+      {
+        _id: req.user.id,
+        emailChangeCode: { $ne: null },
+        emailChangeExpires: { $gt: new Date() },
+        emailChangeAttempts: { $lt: MAX_CODE_ATTEMPTS },
+      },
+      { $inc: { emailChangeAttempts: 1 } },
+      { new: true }
+    );
+    if (!user || !user.pendingEmail) {
+      throw new AppError('This code has expired or was entered incorrectly too many times. Please request a new one.', 400);
+    }
+    if (user.emailChangeCode !== code.trim()) {
+      throw new AppError('Incorrect code. Please check the email and try again.', 400);
+    }
+
+    const oldEmail = user.email;
+    let updated;
+    try {
+      updated = await User.findOneAndUpdate(
+        { _id: user._id, emailChangeCode: code.trim(), pendingEmail: user.pendingEmail },
+        {
+          $set: {
+            ...NO_EMAIL_CHANGE,
+            email: user.pendingEmail,
+            // A reset code sent to the old address must not open the account any more
+            resetPasswordCode: null,
+            resetPasswordExpires: null,
+          },
+          $inc: { sessionVersion: 1 },
+        },
+        { new: true }
+      );
+    } catch (err) {
+      if ((err as { code?: number }).code !== 11000) throw err;
+      await User.updateOne({ _id: user._id }, { $set: NO_EMAIL_CHANGE });
+      throw new AppError('Another account started using this email address. Please choose a different one.', 409);
+    }
+    if (!updated) {
+      throw new AppError('This code has already been used. Please request a new one.', 400);
+    }
+
+    // The change is already saved, so the reply does not wait for this. Failures are logged.
+    void sendEmailChangedNotice({ toEmail: oldEmail, username: updated.username });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        message: `Your email is now ${updated.email}. Other devices have been signed out.`,
+        token: generateAuthToken({
+          id: updated._id.toString(),
+          email: updated.email,
+          sessionVersion: updated.sessionVersion ?? 0,
+        }),
+        user: {
+          id: updated._id.toString(),
+          name: updated.name || updated.username,
+          username: updated.username,
+          email: updated.email,
+          agreedToTerms: updated.agreedToTerms,
+          agreedToTermsAt: updated.agreedToTermsAt?.toISOString(),
+          isEmailVerified: updated.isEmailVerified,
+          createdAt: updated.createdAt.toISOString(),
         },
       },
     });
@@ -647,8 +882,7 @@ export const deleteAccount = async (req: Request, res: Response, next: NextFunct
     await QuickAddItem.deleteMany({ userId: currentObjId });
 
     // 11. Clear cached AI insights and budget recommendations
-    invalidateUserAiInsights(currentUserId);
-    invalidateUserBudgetCache(currentUserId);
+    await deleteUserAiAnswers(currentUserId);
 
     // 12. Delete the User record itself
     await User.deleteOne({ _id: currentObjId });

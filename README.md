@@ -9,7 +9,7 @@ BucksBunny helps users understand their spending, track expenses, manage budgets
 ## Architecture Overview
 
 The project is structured into two completely independent, decoupled applications:
-- **`backend/`**: A TypeScript Express REST API with strict configuration validation, centralized error handling, explicit CORS origin protection, native cryptographic authentication, and Mongoose database connection with development fallback.
+- **`backend/`**: A TypeScript Express REST API with strict configuration validation, centralized error handling, explicit CORS origin protection, native cryptographic authentication, and a Mongoose database connection that retries until it succeeds.
 - **`frontend/`**: A React 19 single-page application built with Vite and Tailwind CSS v4, featuring a typed API client, accessible typography, approved brand assets, and dedicated Sign In, Sign Up, Privacy Policy, and Terms and Conditions screens.
 
 ```
@@ -26,7 +26,7 @@ BucksBunny/
 │   └── src/
 │       ├── config/
 │       │   ├── env.ts              # Strongly-typed environment validator (throws actionable errors)
-│       │   └── database.ts         # Mongoose connection manager with development fallback
+│       │   └── database.ts         # Mongoose connection manager
 │       ├── controllers/
 │       │   ├── auth.controller.ts  # Handles signup, signin with token generation
 │       │   ├── expense.controller.ts# Handles expense creation, validation and paise storage
@@ -118,7 +118,7 @@ BucksBunny/
 | `NODE_ENV` | String | No | `development` | Environment mode (development, production, test). |
 | `MONGODB_URI` | String | **Yes** | None | MongoDB connection string (e.g., `mongodb://localhost:27017/bucksbunny`). |
 | `CORS_ORIGIN` | String | **Yes** | None | Exact authorized frontend origin (e.g., `http://localhost:5173`). Wildcard `*` is denied. |
-| `BREVO_API_KEY` | String | No | None | Brevo (Sendinblue) API key for sending transactional verification emails over HTTPS. |
+| `BREVO_API_KEY` | String | In production | None | Brevo (Sendinblue) API key for verification and password reset emails. In development, codes are printed in the server log when it is empty. |
 | `BREVO_SENDER_EMAIL` | String | No | `bucksbunnyft@gmail.com` | Verified transactional email sender address registered with Brevo. |
 | `BREVO_SENDER_NAME` | String | No | `BucksBunny` | Display name attached to outgoing transactional emails. |
 
@@ -136,9 +136,9 @@ BucksBunny/
 
 ### Prerequisites
 
-- **Node.js**: v18.0.0 or later (Tested with Node v24)
+- **Node.js**: v20.19.0 or later (Tested with Node v24)
 - **npm**: v9.0.0 or later
-- **MongoDB**: Local MongoDB instance (or MongoDB Atlas connection string)
+- **MongoDB**: MongoDB Atlas connection string, or a local instance. Balance changes use transactions, which need Atlas or a local replica set. A plain local instance works for development only.
 
 ### 1. Installation
 
@@ -549,7 +549,7 @@ Here is an explanation of every file in the BucksBunny project and why it exists
 - **`.env.example`**: Documents required backend environment variables (`PORT`, `NODE_ENV`, `MONGODB_URI`, `CORS_ORIGIN`) without containing secrets.
 - **`.gitignore`**: Backend-specific ignore rules for local builds and env files.
 - **`src/config/env.ts`**: Centralized environment loader that validates required variables at startup and throws descriptive, actionable errors if configuration is missing.
-- **`src/config/database.ts`**: Encapsulates the Mongoose connection lifecycle, handles connection event listeners (`connected`, `error`, `disconnected`), provides readyState status, and includes resilient development fallback.
+- **`src/config/database.ts`**: Encapsulates the Mongoose connection lifecycle, handles connection event listeners (`connected`, `error`, `disconnected`), and provides readyState status. It only ever uses `MONGODB_URI`. If that is unreachable, the API answers 503 and the server keeps retrying.
 - **`src/errors/AppError.ts`**: Operational error class attaching HTTP status codes and metadata to differentiate client errors from internal bugs.
 - **`src/middlewares/cors.middleware.ts`**: Strict CORS configuration that verifies incoming origins against the `CORS_ORIGIN` variable.
 - **`src/middlewares/notFound.middleware.ts`**: Middleware that catches any unmapped HTTP route and passes a 404 `AppError` to the error handler.

@@ -36,8 +36,14 @@ export const authenticateUser = async (
     }
 
     // A signed token outlives a deleted account, so confirm the account still exists
-    if (!(await User.exists({ _id: payload.id }))) {
+    const user = await User.findById(payload.id, 'sessionVersion').lean();
+    if (!user) {
       throw new AppError('This account no longer exists. Please sign in again.', 401);
+    }
+
+    // Resetting the password raises the account's version, which ends every earlier session
+    if ((payload.sessionVersion ?? 0) !== (user.sessionVersion ?? 0)) {
+      throw new AppError('Your password was changed. Please sign in again.', 401);
     }
 
     req.user = {

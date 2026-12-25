@@ -13,8 +13,6 @@ import { Person } from '../models/Person';
 import { Repayment } from '../models/Repayment';
 import { AppError } from '../errors/AppError';
 import { notificationService } from '../services/notification.service';
-import { invalidateUserAiInsights } from '../services/ai.service';
-import { invalidateUserBudgetCache } from '../services/budgetAi.service';
 import { evaluateAndDispatchBudgetAlerts } from '../services/budgetAlert.service';
 import {
   OFFSET_CHANNEL,
@@ -26,6 +24,7 @@ import {
   isSelfName,
   parseRupeesToPaise,
   reconcileSplitChange,
+  runLedgerChange,
   undoRepayment,
 } from '../services/ledger.service';
 
@@ -34,8 +33,9 @@ import {
  * If a person has both receivables (they owe user) and payables (user owes them),
  * this cancels out opposing amounts and retains only the net remaining balance.
  * If net balance is 0, both debts are marked settled.
+ * Call it inside runLedgerChange.
  */
-export const netMutualDebts = async (userId: string, targetPersonName?: string): Promise<void> => {
+const netMutualDebts = async (userId: string, targetPersonName?: string): Promise<void> => {
   const query: Record<string, unknown> = { userId, isSettled: false, amountInPaise: { $gt: 0 } };
   if (targetPersonName && targetPersonName.trim()) {
     const safeRegex = exactName(targetPersonName);
@@ -188,6 +188,26 @@ export const netMutualDebts = async (userId: string, targetPersonName?: string):
         });
       }
     }
+  }
+};
+
+/** Nets balances before they are shown. Pages with nothing to net only read. */
+export const tidyBalances = async (userId: string, targetPersonName?: string): Promise<void> => {
+  const open = await Debt.find(
+    { userId, isSettled: false, amountInPaise: { $gt: 0 } },
+    'debtorName creditorName isReceivable'
+  ).lean();
+  const target = targetPersonName?.trim().toLowerCase();
+  const seen = new Set<string>();
+  const needsNetting = open.some((d) => {
+    const name = (d.isReceivable ? d.debtorName : d.creditorName).trim().toLowerCase();
+    if (isSelfName(name) || (target && name !== target)) return false;
+    if (seen.has(name)) return true;
+    seen.add(name);
+    return false;
+  });
+  if (needsNetting) {
+    await runLedgerChange(userId, () => netMutualDebts(userId, targetPersonName));
   }
 };
 
@@ -407,39 +427,41 @@ export const createExpense = async (req: Request, res: Response, next: NextFunct
       };
     }
 
-    // Persist expense under authenticated user ID
-    const newExpense = await Expense.create({
-      userId: req.user.id,
-      amountInPaise,
-      title: trimmedTitle,
-      category: trimmedCategory,
-      date: expenseDate,
-      time: trimmedTime,
-      paymentMethod: validPaymentMethod,
-      merchant: trimmedMerchant,
-      item: trimmedItem,
-      notes: trimmedNotes,
-      isSplit: Boolean(isSplit),
-      splitDetails: validatedSplitDetails,
-    });
+    // The expense and every balance it touches are saved together, or not at all
+    const userId = req.user.id;
+    const newExpense = await runLedgerChange(userId, async () => {
+      // Persist expense under authenticated user ID
+      const newExpense = await Expense.create({
+        userId,
+        amountInPaise,
+        title: trimmedTitle,
+        category: trimmedCategory,
+        date: expenseDate,
+        time: trimmedTime,
+        paymentMethod: validPaymentMethod,
+        merchant: trimmedMerchant,
+        item: trimmedItem,
+        notes: trimmedNotes,
+        isSplit: Boolean(isSplit),
+        splitDetails: validatedSplitDetails,
+      });
 
-    // Apply each person's share to their running balance (one balance per person, never duplicates)
-    if (validatedSplitDetails) {
-      for (const { name, paise } of getSplitContributions(validatedSplitDetails).values()) {
-        await ensurePerson(req.user.id, name);
-        await addToBalance(req.user.id, name, paise, {
-          notes: `Share for ${trimmedTitle}`,
-          expenseId: newExpense._id,
-        });
+      // Apply each person's share to their running balance (one balance per person, never duplicates)
+      if (validatedSplitDetails) {
+        for (const { name, paise } of getSplitContributions(validatedSplitDetails).values()) {
+          await ensurePerson(userId, name);
+          await addToBalance(userId, name, paise, {
+            notes: `Share for ${trimmedTitle}`,
+            expenseId: newExpense._id,
+          });
+        }
+
+        // Net any mutual opposing debts across all counterparties
+        await netMutualDebts(userId);
       }
 
-      // Net any mutual opposing debts across all counterparties
-      await netMutualDebts(req.user.id);
-    }
-
-    // Invalidate cached AI insights & budget advice so fresh summaries reflect newly added expense
-    invalidateUserAiInsights(req.user.id);
-    invalidateUserBudgetCache(req.user.id);
+      return newExpense;
+    });
 
     // Evaluate monthly budget thresholds and dispatch alerts if crossed
     await evaluateAndDispatchBudgetAlerts(req.user.id, newExpense.date);
@@ -715,238 +737,240 @@ export const updateExpense = async (req: Request, res: Response, next: NextFunct
       throw new AppError('Expense ID is required.', 400);
     }
 
-    const existingExpense = await Expense.findOne({ _id: expenseId, userId: req.user.id });
-    if (!existingExpense) {
-      throw new AppError('Expense record not found or unauthorized.', 404);
-    }
-
-    const previousDate = new Date(existingExpense.date);
-
-    const previousParticipants = existingExpense.splitDetails?.participants
-      ? existingExpense.splitDetails.participants.map((p) => ({ name: p.name, shareInPaise: p.shareInPaise }))
-      : [];
-
-    const {
-      amount,
-      amountInRupees,
-      amountInPaise: rawPaise,
-      title,
-      category,
-      date,
-      time,
-      paymentMethod,
-      merchant,
-      item,
-      notes,
-      isSplit,
-      splitDetails,
-    } = req.body;
-
-    // Determine updated amount
-    let newAmountInPaise = existingExpense.amountInPaise;
-    if (rawPaise !== undefined) {
-      if (typeof rawPaise !== 'number' || !Number.isInteger(rawPaise)) {
-        throw new AppError('Amount in paise must be a whole integer.', 400);
+    // The expense and every balance it touches are saved together, or not at all
+    const userId = req.user.id;
+    const { existingExpense, previousDate, previousParticipants } = await runLedgerChange(userId, async () => {
+      const existingExpense = await Expense.findOne({ _id: expenseId, userId });
+      if (!existingExpense) {
+        throw new AppError('Expense record not found or unauthorized.', 404);
       }
-      newAmountInPaise = parseRupeesToPaise(rawPaise / 100);
-    } else if (amount !== undefined || amountInRupees !== undefined) {
-      newAmountInPaise = parseRupeesToPaise(amount !== undefined ? amount : amountInRupees);
-    }
 
-    const trimmedTitle = typeof title === 'string' && title.trim() ? title.trim() : existingExpense.title;
-    if (trimmedTitle.length > 100) {
-      throw new AppError('Expense title cannot exceed 100 characters.', 400);
-    }
+      const previousDate = new Date(existingExpense.date);
 
-    if (category !== undefined && !EXPENSE_CATEGORIES.includes(category as ExpenseCategory)) {
-      throw new AppError(`Invalid category. Allowed categories are: ${EXPENSE_CATEGORIES.join(', ')}.`, 400);
-    }
-    const trimmedCategory: ExpenseCategory = category !== undefined ? category : existingExpense.category;
+      const previousParticipants = existingExpense.splitDetails?.participants
+        ? existingExpense.splitDetails.participants.map((p) => ({ name: p.name, shareInPaise: p.shareInPaise }))
+        : [];
 
-    if (paymentMethod && !PAYMENT_METHODS.includes(paymentMethod as PaymentMethod)) {
-      throw new AppError(`Invalid payment method. Allowed options are: ${PAYMENT_METHODS.join(', ')}.`, 400);
-    }
-    const validPaymentMethod: PaymentMethod | null | undefined = paymentMethod || existingExpense.paymentMethod;
+      const {
+        amount,
+        amountInRupees,
+        amountInPaise: rawPaise,
+        title,
+        category,
+        date,
+        time,
+        paymentMethod,
+        merchant,
+        item,
+        notes,
+        isSplit,
+        splitDetails,
+      } = req.body;
 
-    const expenseDate = date ? new Date(date) : existingExpense.date;
-    if (isNaN(expenseDate.getTime())) {
-      throw new AppError('Invalid expense date format.', 400);
-    }
-    const trimmedTime = typeof time === 'string' ? time.trim() : existingExpense.time;
+      // Determine updated amount
+      let newAmountInPaise = existingExpense.amountInPaise;
+      if (rawPaise !== undefined) {
+        if (typeof rawPaise !== 'number' || !Number.isInteger(rawPaise)) {
+          throw new AppError('Amount in paise must be a whole integer.', 400);
+        }
+        newAmountInPaise = parseRupeesToPaise(rawPaise / 100);
+      } else if (amount !== undefined || amountInRupees !== undefined) {
+        newAmountInPaise = parseRupeesToPaise(amount !== undefined ? amount : amountInRupees);
+      }
 
-    let finalMerchant = existingExpense.merchant;
-    if (merchant !== undefined) {
-      if (typeof merchant !== 'string' || !merchant.trim()) {
+      const trimmedTitle = typeof title === 'string' && title.trim() ? title.trim() : existingExpense.title;
+      if (trimmedTitle.length > 100) {
+        throw new AppError('Expense title cannot exceed 100 characters.', 400);
+      }
+
+      if (category !== undefined && !EXPENSE_CATEGORIES.includes(category as ExpenseCategory)) {
+        throw new AppError(`Invalid category. Allowed categories are: ${EXPENSE_CATEGORIES.join(', ')}.`, 400);
+      }
+      const trimmedCategory: ExpenseCategory = category !== undefined ? category : existingExpense.category;
+
+      if (paymentMethod && !PAYMENT_METHODS.includes(paymentMethod as PaymentMethod)) {
+        throw new AppError(`Invalid payment method. Allowed options are: ${PAYMENT_METHODS.join(', ')}.`, 400);
+      }
+      const validPaymentMethod: PaymentMethod | null | undefined = paymentMethod || existingExpense.paymentMethod;
+
+      const expenseDate = date ? new Date(date) : existingExpense.date;
+      if (isNaN(expenseDate.getTime())) {
+        throw new AppError('Invalid expense date format.', 400);
+      }
+      const trimmedTime = typeof time === 'string' ? time.trim() : existingExpense.time;
+
+      let finalMerchant = existingExpense.merchant;
+      if (merchant !== undefined) {
+        if (typeof merchant !== 'string' || !merchant.trim()) {
+          throw new AppError('Merchant or payee name is required.', 400);
+        }
+        finalMerchant = merchant.trim();
+      }
+      if (!finalMerchant) {
         throw new AppError('Merchant or payee name is required.', 400);
       }
-      finalMerchant = merchant.trim();
-    }
-    if (!finalMerchant) {
-      throw new AppError('Merchant or payee name is required.', 400);
-    }
-    if (finalMerchant.length > 100) {
-      throw new AppError('Merchant name cannot exceed 100 characters.', 400);
-    }
+      if (finalMerchant.length > 100) {
+        throw new AppError('Merchant name cannot exceed 100 characters.', 400);
+      }
 
-    let finalItem = existingExpense.item;
-    if (item !== undefined) {
-      if (typeof item !== 'string' || !item.trim()) {
+      let finalItem = existingExpense.item;
+      if (item !== undefined) {
+        if (typeof item !== 'string' || !item.trim()) {
+          throw new AppError('Item spent on is required.', 400);
+        }
+        finalItem = item.trim();
+      }
+      if (!finalItem) {
         throw new AppError('Item spent on is required.', 400);
       }
-      finalItem = item.trim();
-    }
-    if (!finalItem) {
-      throw new AppError('Item spent on is required.', 400);
-    }
-    if (finalItem.length > 100) {
-      throw new AppError('Item name cannot exceed 100 characters.', 400);
-    }
-
-    const trimmedNotes = typeof notes === 'string' ? notes.trim() || null : existingExpense.notes;
-    if (trimmedNotes && trimmedNotes.length > 500) {
-      throw new AppError('Notes cannot exceed 500 characters.', 400);
-    }
-
-    // 1. VALIDATE NEW SPLIT DETAILS (IF SPLIT)
-    let validatedSplitDetails: ISplitDetails | undefined = undefined;
-
-    if (Boolean(isSplit)) {
-      if (!splitDetails) {
-        throw new AppError('Split details are required when isSplit is true.', 400);
+      if (finalItem.length > 100) {
+        throw new AppError('Item name cannot exceed 100 characters.', 400);
       }
 
-      const { payerType, payerName, allocationRule, participants } = splitDetails;
-
-      if (!['YOU', 'SOMEONE_ELSE', 'OTHER'].includes(payerType)) {
-        throw new AppError('Invalid payerType.', 400);
+      const trimmedNotes = typeof notes === 'string' ? notes.trim() || null : existingExpense.notes;
+      if (trimmedNotes && trimmedNotes.length > 500) {
+        throw new AppError('Notes cannot exceed 500 characters.', 400);
       }
 
-      const normalizedPayerType = payerType === 'OTHER' ? 'SOMEONE_ELSE' : payerType;
-      const trimmedPayerName = typeof payerName === 'string' && payerName.trim()
-        ? payerName.trim()
-        : normalizedPayerType === 'YOU' ? 'You' : 'Someone Else';
+      // 1. VALIDATE NEW SPLIT DETAILS (IF SPLIT)
+      let validatedSplitDetails: ISplitDetails | undefined = undefined;
 
-      const normRule = allocationRule === 'CUSTOM' ? 'EXACT' : allocationRule;
-      if (!['EQUAL', 'EXACT', 'PERCENTAGE'].includes(normRule)) {
-        throw new AppError('Invalid allocationRule. Must be EQUAL, EXACT, or PERCENTAGE.', 400);
-      }
-
-      if (!Array.isArray(participants) || participants.length < 2) {
-        throw new AppError('A split expense must have at least 2 participants.', 400);
-      }
-
-      const validatedParticipants: ISplitParticipant[] = [];
-      let totalSharesInPaise = 0;
-      let totalPercentage = 0;
-
-      for (const p of participants) {
-        if (!p || typeof p.name !== 'string' || !p.name.trim()) {
-          throw new AppError('Each participant must have a valid name.', 400);
+      if (Boolean(isSplit)) {
+        if (!splitDetails) {
+          throw new AppError('Split details are required when isSplit is true.', 400);
         }
 
-        let pShareInPaise = 0;
-        if (typeof p.shareInPaise === 'number' && Number.isInteger(p.shareInPaise)) {
-          pShareInPaise = p.shareInPaise;
-        } else if (typeof p.shareInRupees === 'number') {
-          pShareInPaise = Math.round(p.shareInRupees * 100);
+        const { payerType, payerName, allocationRule, participants } = splitDetails;
+
+        if (!['YOU', 'SOMEONE_ELSE', 'OTHER'].includes(payerType)) {
+          throw new AppError('Invalid payerType.', 400);
         }
 
-        if (pShareInPaise < 0) {
-          throw new AppError(`Invalid share for participant "${p.name}". Share cannot be negative.`, 400);
+        const normalizedPayerType = payerType === 'OTHER' ? 'SOMEONE_ELSE' : payerType;
+        const trimmedPayerName = typeof payerName === 'string' && payerName.trim()
+          ? payerName.trim()
+          : normalizedPayerType === 'YOU' ? 'You' : 'Someone Else';
+
+        const normRule = allocationRule === 'CUSTOM' ? 'EXACT' : allocationRule;
+        if (!['EQUAL', 'EXACT', 'PERCENTAGE'].includes(normRule)) {
+          throw new AppError('Invalid allocationRule. Must be EQUAL, EXACT, or PERCENTAGE.', 400);
         }
 
-        totalSharesInPaise += pShareInPaise;
-        if (typeof p.percentage === 'number') {
-          totalPercentage += p.percentage;
+        if (!Array.isArray(participants) || participants.length < 2) {
+          throw new AppError('A split expense must have at least 2 participants.', 400);
         }
 
-        validatedParticipants.push({
-          name: p.name.trim(),
-          isCurrentUser: Boolean(p.isCurrentUser),
-          shareInPaise: pShareInPaise,
-          percentage: typeof p.percentage === 'number' ? p.percentage : undefined,
-        });
-      }
+        const validatedParticipants: ISplitParticipant[] = [];
+        let totalSharesInPaise = 0;
+        let totalPercentage = 0;
 
-      assertUniqueParticipants(validatedParticipants);
+        for (const p of participants) {
+          if (!p || typeof p.name !== 'string' || !p.name.trim()) {
+            throw new AppError('Each participant must have a valid name.', 400);
+          }
 
-      if (normRule === 'PERCENTAGE' && Math.abs(totalPercentage - 100) > 0.1) {
-        throw new AppError(
-          `Sum of percentages must equal 100%. Current total: ${totalPercentage.toFixed(1)}%.`,
-          400
-        );
-      }
+          let pShareInPaise = 0;
+          if (typeof p.shareInPaise === 'number' && Number.isInteger(p.shareInPaise)) {
+            pShareInPaise = p.shareInPaise;
+          } else if (typeof p.shareInRupees === 'number') {
+            pShareInPaise = Math.round(p.shareInRupees * 100);
+          }
 
-      if (totalSharesInPaise !== newAmountInPaise) {
-        const diffRupees = ((newAmountInPaise - totalSharesInPaise) / 100).toFixed(2);
-        throw new AppError(
-          `Sum of participant shares (₹${(totalSharesInPaise / 100).toFixed(2)}) must equal total expense amount (₹${(newAmountInPaise / 100).toFixed(2)}). Discrepancy: ₹${diffRupees}.`,
-          400
-        );
-      }
+          if (pShareInPaise < 0) {
+            throw new AppError(`Invalid share for participant "${p.name}". Share cannot be negative.`, 400);
+          }
 
-      const currentUserParticipant = validatedParticipants.find((p) => p.isCurrentUser);
-      const personalExpenseInPaise = currentUserParticipant ? currentUserParticipant.shareInPaise : 0;
-      let owedToUserInPaise = 0;
-      let userOwesInPaise = 0;
+          totalSharesInPaise += pShareInPaise;
+          if (typeof p.percentage === 'number') {
+            totalPercentage += p.percentage;
+          }
 
-      if (normalizedPayerType === 'YOU') {
-        for (const p of validatedParticipants) {
-          if (!p.isCurrentUser && p.shareInPaise > 0) {
-            owedToUserInPaise += p.shareInPaise;
+          validatedParticipants.push({
+            name: p.name.trim(),
+            isCurrentUser: Boolean(p.isCurrentUser),
+            shareInPaise: pShareInPaise,
+            percentage: typeof p.percentage === 'number' ? p.percentage : undefined,
+          });
+        }
+
+        assertUniqueParticipants(validatedParticipants);
+
+        if (normRule === 'PERCENTAGE' && Math.abs(totalPercentage - 100) > 0.1) {
+          throw new AppError(
+            `Sum of percentages must equal 100%. Current total: ${totalPercentage.toFixed(1)}%.`,
+            400
+          );
+        }
+
+        if (totalSharesInPaise !== newAmountInPaise) {
+          const diffRupees = ((newAmountInPaise - totalSharesInPaise) / 100).toFixed(2);
+          throw new AppError(
+            `Sum of participant shares (₹${(totalSharesInPaise / 100).toFixed(2)}) must equal total expense amount (₹${(newAmountInPaise / 100).toFixed(2)}). Discrepancy: ₹${diffRupees}.`,
+            400
+          );
+        }
+
+        const currentUserParticipant = validatedParticipants.find((p) => p.isCurrentUser);
+        const personalExpenseInPaise = currentUserParticipant ? currentUserParticipant.shareInPaise : 0;
+        let owedToUserInPaise = 0;
+        let userOwesInPaise = 0;
+
+        if (normalizedPayerType === 'YOU') {
+          for (const p of validatedParticipants) {
+            if (!p.isCurrentUser && p.shareInPaise > 0) {
+              owedToUserInPaise += p.shareInPaise;
+            }
+          }
+        } else {
+          if (personalExpenseInPaise > 0) {
+            userOwesInPaise = personalExpenseInPaise;
           }
         }
-      } else {
-        if (personalExpenseInPaise > 0) {
-          userOwesInPaise = personalExpenseInPaise;
-        }
+
+        validatedSplitDetails = {
+          payerType: normalizedPayerType === 'YOU' ? 'YOU' : 'OTHER',
+          payerName: trimmedPayerName,
+          allocationRule: normRule === 'PERCENTAGE' ? 'PERCENTAGE' : (normRule === 'EXACT' ? 'CUSTOM' : 'EQUAL'),
+          participants: validatedParticipants,
+          personalExpenseInPaise,
+          owedToUserInPaise,
+          userOwesInPaise,
+        };
       }
 
-      validatedSplitDetails = {
-        payerType: normalizedPayerType === 'YOU' ? 'YOU' : 'OTHER',
-        payerName: trimmedPayerName,
-        allocationRule: normRule === 'PERCENTAGE' ? 'PERCENTAGE' : (normRule === 'EXACT' ? 'CUSTOM' : 'EQUAL'),
-        participants: validatedParticipants,
-        personalExpenseInPaise,
-        owedToUserInPaise,
-        userOwesInPaise,
-      };
-    }
-
-    // 2. RECONCILE BALANCES WITH THE NEW SPLIT
-    // Only the difference is applied, so an edit that leaves shares alone leaves balances alone.
-    if (trimmedTitle !== existingExpense.title) {
-      await Debt.updateMany(
-        { expenseId: existingExpense._id, userId: req.user.id },
-        { notes: `Share for ${trimmedTitle}` }
+      // 2. RECONCILE BALANCES WITH THE NEW SPLIT
+      // Only the difference is applied, so an edit that leaves shares alone leaves balances alone.
+      if (trimmedTitle !== existingExpense.title) {
+        await Debt.updateMany(
+          { expenseId: existingExpense._id, userId },
+          { notes: `Share for ${trimmedTitle}` }
+        );
+      }
+      await reconcileSplitChange(
+        userId,
+        existingExpense.isSplit ? existingExpense.splitDetails : null,
+        validatedSplitDetails,
+        { notes: `Share for ${trimmedTitle}`, expenseId: existingExpense._id }
       );
-    }
-    await reconcileSplitChange(
-      req.user.id,
-      existingExpense.isSplit ? existingExpense.splitDetails : null,
-      validatedSplitDetails,
-      { notes: `Share for ${trimmedTitle}`, expenseId: existingExpense._id }
-    );
-    await netMutualDebts(req.user.id);
+      await netMutualDebts(userId);
 
-    // 3. SAVE UPDATED EXPENSE
-    existingExpense.amountInPaise = newAmountInPaise;
-    existingExpense.title = trimmedTitle;
-    existingExpense.category = trimmedCategory;
-    existingExpense.date = expenseDate;
-    existingExpense.time = trimmedTime;
-    existingExpense.paymentMethod = validPaymentMethod;
-    existingExpense.merchant = finalMerchant;
-    existingExpense.item = finalItem;
-    existingExpense.notes = trimmedNotes;
-    existingExpense.isSplit = Boolean(isSplit);
-    existingExpense.splitDetails = validatedSplitDetails;
+      // 3. SAVE UPDATED EXPENSE
+      existingExpense.amountInPaise = newAmountInPaise;
+      existingExpense.title = trimmedTitle;
+      existingExpense.category = trimmedCategory;
+      existingExpense.date = expenseDate;
+      existingExpense.time = trimmedTime;
+      existingExpense.paymentMethod = validPaymentMethod;
+      existingExpense.merchant = finalMerchant;
+      existingExpense.item = finalItem;
+      existingExpense.notes = trimmedNotes;
+      existingExpense.isSplit = Boolean(isSplit);
+      existingExpense.splitDetails = validatedSplitDetails;
 
-    await existingExpense.save();
+      await existingExpense.save();
 
-    // Invalidate cached AI insights & budget advice so fresh summaries reflect the edit
-    invalidateUserAiInsights(req.user.id);
-    invalidateUserBudgetCache(req.user.id);
+      return { existingExpense, previousDate, previousParticipants };
+    });
 
     // Evaluate budget thresholds for both previous and updated month if date moved
     await evaluateAndDispatchBudgetAlerts(req.user.id, existingExpense.date);
@@ -997,7 +1021,7 @@ export const getExpenseOverview = async (req: Request, res: Response, next: Next
     const userId = req.user.id;
 
     // Net mutual opposing debts and consolidate duplicates cleanly
-    await netMutualDebts(userId);
+    await tidyBalances(userId);
 
     // Fetch cleanly consolidated active user debts
     const debts = await Debt.find({ userId, isSettled: false, amountInPaise: { $gt: 0 } }).sort({ createdAt: -1 });
@@ -1192,34 +1216,39 @@ export const settleDebt = async (req: Request, res: Response, next: NextFunction
       throw new AppError('Debt ID is required.', 400);
     }
 
-    const debt = await Debt.findOne({ _id: debtId, userId: req.user.id, isSettled: false });
-    if (!debt) {
-      throw new AppError('Debt record not found or already settled.', 404);
-    }
+    const userId = req.user.id;
+    const { debt, counterparty, repayment } = await runLedgerChange(userId, async () => {
+      const debt = await Debt.findOne({ _id: debtId, userId, isSettled: false });
+      if (!debt) {
+        throw new AppError('Debt record not found or already settled.', 404);
+      }
 
-    const counterparty = debt.isReceivable ? debt.debtorName : debt.creditorName;
-    const amountSettledInPaise = debt.amountInPaise;
+      const counterparty = debt.isReceivable ? debt.debtorName : debt.creditorName;
+      const amountSettledInPaise = debt.amountInPaise;
 
-    // Log the full repayment into the audit ledger
-    const repayment = await Repayment.create({
-      userId: req.user.id,
-      debtId: debt._id,
-      counterpartyName: counterparty,
-      isReceivable: debt.isReceivable,
-      amountInPaise: amountSettledInPaise,
-      previousBalanceInPaise: amountSettledInPaise,
-      newBalanceInPaise: 0,
-      channel: 'UPI Transfer',
-      memo: 'Settled in full',
-      date: new Date(),
+      // Log the full repayment into the audit ledger
+      const repayment = await Repayment.create({
+        userId,
+        debtId: debt._id,
+        counterpartyName: counterparty,
+        isReceivable: debt.isReceivable,
+        amountInPaise: amountSettledInPaise,
+        previousBalanceInPaise: amountSettledInPaise,
+        newBalanceInPaise: 0,
+        channel: 'UPI Transfer',
+        memo: 'Settled in full',
+        date: new Date(),
+      });
+
+      debt.totalPaidInPaise = (debt.totalPaidInPaise || 0) + amountSettledInPaise;
+      debt.amountInPaise = 0;
+      debt.isSettled = true;
+      await debt.save();
+
+      await netMutualDebts(userId, counterparty);
+
+      return { debt, counterparty, repayment };
     });
-
-    debt.totalPaidInPaise = (debt.totalPaidInPaise || 0) + amountSettledInPaise;
-    debt.amountInPaise = 0;
-    debt.isSettled = true;
-    await debt.save();
-
-    await netMutualDebts(req.user.id, counterparty);
 
     // Notify counterparty friend about settlement
     await notificationService.notifyRepaymentRecorded(repayment, req.user.id, counterparty);
@@ -1257,68 +1286,89 @@ export const repayDebt = async (req: Request, res: Response, next: NextFunction)
       throw new AppError('Debt ID is required.', 400);
     }
 
-    const debt = await Debt.findOne({ _id: debtId, userId: req.user.id, isSettled: false });
-    if (!debt) {
-      throw new AppError('Active debt record not found or already settled.', 404);
-    }
-
-    const repayPaise = parseRupeesToPaise(amount, 'Repayment amount');
-    const previousBalanceInPaise = debt.amountInPaise;
-    const excessPaise = repayPaise > previousBalanceInPaise ? repayPaise - previousBalanceInPaise : 0;
-    const newBalanceInPaise = Math.max(0, previousBalanceInPaise - repayPaise);
-    const counterparty = debt.isReceivable ? debt.debtorName : debt.creditorName;
-
-    if (!debt.initialAmountInPaise || debt.initialAmountInPaise < previousBalanceInPaise) {
-      debt.initialAmountInPaise = previousBalanceInPaise + (debt.totalPaidInPaise || 0);
-    }
-
-    if (excessPaise > 0) {
-      // Overpayment: fully settle the original debt, then create or increase reverse debt
-      debt.totalPaidInPaise = (debt.totalPaidInPaise || 0) + previousBalanceInPaise;
-      debt.amountInPaise = 0;
-      debt.isSettled = true;
-      await debt.save();
-
-      // The excess becomes a balance in the opposite direction
-      await addToBalance(req.user.id, counterparty, debt.isReceivable ? -excessPaise : excessPaise, {
-        notes: 'Overpayment credit from settlement',
-      });
-    } else {
-      debt.totalPaidInPaise = (debt.totalPaidInPaise || 0) + repayPaise;
-      debt.amountInPaise = newBalanceInPaise;
-      if (newBalanceInPaise === 0) {
-        debt.isSettled = true;
-      }
-      await debt.save();
-    }
-
-    const repaymentDate = date ? new Date(date) : new Date();
-    let resolvedMemo = memo && typeof memo === 'string' && memo.trim() ? memo.trim().slice(0, 500) : '';
-    if (!resolvedMemo) {
-      if (excessPaise > 0) {
-        resolvedMemo = `Overpayment: Settled ₹${(previousBalanceInPaise / 100).toFixed(2)} with ₹${(excessPaise / 100).toFixed(2)} balance carried forward`;
-      } else if (newBalanceInPaise === 0) {
-        resolvedMemo = 'Settled in full';
-      } else {
-        resolvedMemo = 'Partial settlement';
-      }
-    }
-
-    const repayment = await Repayment.create({
-      userId: req.user.id,
-      debtId: debt._id,
-      counterpartyName: counterparty,
-      isReceivable: debt.isReceivable,
-      amountInPaise: repayPaise,
+    const userId = req.user.id;
+    const {
+      debt,
+      counterparty,
+      repayment,
+      repayPaise,
       previousBalanceInPaise,
-      newBalanceInPaise: excessPaise > 0 ? 0 : newBalanceInPaise,
-      channel: channel && typeof channel === 'string' && channel.trim() ? channel.trim() : 'UPI Transfer',
-      memo: resolvedMemo,
-      date: isNaN(repaymentDate.getTime()) ? new Date() : repaymentDate,
-    });
+      excessPaise,
+      newBalanceInPaise,
+    } = await runLedgerChange(userId, async () => {
+      const debt = await Debt.findOne({ _id: debtId, userId, isSettled: false });
+      if (!debt) {
+        throw new AppError('Active debt record not found or already settled.', 404);
+      }
 
-    // Ensure bilateral netting is up to date
-    await netMutualDebts(req.user.id, counterparty);
+      const repayPaise = parseRupeesToPaise(amount, 'Repayment amount');
+      const previousBalanceInPaise = debt.amountInPaise;
+      const excessPaise = repayPaise > previousBalanceInPaise ? repayPaise - previousBalanceInPaise : 0;
+      const newBalanceInPaise = Math.max(0, previousBalanceInPaise - repayPaise);
+      const counterparty = debt.isReceivable ? debt.debtorName : debt.creditorName;
+
+      if (!debt.initialAmountInPaise || debt.initialAmountInPaise < previousBalanceInPaise) {
+        debt.initialAmountInPaise = previousBalanceInPaise + (debt.totalPaidInPaise || 0);
+      }
+
+      if (excessPaise > 0) {
+        // Overpayment: fully settle the original debt, then create or increase reverse debt
+        debt.totalPaidInPaise = (debt.totalPaidInPaise || 0) + previousBalanceInPaise;
+        debt.amountInPaise = 0;
+        debt.isSettled = true;
+        await debt.save();
+
+        // The excess becomes a balance in the opposite direction
+        await addToBalance(userId, counterparty, debt.isReceivable ? -excessPaise : excessPaise, {
+          notes: 'Overpayment credit from settlement',
+        });
+      } else {
+        debt.totalPaidInPaise = (debt.totalPaidInPaise || 0) + repayPaise;
+        debt.amountInPaise = newBalanceInPaise;
+        if (newBalanceInPaise === 0) {
+          debt.isSettled = true;
+        }
+        await debt.save();
+      }
+
+      const repaymentDate = date ? new Date(date) : new Date();
+      let resolvedMemo = memo && typeof memo === 'string' && memo.trim() ? memo.trim().slice(0, 500) : '';
+      if (!resolvedMemo) {
+        if (excessPaise > 0) {
+          resolvedMemo = `Overpayment: Settled ₹${(previousBalanceInPaise / 100).toFixed(2)} with ₹${(excessPaise / 100).toFixed(2)} balance carried forward`;
+        } else if (newBalanceInPaise === 0) {
+          resolvedMemo = 'Settled in full';
+        } else {
+          resolvedMemo = 'Partial settlement';
+        }
+      }
+
+      const repayment = await Repayment.create({
+        userId,
+        debtId: debt._id,
+        counterpartyName: counterparty,
+        isReceivable: debt.isReceivable,
+        amountInPaise: repayPaise,
+        previousBalanceInPaise,
+        newBalanceInPaise: excessPaise > 0 ? 0 : newBalanceInPaise,
+        channel: channel && typeof channel === 'string' && channel.trim() ? channel.trim() : 'UPI Transfer',
+        memo: resolvedMemo,
+        date: isNaN(repaymentDate.getTime()) ? new Date() : repaymentDate,
+      });
+
+      // Ensure bilateral netting is up to date
+      await netMutualDebts(userId, counterparty);
+
+      return {
+        debt,
+        counterparty,
+        repayment,
+        repayPaise,
+        previousBalanceInPaise,
+        excessPaise,
+        newBalanceInPaise,
+      };
+    });
 
     // Notify counterparty friend about repayment
     await notificationService.notifyRepaymentRecorded(repayment, req.user.id, counterparty);
@@ -1447,23 +1497,25 @@ export const deleteExpense = async (req: Request, res: Response, next: NextFunct
     }
 
     // Check if it's an Expense
-    const deletedExpense = await Expense.findOneAndDelete({ _id: expenseId, userId: req.user.id });
-    if (deletedExpense) {
+    const userId = req.user.id;
+    const deletedExpense = await runLedgerChange(userId, async () => {
+      const deletedExpense = await Expense.findOneAndDelete({ _id: expenseId, userId });
+      if (!deletedExpense) return null;
+
       // Take this expense's shares back out of each person's balance
       await reconcileSplitChange(
-        req.user.id,
+        userId,
         deletedExpense.isSplit ? deletedExpense.splitDetails : null,
         null,
         { notes: `Share for ${deletedExpense.title}`, expenseId: null }
       );
 
       // Re-net debts after deletion
-      await netMutualDebts(req.user.id);
+      await netMutualDebts(userId);
 
-      // Invalidate cached AI insights & budget advice so fresh summaries reflect the deletion
-      invalidateUserAiInsights(req.user.id);
-      invalidateUserBudgetCache(req.user.id);
-
+      return deletedExpense;
+    });
+    if (deletedExpense) {
       // Re-evaluate budget alert state silently after expense removal
       await evaluateAndDispatchBudgetAlerts(req.user.id, deletedExpense.date);
 
@@ -1481,11 +1533,14 @@ export const deleteExpense = async (req: Request, res: Response, next: NextFunct
     }
 
     // If not found in Expense, check if it's a Repayment
-    const deletedRepayment = await Repayment.findOne({ _id: expenseId, userId: req.user.id });
+    const deletedRepayment = await runLedgerChange(userId, async () => {
+      const repayment = await Repayment.findOne({ _id: expenseId, userId });
+      if (!repayment) return null;
+      await undoRepayment(userId, repayment);
+      await netMutualDebts(userId);
+      return repayment;
+    });
     if (deletedRepayment) {
-      await undoRepayment(req.user.id, deletedRepayment);
-      await netMutualDebts(req.user.id);
-
       res.status(200).json({
         success: true,
         data: {
@@ -1513,16 +1568,21 @@ export const deleteDebt = async (req: Request, res: Response, next: NextFunction
       throw new AppError('Debt ID is required.', 400);
     }
 
-    // Permanently delete debt from MongoDB
-    const deletedDebt = await Debt.findOneAndDelete({ _id: debtId, userId: req.user.id });
-    if (!deletedDebt) {
-      throw new AppError('Debt record not found or unauthorized.', 404);
-    }
+    const userId = req.user.id;
+    const deletedDebt = await runLedgerChange(userId, async () => {
+      // Permanently delete debt from MongoDB
+      const deletedDebt = await Debt.findOneAndDelete({ _id: debtId, userId });
+      if (!deletedDebt) {
+        throw new AppError('Debt record not found or unauthorized.', 404);
+      }
 
-    // Cascade delete any repayments linked to this deleted debt
-    await Repayment.deleteMany({ debtId: deletedDebt._id });
+      // Cascade delete any repayments linked to this deleted debt
+      await Repayment.deleteMany({ debtId: deletedDebt._id });
 
-    await netMutualDebts(req.user.id);
+      await netMutualDebts(userId);
+
+      return deletedDebt;
+    });
 
     res.status(200).json({
       success: true,
@@ -1547,13 +1607,18 @@ export const deleteRepayment = async (req: Request, res: Response, next: NextFun
       throw new AppError('Repayment ID is required.', 400);
     }
 
-    const repayment = await Repayment.findOne({ _id: repaymentId, userId: req.user.id });
-    if (!repayment) {
-      throw new AppError('Repayment record not found or unauthorized.', 404);
-    }
+    const userId = req.user.id;
+    const repayment = await runLedgerChange(userId, async () => {
+      const repayment = await Repayment.findOne({ _id: repaymentId, userId });
+      if (!repayment) {
+        throw new AppError('Repayment record not found or unauthorized.', 404);
+      }
 
-    await undoRepayment(req.user.id, repayment);
-    await netMutualDebts(req.user.id);
+      await undoRepayment(userId, repayment);
+      await netMutualDebts(userId);
+
+      return repayment;
+    });
 
     res.status(200).json({
       success: true,

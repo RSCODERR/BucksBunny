@@ -13,8 +13,6 @@ import {
   PaymentMethod,
 } from '../models/Expense';
 import { AppError } from '../errors/AppError';
-import { invalidateUserAiInsights } from '../services/ai.service';
-import { invalidateUserBudgetCache } from '../services/budgetAi.service';
 import { evaluateAndDispatchBudgetAlerts } from '../services/budgetAlert.service';
 
 export const MAX_QUICK_ADD_AMOUNT_PAISE = 1_000_000_000; // ₹1,00,00,000 (₹1 Cr)
@@ -376,9 +374,6 @@ export const triggerQuickAddItem = async (
       await QuickAddItem.updateOne({ _id: id, userId }, { $inc: { usageCount: -1 } });
       throw createErr;
     }
-
-    invalidateUserAiInsights(userId);
-    invalidateUserBudgetCache(userId);
 
     try {
       await evaluateAndDispatchBudgetAlerts(userId, newExpense.date);

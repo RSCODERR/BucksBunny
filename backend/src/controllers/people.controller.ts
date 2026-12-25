@@ -7,7 +7,7 @@ import { User } from '../models/User';
 import { Friendship } from '../models/Friendship';
 import { FriendRequest } from '../models/FriendRequest';
 import { AppError } from '../errors/AppError';
-import { netMutualDebts } from './expense.controller';
+import { tidyBalances } from './expense.controller';
 import { notificationService } from '../services/notification.service';
 import { escapeRegex, exactName, isSelfName } from '../services/ledger.service';
 
@@ -103,7 +103,7 @@ export const getPeople = async (req: Request, res: Response, next: NextFunction)
     const userId = req.user.id;
 
     // Run mutual bilateral netting so all opposing balances are cleanly reconciled
-    await netMutualDebts(userId);
+    await tidyBalances(userId);
 
     // Retrieve active unsettled debts to discover and link any participants
     const activeDebts = await Debt.find({ userId, isSettled: false, amountInPaise: { $gt: 0 } });
@@ -1069,7 +1069,7 @@ export const getPersonDetails = async (req: Request, res: Response, next: NextFu
     }
 
     // Mutual debt netting
-    await netMutualDebts(req.user.id, person.name);
+    await tidyBalances(req.user.id, person.name);
 
     // Active debt
     const nameRegex = exactName(person.name);

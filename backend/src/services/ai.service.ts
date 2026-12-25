@@ -5,9 +5,11 @@
  * 1. AI explains and interprets verified backend numbers; it does not calculate authoritative totals.
  * 2. Only aggregated, anonymized financial metrics are passed to the model.
  * 3. Never send passwords, emails, raw IDs, friend names, or full transaction listings.
- * 4. Caching with version invalidation prevents unnecessary API calls.
+ * 4. The AI gateway reuses saved answers and limits usage, so a refresh does not call the model.
  * 5. Robust fallbacks guarantee the page remains fully functional if the AI provider is unavailable.
  */
+
+import { generateWithCache } from './aiGateway.service';
 
 export interface AiInsightItem {
   id: string;
@@ -55,45 +57,6 @@ export interface AiInsightsSummaryInput {
     isDiscrete?: boolean;
     unit?: string | null;
   }>;
-}
-
-// In-memory cache for generated AI insights
-interface CacheEntry {
-  insights: AiInsightItem[];
-  timestamp: number;
-  dataHash: string;
-}
-
-const insightsCache = new Map<string, CacheEntry>();
-const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes TTL
-
-/**
- * Invalidate cached AI insights for a specific user (called upon expense/budget mutation)
- */
-export function invalidateUserAiInsights(userId: string): void {
-  for (const key of insightsCache.keys()) {
-    if (key.startsWith(`${userId}:`)) {
-      insightsCache.delete(key);
-    }
-  }
-}
-
-/**
- * Builds a compact hash of the factual input to detect changes.
- */
-function createInputHash(input: AiInsightsSummaryInput): string {
-  const payload = [
-    input.periodLabel,
-    input.totalPersonalSpendingInRupees,
-    input.totalCashPaidInRupees,
-    input.transactionCount,
-    input.comparison.direction,
-    input.comparison.differenceInRupees,
-    input.budget?.budgetLimitInRupees || 0,
-    input.topCategories.map((c) => `${c.category}:${c.amountInRupees}`).join(','),
-    input.topItemHabits.map((i) => `${i.displayName}:${i.totalPersonalSpendInRupees}`).join(','),
-  ].join('|');
-  return payload;
 }
 
 /**
@@ -197,34 +160,17 @@ export function generateDeterministicInsights(input: AiInsightsSummaryInput): Ai
 }
 
 /**
- * Calls the configured AI Provider (Groq) to generate grounded explanations.
- * Falls back deterministically if the provider is unavailable or fails validation.
+ * Returns grounded explanations from the AI gateway.
+ * Uses calculated insights when no AI answer is available.
  */
 export async function generateAiInsights(
   userId: string,
-  rangeKey: string,
   input: AiInsightsSummaryInput
-): Promise<{ insights: AiInsightItem[]; source: 'ai' | 'deterministic' }> {
+): Promise<{ insights: AiInsightItem[]; source: 'ai' | 'deterministic'; notice: string | null }> {
   // If user has no transactions in this period, return empty list cleanly
   if (input.transactionCount === 0) {
-    return { insights: [], source: 'deterministic' };
+    return { insights: [], source: 'deterministic', notice: null };
   }
-
-  const cacheKey = `${userId}:${rangeKey}`;
-  const dataHash = createInputHash(input);
-
-  // Check cache
-  const cached = insightsCache.get(cacheKey);
-  if (cached && cached.dataHash === dataHash && Date.now() - cached.timestamp < CACHE_TTL_MS) {
-    return { insights: cached.insights, source: 'ai' };
-  }
-
-  const groqApiKey = process.env.GROQ_API || process.env.GROQ_API_KEY;
-  if (!groqApiKey) {
-    return { insights: generateDeterministicInsights(input), source: 'deterministic' };
-  }
-
-  const model = process.env.GROQ_MODEL || 'qwen/qwen3.8-27b';
 
   // Construct grounded system prompt with strict schema instructions
   const prompt = `You are the financial insights engine for BucksBunny, a calm, trustworthy personal finance application.
@@ -264,80 +210,39 @@ JSON OUTPUT FORMAT:
 
 Return between 2 and 4 insights in the array. Output pure JSON only.`;
 
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6000); // 6s timeout
+  const outcome = await generateWithCache<AiInsightItem[]>({
+    userId,
+    feature: 'insights',
+    prompt,
+    produce: async (callModel) => {
+      const parsed = await callModel(prompt, { maxTokens: 800, timeoutMs: 6000 });
+      if (!Array.isArray(parsed)) return null;
 
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${groqApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.2, // Low temperature for factual precision
-        max_tokens: 800,
-      }),
-      signal: controller.signal,
-    });
+      // Validate structured output fields and sanitize against em dashes
+      const clean = (value: unknown, maxLength: number) =>
+        typeof value === 'string' ? value.replace(/—/g, ', ').slice(0, maxLength) : '';
+      const validated: AiInsightItem[] = [];
+      parsed.slice(0, 4).forEach((item, i) => {
+        if (item && typeof item.title === 'string' && typeof item.observation === 'string') {
+          validated.push({
+            id: `ai-${Date.now()}-${i}`,
+            title: clean(item.title, 80),
+            observation: clean(item.observation, 300),
+            whyItMatters: clean(item.whyItMatters, 200),
+            suggestion: clean(item.suggestion, 250),
+            period: input.periodLabel,
+            type: ['spending', 'category', 'budget', 'item_habit', 'comparison'].includes(item.type)
+              ? item.type
+              : 'spending',
+            supportingMetricKeys: Array.isArray(item.supportingMetricKeys) ? item.supportingMetricKeys : [],
+          });
+        }
+      });
+      return validated.length > 0 ? validated : null;
+    },
+  });
 
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      console.warn(`Groq API responded with status ${response.status}. Using deterministic fallback.`);
-      return { insights: generateDeterministicInsights(input), source: 'deterministic' };
-    }
-
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content?.trim();
-    if (!content) {
-      return { insights: generateDeterministicInsights(input), source: 'deterministic' };
-    }
-
-    // Clean JSON markdown if wrapped in ```json ... ```
-    const cleanedJson = content.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-    const parsed = JSON.parse(cleanedJson);
-
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      return { insights: generateDeterministicInsights(input), source: 'deterministic' };
-    }
-
-    // Validate structured output fields and sanitize against em dashes
-    const validated: AiInsightItem[] = [];
-    for (let i = 0; i < Math.min(parsed.length, 4); i++) {
-      const item = parsed[i];
-      if (item && typeof item.title === 'string' && typeof item.observation === 'string') {
-        validated.push({
-          id: `ai-${Date.now()}-${i}`,
-          title: item.title.replace(/—/g, ', ').slice(0, 80),
-          observation: item.observation.replace(/—/g, ', ').slice(0, 300),
-          whyItMatters: (item.whyItMatters || '').replace(/—/g, ', ').slice(0, 200),
-          suggestion: (item.suggestion || '').replace(/—/g, ', ').slice(0, 250),
-          period: input.periodLabel,
-          type: ['spending', 'category', 'budget', 'item_habit', 'comparison'].includes(item.type)
-            ? item.type
-            : 'spending',
-          supportingMetricKeys: Array.isArray(item.supportingMetricKeys) ? item.supportingMetricKeys : [],
-        });
-      }
-    }
-
-    if (validated.length === 0) {
-      return { insights: generateDeterministicInsights(input), source: 'deterministic' };
-    }
-
-    // Save to cache
-    insightsCache.set(cacheKey, {
-      insights: validated,
-      timestamp: Date.now(),
-      dataHash,
-    });
-
-    return { insights: validated, source: 'ai' };
-  } catch (err) {
-    console.warn('AI insights generation failed or timed out. Falling back deterministically:', (err as Error).message);
-    return { insights: generateDeterministicInsights(input), source: 'deterministic' };
-  }
+  return outcome.status === 'unavailable'
+    ? { insights: generateDeterministicInsights(input), source: 'deterministic', notice: outcome.notice }
+    : { insights: outcome.value, source: 'ai', notice: outcome.notice };
 }

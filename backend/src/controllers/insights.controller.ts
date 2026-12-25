@@ -599,7 +599,7 @@ export const getInsights = async (
       })),
     };
 
-    const aiResult = await generateAiInsights(userId, rangeParam, factualSummary);
+    const aiResult = await generateAiInsights(userId, factualSummary);
 
     res.status(200).json({
       success: true,
@@ -656,6 +656,7 @@ export const getInsights = async (
         aiInsights: {
           source: aiResult.source,
           items: aiResult.insights,
+          notice: aiResult.notice,
         },
       },
     });

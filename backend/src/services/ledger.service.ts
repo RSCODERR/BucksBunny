@@ -1,13 +1,54 @@
+import mongoose from 'mongoose';
+import { canUseTransactions } from '../config/database';
 import { Debt } from '../models/Debt';
 import { Expense, ISplitDetails } from '../models/Expense';
 import { IRepayment, Repayment } from '../models/Repayment';
 import { Person } from '../models/Person';
+import { User } from '../models/User';
 import { AppError } from '../errors/AppError';
 
 /** Channel used for entries the system writes when opposing balances cancel out. */
 export const OFFSET_CHANNEL = 'Mutual Ledger Offset';
 
 const MAX_AMOUNT_IN_PAISE = 100_000_000_000;
+
+/** Shorter than the app's 8 second request limit, so a save never lands after the user was told it failed. */
+const LEDGER_WAIT_MS = 5000;
+
+/** Makes any other balance change for this user wait, or retry, until the current one finishes. */
+async function lockLedger(userId: unknown): Promise<void> {
+  const locked = await User.updateOne(
+    { _id: String(userId) },
+    { $inc: { ledgerRevision: 1 } },
+    { timestamps: false }
+  );
+  if (locked.matchedCount === 0) {
+    throw new AppError('This account no longer exists.', 404);
+  }
+}
+
+/**
+ * Saves everything `work` writes, or nothing if any part of it fails.
+ * `work` can run more than once when changes collide, so it must load the records it edits
+ * itself, and must not send notifications or call other services.
+ */
+export async function runLedgerChange<T>(userId: string, work: () => Promise<T>): Promise<T> {
+  const giveUpAt = Date.now() + LEDGER_WAIT_MS;
+  const run = async (): Promise<T> => {
+    // The driver retries for up to 2 minutes, for example while MongoDB drops a crashed server's change
+    if (Date.now() > giveUpAt) {
+      throw new AppError('Your last change is still being processed, so this one was not saved. Please try again in a minute.', 503);
+    }
+    await lockLedger(userId);
+    return work();
+  };
+  if (!canUseTransactions()) return run();
+  return mongoose.connection.transaction(run, {
+    readConcern: { level: 'snapshot' },
+    writeConcern: { w: 'majority' },
+    readPreference: 'primary',
+  });
+}
 
 export function escapeRegex(text: string): string {
   return text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
@@ -105,7 +146,7 @@ export async function addToBalance(
   userId: string,
   name: string,
   signedPaise: number,
-  meta: { notes: string; expenseId?: unknown }
+  meta: { notes: string; expenseId?: mongoose.Types.ObjectId | null }
 ): Promise<void> {
   if (signedPaise === 0) return;
   const isReceivable = signedPaise > 0;
@@ -189,7 +230,7 @@ export async function reconcileSplitChange(
   userId: string,
   previous: ISplitDetails | null | undefined,
   next: ISplitDetails | null | undefined,
-  meta: { notes: string; expenseId: unknown }
+  meta: { notes: string; expenseId: mongoose.Types.ObjectId | null }
 ): Promise<void> {
   const before = getSplitContributions(previous);
   const after = getSplitContributions(next);
@@ -266,7 +307,7 @@ export async function undoRepayment(userId: string, repayment: IRepayment): Prom
 
 /** Renames a contact and every record that refers to it by name, so its balance stays attached. */
 export async function renameContactForLinkedUser(
-  linkedUserId: unknown,
+  linkedUserId: mongoose.Types.ObjectId,
   oldName: string,
   newName: string
 ): Promise<void> {
@@ -276,6 +317,7 @@ export async function renameContactForLinkedUser(
     const userId = contact.userId;
     const nameTaken = await Person.exists({ userId, normalizedName: newName.toLowerCase() });
     if (nameTaken) continue;
+    await lockLedger(userId);
 
     const match = { $regex: exactName(oldName) };
     await Debt.updateMany({ userId, isReceivable: true, debtorName: match }, { debtorName: newName });

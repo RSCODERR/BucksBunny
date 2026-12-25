@@ -4,6 +4,9 @@
   "description": "Backend API for BucksBunny personal finance application",
   "private": true,
   "main": "dist/server.js",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "rimraf dist && tsc",
@@ -14,7 +17,8 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "mongoose": "^8.9.5"
+    "mongoose": "^9.13.6",
+    "redis": "^6.4.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",

@@ -2,7 +2,6 @@ import { Request, Response, NextFunction } from 'express';
 import { Budget, IFixedExpenseItem, IBudgetGoal, IBudgetAllocationMeta } from '../models/Budget';
 import { Expense, EXPENSE_CATEGORIES, ExpenseCategory } from '../models/Expense';
 import { AppError } from '../errors/AppError';
-import { invalidateUserAiInsights } from '../services/ai.service';
 import {
   analyzeSpendingHistory,
   calculateActualSpendingFromExpenses,
@@ -16,7 +15,6 @@ import {
 import {
   generateBudgetRecommendation,
   getBudgetAdviceForPlan,
-  invalidateUserBudgetCache,
 } from '../services/budgetAi.service';
 import { evaluateAndDispatchBudgetAlerts } from '../services/budgetAlert.service';
 
@@ -416,9 +414,6 @@ export const upsertBudget = async (req: Request, res: Response, next: NextFuncti
         { upsert: true, new: true, runValidators: true }
       );
 
-      invalidateUserAiInsights(userId);
-      invalidateUserBudgetCache(userId);
-
       res.status(200).json({
         success: true,
         data: {
@@ -506,9 +501,6 @@ export const upsertBudget = async (req: Request, res: Response, next: NextFuncti
       },
       { upsert: true, new: true, runValidators: true }
     );
-
-    invalidateUserAiInsights(userId);
-    invalidateUserBudgetCache(userId);
 
     // Evaluate current spending against newly saved thresholds
     await evaluateAndDispatchBudgetAlerts(userId, period.monthKey);

@@ -1,0 +1,14 @@
+# Deploy from this folder with: npx wrangler deploy
+name = "bucksbunny-wake-up"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false # Runs only on the schedule, with no public address
+
+[triggers]
+# Every 10 minutes, inside Render's 15-minute limit. This uses up to 744 of the 750 free
+# hours a month, so run no other free service in the same Render workspace.
+# For one visit a day instead, use "0 3 * * *" (08:30 in India).
+crons = ["*/10 * * * *"]
+
+[vars]
+API_BASE_URL = "https://your-render-app.onrender.com/api/v1"

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireDatabase } from '../../../middlewares/database.middleware';
 import healthRoutes from './health.routes';
 import authRoutes from './auth.routes';
 import expenseRoutes from './expense.routes';
@@ -12,6 +13,9 @@ const router = Router();
 
 // API v1 Sub-routes
 router.use('/health', healthRoutes);
+
+// Everything below needs the database
+router.use(requireDatabase);
 router.use('/auth', authRoutes);
 router.use('/expenses', expenseRoutes);
 router.use('/people', peopleRoutes);

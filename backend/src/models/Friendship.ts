@@ -28,13 +28,12 @@ const FriendshipSchema = new Schema<IFriendship>(
 );
 
 // Canonical ordering hook: guarantees userA string is always less than userB string
-FriendshipSchema.pre('save', function (next) {
+FriendshipSchema.pre('save', function () {
   if (this.userA.toString() > this.userB.toString()) {
     const temp = this.userA;
     this.userA = this.userB;
     this.userB = temp;
   }
-  next();
 });
 
 // Unique canonical friendship index
