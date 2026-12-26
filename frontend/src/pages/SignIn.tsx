@@ -17,7 +17,6 @@ export const SignIn: React.FC<SignInProps> = ({
 }) => {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   // Interaction states
@@ -244,19 +243,8 @@ export const SignIn: React.FC<SignInProps> = ({
             )}
           </div>
 
-          {/* Compact Row: Remember Me & Forgot Password */}
-          <div className="flex items-center justify-between pt-1">
-            <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                disabled={isLoading || isSuccess}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-4 w-4 rounded border-[#E2E8E4] text-[#1B6E4A] focus:ring-[#1B6E4A] accent-[#1B6E4A] cursor-pointer"
-              />
-              <span className="text-xs text-[#556159]">Remember me</span>
-            </label>
-
+          {/* Forgot Password */}
+          <div className="flex items-center justify-end pt-1">
             <button
               type="button"
               onClick={onNavigateToForgotPassword}

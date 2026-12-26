@@ -580,7 +580,7 @@ Here is an explanation of every file in the BucksBunny project and why it exists
 - **`src/services/apiClient.ts`**: Reusable HTTP client wrapper around the browser fetch API supporting configurable base URLs, timeouts, JSON headers, and typed responses.
 - **`src/services/authService.ts`**: Authentication service calling the backend /signup, /signin, /verify-email, /resend-verification, /forgot-password, and /reset-password endpoints.
 - **`src/services/healthService.ts`**: API service exposing the checkHealth() function.
-- **`src/pages/SignIn.tsx`**: Sign In page with visible labels, password visibility control, remember me toggle, forgot password action, and backend signin integration.
+- **`src/pages/SignIn.tsx`**: Sign In page with visible labels, password visibility control, forgot password action, and backend signin integration.
 - **`src/pages/SignUp.tsx`**: Sign Up page with username, email, password, and the mandatory terms agreement checkbox with backend persistence.
 - **`src/pages/EmailVerification.tsx`**: Email Verification page with 6-digit OTP code entry, auto-focus digit jumping, paste support, and a 60-second resend cooldown timer.
 - **`src/pages/ForgotPassword.tsx`**: Forgot Password page allowing users to request a 6-digit password reset code delivered to their email.
