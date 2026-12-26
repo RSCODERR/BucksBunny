@@ -20,7 +20,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Logo and Brand */}
         <div
           className="flex items-center gap-3 cursor-pointer select-none"
-          onClick={() => onNavigate && onNavigate(currentUser ? 'dashboard' : 'signin')}
+          onClick={() => onNavigate && onNavigate(currentUser ? 'dashboard' : 'landing')}
         >
           <img
             src="/logo.png"

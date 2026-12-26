@@ -8,6 +8,7 @@ import { SignUp } from './pages/SignUp';
 import { EmailVerification } from './pages/EmailVerification';
 import { ForgotPassword } from './pages/ForgotPassword';
 import { ResetPassword } from './pages/ResetPassword';
+import { LandingPage } from './pages/LandingPage';
 import { Overview } from './pages/Overview';
 import { Transactions } from './pages/Transactions';
 import { People } from './pages/People';
@@ -21,6 +22,7 @@ import { AuthUserData } from './services/authService';
 import { healthService } from './services/healthService';
 
 type PageType =
+  | 'landing'
   | 'signin'
   | 'signup'
   | 'verify-email'
@@ -71,11 +73,11 @@ export const App: React.FC = () => {
     } catch {
       // ignore
     }
-    return 'signin';
+    return 'landing';
   });
 
   // Where the Back button on the Privacy and Terms pages should return to
-  const [legalReturnPage, setLegalReturnPage] = useState<PageType>('signin');
+  const [legalReturnPage, setLegalReturnPage] = useState<PageType>('landing');
 
   const navigate = (page: PageType) => {
     const isLegal = (p: PageType) => p === 'privacy' || p === 'terms';
@@ -216,14 +218,27 @@ export const App: React.FC = () => {
     <div
       className="min-h-screen flex flex-col transition-colors bg-[#F6F8F7] text-[#141C17]"
     >
-      <Header
-        currentPage={currentPage}
-        currentUser={currentUser}
-        onNavigate={(p) => navigate(p as PageType)}
-        onSignOut={handleSignOut}
-      />
+      {currentPage !== 'landing' && (
+        <Header
+          currentPage={currentPage}
+          currentUser={currentUser}
+          onNavigate={(p) => navigate(p as PageType)}
+          onSignOut={handleSignOut}
+        />
+      )}
 
       <main className="flex-1 flex flex-col w-full">
+        {currentPage === 'landing' && (
+          <LandingPage
+            onGetStarted={() => {
+              setCurrentPage('signup');
+            }}
+            onSignIn={() => {
+              setCurrentPage('signin');
+            }}
+          />
+        )}
+
         {currentPage === 'signin' && (
           <SignIn
             onNavigateToSignUp={() => setCurrentPage('signup')}
