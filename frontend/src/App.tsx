@@ -18,6 +18,7 @@ import { Settings } from './pages/Settings';
 import { DashboardLayout, DashboardTab } from './components/layout/DashboardLayout';
 import { AddNewExpenseModal } from './components/expenses/AddNewExpenseModal';
 import { AuthUserData } from './services/authService';
+import { healthService } from './services/healthService';
 
 type PageType =
   | 'signin'
@@ -73,6 +74,17 @@ export const App: React.FC = () => {
     return 'signin';
   });
 
+  // Where the Back button on the Privacy and Terms pages should return to
+  const [legalReturnPage, setLegalReturnPage] = useState<PageType>('signin');
+
+  const navigate = (page: PageType) => {
+    const isLegal = (p: PageType) => p === 'privacy' || p === 'terms';
+    if (isLegal(page) && !isLegal(currentPage)) {
+      setLegalReturnPage(currentPage);
+    }
+    setCurrentPage(page);
+  };
+
   const [activeDashboardTab, setActiveDashboardTab] = useState<DashboardTab>('overview');
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
@@ -95,6 +107,12 @@ export const App: React.FC = () => {
     window.addEventListener('bucksbunny:unauthorized', onUnauthorized);
     return () => window.removeEventListener('bucksbunny:unauthorized', onUnauthorized);
   }, [handleSignOut]);
+
+  // Start a sleeping server while the visitor reads, so signing in is quicker.
+  // Signed-in pages already make their own requests.
+  useEffect(() => {
+    if (!currentUser) healthService.wakeServer();
+  }, []); // Only when the site is opened
 
   // Start each page and tab at the top instead of keeping the previous scroll position
   useEffect(() => {
@@ -158,8 +176,8 @@ export const App: React.FC = () => {
             currentUser={currentUser}
             onUpdateUser={handleUpdateUser}
             onSignOut={handleSignOut}
-            onNavigateToPrivacy={() => setCurrentPage('privacy')}
-            onNavigateToTerms={() => setCurrentPage('terms')}
+            onNavigateToPrivacy={() => navigate('privacy')}
+            onNavigateToTerms={() => navigate('terms')}
           />
         ) : (
           <div className="p-8 sm:p-12 max-w-2xl mx-auto text-center space-y-4">
@@ -201,9 +219,8 @@ export const App: React.FC = () => {
       <Header
         currentPage={currentPage}
         currentUser={currentUser}
-        onNavigate={(p) => setCurrentPage(p as PageType)}
+        onNavigate={(p) => navigate(p as PageType)}
         onSignOut={handleSignOut}
-        onOpenAddExpenseModal={() => setIsModalOpen(true)}
       />
 
       <main className="flex-1 flex flex-col w-full">
@@ -229,8 +246,8 @@ export const App: React.FC = () => {
         {currentPage === 'signup' && (
           <SignUp
             onNavigateToSignIn={() => setCurrentPage('signin')}
-            onNavigateToTerms={() => setCurrentPage('terms')}
-            onNavigateToPrivacy={() => setCurrentPage('privacy')}
+            onNavigateToTerms={() => navigate('terms')}
+            onNavigateToPrivacy={() => navigate('privacy')}
             onSuccess={(registeredEmail) => {
               if (registeredEmail) {
                 setVerificationEmail(registeredEmail);
@@ -270,31 +287,18 @@ export const App: React.FC = () => {
 
         {currentPage === 'privacy' && (
           <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 w-full">
-            <PrivacyPolicy onBack={() => setCurrentPage(currentUser ? 'dashboard' : 'signin')} />
+            <PrivacyPolicy onBack={() => setCurrentPage(legalReturnPage)} />
           </div>
         )}
 
         {currentPage === 'terms' && (
           <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 w-full">
-            <TermsAndConditions onBack={() => setCurrentPage(currentUser ? 'dashboard' : 'signin')} />
+            <TermsAndConditions onBack={() => setCurrentPage(legalReturnPage)} />
           </div>
         )}
       </main>
 
-      {/* Centered Add New Expense Modal */}
-      {currentUser && (
-        <AddNewExpenseModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          onExpenseSaved={() => {
-            setRefreshTrigger((prev) => prev + 1);
-          }}
-          currentUser={currentUser}
-        />
-      )}
-
-
-      <Footer currentPage={currentPage} onNavigate={(p) => setCurrentPage(p as PageType)} />
+      <Footer currentPage={currentPage} onNavigate={(p) => navigate(p as PageType)} />
     </div>
   );
 };

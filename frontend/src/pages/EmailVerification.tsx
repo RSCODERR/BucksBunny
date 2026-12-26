@@ -235,7 +235,7 @@ export const EmailVerification: React.FC<EmailVerificationProps> = ({
             </label>
 
             {/* 6 Digit Inputs */}
-            <div className="flex items-center justify-between gap-2 sm:gap-2.5" onPaste={handlePaste}>
+            <div className="flex items-center justify-between gap-1.5 sm:gap-2.5" onPaste={handlePaste}>
               {digits.map((digit, index) => (
                 <input
                   key={index}
@@ -250,7 +250,7 @@ export const EmailVerification: React.FC<EmailVerificationProps> = ({
                   onChange={(e) => handleDigitChange(index, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(index, e)}
                   aria-label={`Digit ${index + 1}`}
-                  className="w-12 h-14 sm:w-13 sm:h-14 text-center text-2xl font-bold font-mono text-[#141C17] bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B6E4A] focus:border-[#1B6E4A] transition-all shadow-xs"
+                  className="w-full min-w-0 max-w-13 h-14 text-center text-2xl font-bold font-mono text-[#141C17] bg-[#F8FAFC] border border-[#E2E8E4] rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B6E4A] focus:border-[#1B6E4A] transition-all shadow-xs"
                 />
               ))}
             </div>
@@ -310,7 +310,7 @@ export const EmailVerification: React.FC<EmailVerificationProps> = ({
               <button
                 type="button"
                 onClick={onNavigateToSignUp}
-                className="text-[#1B6E4A] hover:underline cursor-pointer"
+                className="tap-target text-[#1B6E4A] hover:underline cursor-pointer"
               >
                 Entered the wrong email?
               </button>

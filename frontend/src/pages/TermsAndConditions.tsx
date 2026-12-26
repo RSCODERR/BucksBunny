@@ -23,7 +23,7 @@ export const TermsAndConditions: React.FC<TermsAndConditionsProps> = ({ onBack }
           </div>
           <div>
             <h1 className="text-2xl font-bold text-[#141C17]">Terms and Conditions</h1>
-            <p className="text-xs text-[#556159] mt-0.5">Effective date: 2026</p>
+            <p className="text-xs text-[#556159] mt-0.5">Last updated: 24 December 2026</p>
           </div>
         </div>
 
@@ -46,8 +46,15 @@ export const TermsAndConditions: React.FC<TermsAndConditionsProps> = ({ onBack }
         <section className="space-y-3 text-sm sm:text-base text-[#556159] leading-relaxed">
           <h2 className="text-lg font-semibold text-[#141C17]">3. Account Responsibility</h2>
           <p>
-            You are responsible for maintaining the confidentiality of your account credentials and environment configuration.
-            You agree to notify us immediately of any unauthorized use or security compromise of your account.
+            You are responsible for keeping your password and any codes we email you private.
+            If you think someone else has used your account, reset your password and tell us immediately at{' '}
+            <a
+              href="mailto:bucksbunnyft@gmail.com"
+              className="font-semibold text-[#1B6E4A] underline underline-offset-2 break-words"
+            >
+              bucksbunnyft@gmail.com
+            </a>
+            .
           </p>
         </section>
 

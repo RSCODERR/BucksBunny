@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { formatRupees } from '../../utils/money';
+import { useEscapeKey } from '../../utils/useEscapeKey';
 import {
   X,
   Store,
@@ -24,6 +26,7 @@ import {
   ExpenseData,
 } from '../../services/expenseService';
 import { peopleService, PersonItem } from '../../services/peopleService';
+import { storedDateToInput, toLocalDateInput, toLocalTimeInput } from '../../utils/dateTime';
 
 export interface ParticipantItem {
   id: string;
@@ -56,11 +59,8 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
   const [merchant, setMerchant] = useState<string>('');
   const [item, setItem] = useState<string>('');
   const [title, setTitle] = useState<string>('');
-  const [date, setDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
-  const [time, setTime] = useState<string>(() => {
-    const now = new Date();
-    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  });
+  const [date, setDate] = useState<string>(() => toLocalDateInput());
+  const [time, setTime] = useState<string>(() => toLocalTimeInput());
   const [category, setCategory] = useState<ExpenseCategory>('Food & Dining');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('UPI');
 
@@ -129,7 +129,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
 
   // Calculate participant allocations
   const calculatedShares = useMemo(() => {
-    return selectedParticipants.map((p, idx) => {
+    const shares = selectedParticipants.map((p, idx) => {
       let sharePaise = 0;
       if (allocationRule === 'EQUAL') {
         sharePaise = equalSharesInPaise[idx] || 0;
@@ -148,6 +148,18 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
         shareRupees: sharePaise / 100,
       };
     });
+
+    // Percentages rarely divide into whole paise, so the largest share absorbs the rounding
+    if (allocationRule === 'PERCENTAGE' && shares.length > 0) {
+      const percentTotal = selectedParticipants.reduce((sum, p) => sum + (parseFloat(p.percentage) || 0), 0);
+      const remainder = totalPaise - shares.reduce((sum, s) => sum + s.sharePaise, 0);
+      if (Math.abs(percentTotal - 100) <= 0.01 && remainder !== 0) {
+        const largest = shares.reduce((a, b) => (b.sharePaise > a.sharePaise ? b : a));
+        largest.sharePaise += remainder;
+        largest.shareRupees = largest.sharePaise / 100;
+      }
+    }
+    return shares;
   }, [selectedParticipants, allocationRule, equalSharesInPaise, totalPaise]);
 
   const allocatedTotalPaise = useMemo(() => {
@@ -246,9 +258,8 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
     setMerchant('');
     setItem('');
     setTitle('');
-    setDate(new Date().toISOString().split('T')[0]);
-    const now = new Date();
-    setTime(`${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
+    setDate(toLocalDateInput());
+    setTime(toLocalTimeInput());
     setCategory('Food & Dining');
     setPaymentMethod('UPI');
     setIsSplit(false);
@@ -288,17 +299,11 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
         setAmount(amt);
         setMerchant(exp.merchant || '');
         setItem(exp.item || '');
-        setTitle(exp.notes || exp.title || '');
+        setTitle(exp.notes || '');
         if (exp.date) {
-          try {
-            setDate(new Date(exp.date).toISOString().split('T')[0]);
-          } catch {
-            setDate(new Date().toISOString().split('T')[0]);
-          }
+          setDate(storedDateToInput(exp.date));
         }
-        if (exp.time) {
-          setTime(exp.time);
-        }
+        setTime(exp.time || '');
         if (exp.category) {
           setCategory(exp.category as ExpenseCategory);
         }
@@ -316,7 +321,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
 
           if (Array.isArray(sd.participants) && sd.participants.length > 0) {
             const parts: ParticipantItem[] = sd.participants.map((p: any, idx: number) => {
-              const isMe = Boolean(p.isCurrentUser || p.name?.toLowerCase().startsWith('you'));
+              const isMe = Boolean(p.isCurrentUser);
               const shareRupees = p.shareInPaise ? (p.shareInPaise / 100).toFixed(2) : (p.shareInRupees ? String(p.shareInRupees) : '');
               return {
                 id: isMe ? 'current_user' : `participant_${idx}_${p.name}`,
@@ -503,7 +508,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
           paymentMethod,
           merchant: merchant.trim(),
           item: item.trim(),
-          notes: title.trim() ? title.trim() : undefined,
+          notes: title.trim(),
           isSplit,
           splitDetails: splitPayload,
         });
@@ -530,8 +535,8 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
         }
 
         if (shouldAddAnother) {
-          setSuccessBanner(`Saved ₹${saved.amountInRupees.toFixed(2)} for "${saved.title}". Ready for next entry.`);
           resetForm();
+          setSuccessBanner(`Saved ${formatRupees(saved.amountInRupees)} for "${saved.title}". Ready for next entry.`);
           setTimeout(() => setSuccessBanner(null), 4000);
         } else {
           onClose();
@@ -559,6 +564,9 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
     resetForm();
     onClose();
   };
+
+  useEscapeKey(isOpen, handleAttemptClose);
+  useEscapeKey(isOpen && showDiscardConfirm, () => setShowDiscardConfirm(false));
 
   if (!isOpen) return null;
 
@@ -589,7 +597,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
             <h2 id="modal-title" className="text-xl sm:text-2xl font-bold tracking-tight text-[#141C17]">
               {expenseToEdit ? 'Edit Expense' : 'Add New Expense'}
             </h2>
-            <span className="text-[11px] sm:text-xs font-bold tracking-wider text-[#1B6E4A] bg-[#EAF7EE] border border-[#CDEED6] px-2.5 py-0.5 rounded-lg uppercase select-none">
+            <span className="text-xs sm:text-xs font-bold tracking-wider text-[#1B6E4A] bg-[#EAF7EE] border border-[#CDEED6] px-2.5 py-0.5 rounded-lg uppercase select-none">
               {expenseToEdit ? 'EDIT RECORD' : 'NEW EXPENSE'}
             </span>
           </div>
@@ -898,17 +906,18 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                 <button
                   type="button"
                   role="switch"
+                  aria-label="Split this expense"
                   aria-checked={isSplit}
                   onClick={() => {
                     setIsSplit(!isSplit);
                     markDirty();
                   }}
                   className={`w-11 h-6 rounded-full relative transition-colors focus:outline-none cursor-pointer ${
-                    isSplit ? 'bg-[#1B6E4A]' : 'bg-[#CBD5E1]'
+                    isSplit ? 'bg-[#1B6E4A]' : 'bg-[#CBD5E1] dark:bg-[#32453B]'
                   }`}
                 >
                   <span
-                    className={`block w-4.5 h-4.5 bg-white rounded-full shadow-sm transform transition-transform absolute top-0.75 ${
+                    className={`block w-4.5 h-4.5 bg-white dark:bg-[#FFFFFF] rounded-full shadow-sm transform transition-transform absolute top-0.75 ${
                       isSplit ? 'translate-x-5.5' : 'translate-x-1'
                     }`}
                   />
@@ -1074,6 +1083,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                           <div className="flex items-center gap-2.5 min-w-0 flex-1">
                             <input
                               type="checkbox"
+                              aria-label={`Include ${p.name} in this split`}
                               checked={p.selected}
                               onChange={() => handleToggleParticipant(p.id)}
                               className="w-4 h-4 text-[#1B6E4A] accent-[#1B6E4A] rounded cursor-pointer shrink-0"
@@ -1091,7 +1101,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                               <p className="text-xs sm:text-sm font-bold text-[#141C17] truncate">
                                 {p.name}
                               </p>
-                              <p className="text-[11px] font-medium text-[#556159] truncate">
+                              <p className="text-xs font-medium text-[#556159] truncate">
                                 {p.isCurrentUser
                                   ? 'Settles from primary account'
                                   : payerType === 'YOU'
@@ -1104,11 +1114,11 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                                 const finalInfo = participantFinalForms.find((f) => f.id === p.id);
                                 if (!finalInfo || !finalInfo.hasPreviousDebt) return null;
                                 return (
-                                  <p className="text-[10px] text-[#556159] truncate">
+                                  <p className="text-xs text-[#556159] truncate">
                                     Current:{' '}
                                     {finalInfo.previousNet > 0
-                                      ? `owes ₹${finalInfo.previousNet.toFixed(2)}`
-                                      : `you owe ₹${Math.abs(finalInfo.previousNet).toFixed(2)}`}
+                                      ? `owes ${formatRupees(finalInfo.previousNet)}`
+                                      : `you owe ${formatRupees(Math.abs(finalInfo.previousNet))}`}
                                   </p>
                                 );
                               })()}
@@ -1120,7 +1130,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                             {allocationRule === 'EQUAL' && (
                               <div className="text-right">
                                 <span className="text-sm font-extrabold font-mono text-[#141C17]">
-                                  ₹ {p.selected ? shareRupees.toFixed(2) : '0.00'}
+                                  {formatRupees(p.selected ? shareRupees : 0)}
                                 </span>
                               </div>
                             )}
@@ -1152,10 +1162,10 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                                     placeholder="0"
                                     className="w-14 px-1.5 py-1 text-xs font-mono font-bold text-right text-[#141C17] bg-white border border-[#D5DDD8] rounded-lg focus:outline-none focus:border-[#1B6E4A]"
                                   />
-                                  <span className="text-[11px] text-[#556159] font-bold">%</span>
+                                  <span className="text-xs text-[#556159] font-bold">%</span>
                                 </div>
                                 <span className="text-xs sm:text-sm font-mono font-bold text-[#141C17] min-w-[55px] text-right">
-                                  ₹ {shareRupees.toFixed(2)}
+                                  {formatRupees(shareRupees)}
                                 </span>
                               </div>
                             )}
@@ -1189,7 +1199,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                             )
                         ).length > 0 && (
                           <div className="space-y-1.5 pb-2 border-b border-[#EFF3F1]">
-                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#556159]">
+                            <p className="text-xs font-bold uppercase tracking-wider text-[#556159]">
                               Saved People (click to add):
                             </p>
                             <div className="flex flex-wrap gap-1.5">
@@ -1227,6 +1237,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                                 e.preventDefault();
                                 handleAddPerson();
                               } else if (e.key === 'Escape') {
+                                e.stopPropagation();
                                 setIsAddingPerson(false);
                                 setNewPersonName('');
                               }
@@ -1259,7 +1270,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setIsAddingPerson(true)}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B6E4A] hover:underline cursor-pointer"
+                        className="tap-target inline-flex items-center gap-1.5 text-xs font-bold text-[#1B6E4A] hover:underline cursor-pointer"
                       >
                         <UserPlus className="w-4 h-4" />
                         <span>+ Add Person to Split</span>
@@ -1278,8 +1289,8 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                         {allocationDifferencePaise === 0
                           ? 'Total matches exact amount'
                           : allocationDifferencePaise > 0
-                          ? `Remaining: ₹${(allocationDifferencePaise / 100).toFixed(2)}`
-                          : `Excess: ₹${(Math.abs(allocationDifferencePaise) / 100).toFixed(2)}`}
+                          ? `Remaining: ${formatRupees(allocationDifferencePaise / 100)}`
+                          : `Excess: ${formatRupees(Math.abs(allocationDifferencePaise) / 100)}`}
                       </span>
                     )}
 
@@ -1311,7 +1322,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                           >
                             <span className="font-semibold text-[#141C17]">{item.name}</span>
                             <div className="flex items-center gap-2">
-                              <span className="text-[#556159] font-mono text-[11px]">
+                              <span className="text-[#556159] font-mono text-xs">
                                 {item.hasPreviousDebt
                                   ? item.previousNet > 0
                                   : 'Previous: ₹0.00'}
@@ -1329,8 +1340,8 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                                 {item.isSettled
                                   ? 'All settled up (₹0.00)'
                                   : item.projectedNet > 0
-                                  ? `Owes you ₹${item.projectedNet.toFixed(2)}`
-                                  : `You owe ₹${Math.abs(item.projectedNet).toFixed(2)}`}
+                                  ? `Owes you ${formatRupees(item.projectedNet)}`
+                                  : `You owe ${formatRupees(Math.abs(item.projectedNet))}`}
                               </span>
                             </div>
                           </div>

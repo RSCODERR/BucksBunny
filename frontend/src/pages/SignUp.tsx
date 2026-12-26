@@ -380,7 +380,7 @@ export const SignUp: React.FC<SignUpProps> = ({
                 onClick={() => setShowPassword(!showPassword)}
                 disabled={isLoading || isSuccess}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8A958E] hover:text-[#141C17] focus:outline-none transition-colors disabled:opacity-50 cursor-pointer"
+                className="tap-target absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8A958E] hover:text-[#141C17] focus:outline-none transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" />
@@ -422,7 +422,7 @@ export const SignUp: React.FC<SignUpProps> = ({
                 <button
                   type="button"
                   onClick={onNavigateToTerms}
-                  className="font-semibold text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors focus:outline-none cursor-pointer"
+                  className="tap-target font-semibold text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors focus:outline-none cursor-pointer"
                 >
                   Terms and Conditions
                 </button>{' '}
@@ -430,7 +430,7 @@ export const SignUp: React.FC<SignUpProps> = ({
                 <button
                   type="button"
                   onClick={onNavigateToPrivacy}
-                  className="font-semibold text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors focus:outline-none cursor-pointer"
+                  className="tap-target font-semibold text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors focus:outline-none cursor-pointer"
                 >
                   Privacy Policy
                 </button>
@@ -471,7 +471,7 @@ export const SignUp: React.FC<SignUpProps> = ({
             <button
               type="button"
               onClick={onNavigateToSignIn}
-              className="font-semibold text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors focus:outline-none cursor-pointer"
+              className="tap-target font-semibold text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors focus:outline-none cursor-pointer"
             >
               Sign in
             </button>

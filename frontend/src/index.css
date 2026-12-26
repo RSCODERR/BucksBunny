@@ -7,6 +7,11 @@
     --font-mono: 'JetBrains Mono', monospace;
     font-size: 16px;
     line-height: 1.5;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {
@@ -15,8 +20,14 @@
     color: #141C17;
     font-size: 1rem;
     overflow-x: hidden;
+    transition: background-color 150ms ease, color 150ms ease;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark body {
+    background-color: #0C120F;
+    color: #ECF2EE;
   }
 
   code, pre {
@@ -24,6 +35,7 @@
   }
 }
 
+/* BucksBunny restrained Dark Theme semantic surface & text tokens */
 @layer components {
   /* Money totals scale with their card (needs @container on the card) so crore amounts still fit */
   .stat-amount {
@@ -43,23 +55,275 @@
   }
 }
 
-/* Clean, restrained surfaces conforming to BucksBunny visual rules */
-.surface-card {
-  background-color: #121820;
-  border: 1px solid #1f2937;
-  border-radius: 0.75rem;
-}
+@layer utilities {
+  /* Page canvas */
+  :where(html.dark) .bg-\[\#F6F8F7\] {
+    background-color: #0C120F;
+  }
+  :where(html.dark) .bg-\[\#F6F8F7\]\/95 {
+    background-color: rgb(12 18 15 / 0.95);
+  }
 
-.surface-card-subtle {
-  background-color: #0e141b;
-  border: 1px solid #1a222d;
-  border-radius: 0.5rem;
+  /* Primary elevated surfaces (cards, modals, sidebar, inputs) */
+  :where(html.dark) .bg-white {
+    background-color: #131B17;
+  }
+  :where(html.dark) .bg-white\/95 {
+    background-color: rgb(19 27 23 / 0.95);
+  }
+  :where(html.dark) .bg-white\/60 {
+    background-color: rgb(19 27 23 / 0.7);
+  }
+  :where(html.dark) .bg-white\/40 {
+    background-color: rgb(19 27 23 / 0.45);
+  }
+  :where(html.dark) .hover\:bg-white:hover {
+    background-color: #1C2822;
+  }
+  :where(html.dark) .hover\:bg-white\/60:hover {
+    background-color: #202E27;
+  }
+
+  /* Recessed / nested card surfaces, headers, tracks, and chips */
+  :where(html.dark) .bg-\[\#F8FAFC\] {
+    background-color: #18221D;
+  }
+  :where(html.dark) .bg-\[\#F8FAFC\]\/60 {
+    background-color: rgb(24 34 29 / 0.75);
+  }
+  :where(html.dark) .bg-\[\#EFF3F1\],
+  :where(html.dark) .bg-\[\#EDF1EF\],
+  :where(html.dark) .bg-\[\#F3F5F4\],
+  :where(html.dark) .bg-\[\#F1F5F9\],
+  :where(html.dark) .bg-\[\#F8FAF9\] {
+    background-color: #1C2721;
+  }
+  :where(html.dark) .hover\:bg-\[\#F8FAFC\]:hover,
+  :where(html.dark) .hover\:bg-\[\#F8FAF9\]:hover,
+  :where(html.dark) .hover\:bg-\[\#F8FCF9\]:hover,
+  :where(html.dark) .hover\:bg-\[\#EFF3F1\]:hover,
+  :where(html.dark) .hover\:bg-\[\#EDF1EF\]:hover,
+  :where(html.dark) .hover\:bg-\[\#F3F5F4\]:hover,
+  :where(html.dark) .hover\:bg-\[\#F1F5F9\]:hover {
+    background-color: #223029;
+  }
+
+  /* Intentional dark hero cards & active dark pills */
+  :where(html.dark) .bg-\[\#15241C\] {
+    background-color: #162B21;
+  }
+  :where(html.dark) .bg-\[\#1F3D2E\] {
+    background-color: #1F4131;
+  }
+  :where(html.dark) .bg-\[\#18231E\] {
+    background-color: #23382D;
+  }
+  :where(html.dark) .hover\:bg-\[\#283730\]:hover {
+    background-color: #2D473A;
+  }
+  :where(html.dark) .border-\[\#18231E\] {
+    border-color: #365445;
+  }
+  :where(html.dark) .border-\[\#23352A\],
+  :where(html.dark) .border-\[\#2A3F33\] {
+    border-color: #2C483A;
+  }
+  :where(html.dark) .bg-\[\#141C17\] {
+    background-color: #1C2A23;
+  }
+
+  /* Typography hierarchy */
+  :where(html.dark) .text-\[\#141C17\],
+  :where(html.dark) .text-\[\#18231E\] {
+    color: #ECF2EE;
+  }
+  :where(html.dark) .hover\:text-\[\#141C17\]:hover,
+  :where(html.dark) .hover\:text-\[\#18231E\]:hover {
+    color: #FFFFFF;
+  }
+  :where(html.dark) .text-\[\#556159\] {
+    color: #A8B7AE;
+  }
+  :where(html.dark) .hover\:text-\[\#556159\]:hover {
+    color: #CBD5CE;
+  }
+  :where(html.dark) .text-\[\#7A867E\],
+  :where(html.dark) .text-\[\#8A958E\],
+  :where(html.dark) .text-\[\#8C9890\],
+  :where(html.dark) .text-\[\#87938B\],
+  :where(html.dark) .text-neutral-400 {
+    color: #82948A;
+  }
+  :where(html.dark) .placeholder-\[\#8A958E\]::placeholder,
+  :where(html.dark) .placeholder-\[\#8C9890\]::placeholder,
+  :where(html.dark) .placeholder\:text-\[\#9CA7A0\]::placeholder,
+  :where(html.dark) .placeholder\:text-neutral-400::placeholder {
+    color: #6B7D73;
+  }
+
+  /* Borders & dividers */
+  :where(html.dark) .border-\[\#E2E8E4\],
+  :where(html.dark) .border-\[\#EFF3F1\],
+  :where(html.dark) .border-\[\#EDF1EF\] {
+    border-color: #25342C;
+  }
+  :where(html.dark) .divide-\[\#EDF1EF\] > :not(:last-child),
+  :where(html.dark) .divide-\[\#EFF3F1\] > :not(:last-child),
+  :where(html.dark) .divide-\[\#F8FAFC\] > :not(:last-child) {
+    border-color: #25342C;
+  }
+  :where(html.dark) .border-\[\#E2E8F0\],
+  :where(html.dark) .border-\[\#CBD5E1\] {
+    border-color: #32453B;
+  }
+  :where(html.dark) .border-\[\#A7F3D0\],
+  :where(html.dark) .border-\[\#A7D7B9\] {
+    border-color: #26533D;
+  }
+  :where(html.dark) .border-\[\#E2E8E4\]\/60 {
+    border-color: rgb(37 52 44 / 0.8);
+  }
+  :where(html.dark) .border-\[\#D5DDD8\],
+  :where(html.dark) .border-\[\#CBD5D0\],
+  :where(html.dark) .border-\[\#D1DCD5\],
+  :where(html.dark) .border-\[\#C8D5CE\] {
+    border-color: #32453B;
+  }
+  :where(html.dark) .hover\:border-\[\#CBD5D0\]:hover,
+  :where(html.dark) .hover\:border-\[\#E2E8E4\]:hover,
+  :where(html.dark) .hover\:border-\[\#D5DDD8\]:hover {
+    border-color: #41594D;
+  }
+
+  /* Chart / trend neutral bars */
+  :where(html.dark) .bg-\[\#B4BEB7\],
+  :where(html.dark) .bg-gray-400 {
+    background-color: #43594E;
+  }
+  :where(html.dark) .group:hover .group-hover\:bg-\[\#8C9890\] {
+    background-color: #577365;
+  }
+
+  /* Forest green CTA hover & positive financial accents */
+  :where(html.dark) .hover\:bg-\[\#145639\]:hover {
+    background-color: #238559;
+  }
+  :where(html.dark) .text-\[\#1B6E4A\],
+  :where(html.dark) .text-\[\#064E3B\],
+  :where(html.dark) .text-\[\#059669\],
+  :where(html.dark) .hover\:text-\[\#1B6E4A\]:hover,
+  :where(html.dark) .hover\:text-\[\#145639\]:hover,
+  :where(html.dark) .group:hover .group-hover\:text-\[\#1B6E4A\] {
+    color: #34C782;
+  }
+  :where(html.dark) .border-\[\#1B6E4A\],
+  :where(html.dark) .hover\:border-\[\#1B6E4A\]:hover,
+  :where(html.dark) .focus\:border-\[\#1B6E4A\]:focus,
+  :where(html.dark) .group:hover .group-hover\:border-\[\#1B6E4A\] {
+    border-color: #34C782;
+  }
+  :where(html.dark) .focus\:ring-\[\#1B6E4A\]\/15:focus {
+    --tw-ring-color: rgb(52 199 130 / 0.25);
+  }
+  :where(html.dark) .bg-\[\#EAF7EE\],
+  :where(html.dark) .bg-\[\#EAF5EF\],
+  :where(html.dark) .hover\:bg-\[\#EAF7EE\]:hover,
+  :where(html.dark) .active\:bg-\[\#EAF7EE\]:active {
+    background-color: #152E22;
+  }
+  :where(html.dark) .border-\[\#CDEED6\] {
+    border-color: #26533D;
+  }
+  :where(html.dark) .border-\[\#D0E7DA\]\/50 {
+    border-color: rgb(38 83 61 / 0.65);
+  }
+
+  /* Red / money owed / alerts */
+  :where(html.dark) .text-\[\#C24141\],
+  :where(html.dark) .text-\[\#DC2626\],
+  :where(html.dark) .hover\:text-\[\#C24141\]:hover,
+  :where(html.dark) .hover\:text-\[\#DC2626\]:hover {
+    color: #F87171;
+  }
+  :where(html.dark) .text-\[\#A63523\] {
+    color: #FCA5A5;
+  }
+  :where(html.dark) .bg-\[\#FEF2F2\],
+  :where(html.dark) .bg-\[\#FDF2F2\],
+  :where(html.dark) .bg-\[\#FDF2F4\],
+  :where(html.dark) .hover\:bg-\[\#FEF2F2\]:hover {
+    background-color: #2A1618;
+  }
+  :where(html.dark) .bg-\[\#FDF2F2\]\/40 {
+    background-color: rgb(42 22 24 / 0.5);
+  }
+  :where(html.dark) .bg-\[\#FECACA\]\/50,
+  :where(html.dark) .bg-\[\#FECACA\]\/60 {
+    background-color: rgb(185 28 28 / 0.24);
+  }
+  :where(html.dark) .border-\[\#FECACA\],
+  :where(html.dark) .border-\[\#FECACA\]\/40,
+  :where(html.dark) .border-\[\#FECACA\]\/50,
+  :where(html.dark) .hover\:border-\[\#FECACA\]:hover {
+    border-color: #5C282C;
+  }
+  :where(html.dark) .border-\[\#F9D2D2\],
+  :where(html.dark) .border-\[\#F8D7DA\] {
+    border-color: #5C282C;
+  }
+  :where(html.dark) .hover\:bg-\[\#A33030\]:hover {
+    background-color: #DC4B4B;
+  }
+
+  /* Amber warnings */
+  :where(html.dark) .border-\[\#FDE68A\],
+  :where(html.dark) .border-\[\#FCE6CE\],
+  :where(html.dark) .border-\[\#FCE6BE\] {
+    border-color: #5A4420;
+  }
+  :where(html.dark) .text-\[\#C26118\],
+  :where(html.dark) .text-\[\#B45309\],
+  :where(html.dark) .text-\[\#B87A00\] {
+    color: #FBBF24;
+  }
+  :where(html.dark) .bg-\[\#FFFBEB\],
+  :where(html.dark) .bg-\[\#FEF6EE\] {
+    background-color: #2B2112;
+  }
+
+  /* Slate initials */
+  :where(html.dark) .text-\[\#334155\] {
+    color: #CBD5E1;
+  }
+
+  /* Blue accents */
+  :where(html.dark) .border-\[\#CFE6F7\],
+  :where(html.dark) .border-\[\#CFE4F5\],
+  :where(html.dark) .border-\[\#BEDCF5\],
+  :where(html.dark) .border-\[\#D4E2F5\],
+  :where(html.dark) .border-\[\#BFDBFE\],
+  :where(html.dark) .border-\[\#BAE6FD\] {
+    border-color: #2A4460;
+  }
+  :where(html.dark) .text-\[\#1E6EA7\],
+  :where(html.dark) .text-\[\#2563EB\] {
+    color: #60A5FA;
+  }
+  :where(html.dark) .bg-\[\#EAF4FB\],
+  :where(html.dark) .bg-\[\#EBF5FB\],
+  :where(html.dark) .bg-\[\#F0F9FF\] {
+    background-color: #162434;
+  }
 }
 
 /* Clean subtle scrollbar with warm neutral tone */
 * {
   scrollbar-width: thin;
   scrollbar-color: #CBD5D0 transparent;
+}
+
+html.dark * {
+  scrollbar-color: #2E3F36 transparent;
 }
 
 ::-webkit-scrollbar {
@@ -75,6 +339,13 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #2E3F36;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #425B4E;
 }
 
 /* Hide scrollbar utility */

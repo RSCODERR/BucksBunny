@@ -162,8 +162,10 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
     setIsResending(true);
 
     try {
-      await authService.forgotPassword({ email: targetEmail.trim() });
-      setSuccessMessage('A fresh 6-digit code has been sent to your email.');
+      const response = await authService.forgotPassword({ email: targetEmail.trim() });
+      setSuccessMessage(
+        response.data?.message || 'If an account exists with this email, a 6-digit code should arrive shortly.'
+      );
       setResendCooldown(60);
       setDigits(['', '', '', '', '', '']);
       inputRefs.current[0]?.focus();
@@ -254,7 +256,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
                   onChange={(e) => handleDigitChange(index, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(index, e)}
                   aria-label={`Digit ${index + 1}`}
-                  className="w-12 h-14 sm:w-13 sm:h-14 text-center text-2xl font-bold font-mono text-[#141C17] bg-white border border-[#D5DDD8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B6E4A]/15 focus:border-[#1B6E4A] transition-all shadow-2xs"
+                  className="w-full min-w-0 max-w-13 h-14 text-center text-2xl font-bold font-mono text-[#141C17] bg-white border border-[#D5DDD8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B6E4A]/15 focus:border-[#1B6E4A] transition-all shadow-2xs"
                 />
               ))}
             </div>
@@ -279,6 +281,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
               <button
                 type="button"
                 onClick={() => setShowNewPassword(!showNewPassword)}
+                aria-label={showNewPassword ? "Hide password" : "Show password"}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8A958E] hover:text-[#141C17] transition-colors cursor-pointer"
               >
                 {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -305,6 +308,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8A958E] hover:text-[#141C17] transition-colors cursor-pointer"
               >
                 {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -339,7 +343,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
               type="button"
               onClick={handleResend}
               disabled={resendCooldown > 0 || isResending}
-              className="font-semibold text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors disabled:text-[#8A958E] cursor-pointer"
+              className="tap-target font-semibold text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors disabled:text-[#8A958E] cursor-pointer"
             >
               {isResending ? 'Sending...' : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend Code'}
             </button>
@@ -350,7 +354,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({
               <button
                 type="button"
                 onClick={onNavigateToForgotPassword}
-                className="font-medium text-[#1B6E4A] hover:underline cursor-pointer"
+                className="tap-target font-medium text-[#1B6E4A] hover:underline cursor-pointer"
               >
                 Change email
               </button>

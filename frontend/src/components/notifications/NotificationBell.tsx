@@ -192,7 +192,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigateTo
                 type="button"
                 onClick={handleMarkAllAsRead}
                 disabled={isLoading}
-                className="text-xs font-semibold text-[#1B6E4A] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                className="tap-target text-xs font-semibold text-[#1B6E4A] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50"
               >
                 <CheckCheck className="w-3 h-3" />
                 <span>Mark all read</span>

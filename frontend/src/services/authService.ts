@@ -52,10 +52,14 @@ export interface ResetPasswordPayload {
   newPassword: string;
 }
 
+/** These wait for the email provider, which can take up to 10 seconds. */
+const EMAIL_REQUEST_TIMEOUT_MS = 15000;
+
 export const authService = {
   signUp: async (payload: SignUpPayload): Promise<ApiResponse<AuthResponseData>> => {
     return apiClient<ApiResponse<AuthResponseData>>('/auth/signup', {
       method: 'POST',
+      timeoutMs: EMAIL_REQUEST_TIMEOUT_MS,
       body: JSON.stringify(payload),
     });
   },
@@ -77,6 +81,7 @@ export const authService = {
   resendVerification: async (payload: ResendVerificationPayload): Promise<ApiResponse<{ message: string; email: string }>> => {
     return apiClient<ApiResponse<{ message: string; email: string }>>('/auth/resend-verification', {
       method: 'POST',
+      timeoutMs: EMAIL_REQUEST_TIMEOUT_MS,
       body: JSON.stringify(payload),
     });
   },
@@ -84,6 +89,7 @@ export const authService = {
   forgotPassword: async (payload: ForgotPasswordPayload): Promise<ApiResponse<{ message: string; email: string }>> => {
     return apiClient<ApiResponse<{ message: string; email: string }>>('/auth/forgot-password', {
       method: 'POST',
+      timeoutMs: EMAIL_REQUEST_TIMEOUT_MS,
       body: JSON.stringify(payload),
     });
   },
@@ -95,10 +101,37 @@ export const authService = {
     });
   },
 
+  updateName: async (name: string): Promise<ApiResponse<{ message: string; user: AuthUserData }>> => {
+    return apiClient<ApiResponse<{ message: string; user: AuthUserData }>>('/auth/name', {
+      method: 'PATCH',
+      body: JSON.stringify({ name }),
+    });
+  },
+
   updateUsername: async (username: string): Promise<ApiResponse<{ message: string; user: AuthUserData }>> => {
     return apiClient<ApiResponse<{ message: string; user: AuthUserData }>>('/auth/username', {
       method: 'PATCH',
       body: JSON.stringify({ username }),
+    });
+  },
+
+  requestEmailChange: async (
+    email: string,
+    password: string
+  ): Promise<ApiResponse<{ message: string; email: string; expiresInSeconds: number }>> => {
+    return apiClient<ApiResponse<{ message: string; email: string; expiresInSeconds: number }>>('/auth/email-change', {
+      method: 'POST',
+      timeoutMs: EMAIL_REQUEST_TIMEOUT_MS,
+      body: JSON.stringify({ email, password }),
+    });
+  },
+
+  confirmEmailChange: async (
+    code: string
+  ): Promise<ApiResponse<{ message: string; token: string; user: AuthUserData }>> => {
+    return apiClient<ApiResponse<{ message: string; token: string; user: AuthUserData }>>('/auth/email-change/confirm', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
     });
   },
 

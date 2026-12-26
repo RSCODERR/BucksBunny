@@ -15,6 +15,7 @@ import {
   PieChart,
 } from 'lucide-react';
 import { NotificationItem } from '../../services/notificationService';
+import { useEscapeKey } from '../../utils/useEscapeKey';
 import { NotificationDetailsModal } from './NotificationDetailsModal';
 
 interface NotificationsModalProps {
@@ -39,6 +40,8 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const [isMarkingAll, setIsMarkingAll] = useState<boolean>(false);
   const [selectedNotificationForDetails, setSelectedNotificationForDetails] = useState<NotificationItem | null>(null);
+
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -126,7 +129,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                 <span>Mark all read</span>
               </button>
             )}
-            <button
+            <button aria-label="Close"
               type="button"
               onClick={onClose}
               className="p-1.5 text-[#8A958E] hover:text-[#141C17] rounded-xl hover:bg-[#EFF3F1] transition-colors cursor-pointer"
@@ -215,7 +218,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                     {!notif.isRead && (
                       <span className="inline-block w-2 h-2 rounded-full bg-[#1B6E4A]" />
                     )}
-                    <span className="text-xs font-semibold text-[#1B6E4A] flex items-center gap-0.5 hover:underline">
+                    <span className="tap-target text-xs font-semibold text-[#1B6E4A] flex items-center gap-0.5 hover:underline">
                       <span>View details</span>
                       <ChevronRight className="w-3 h-3" />
                     </span>

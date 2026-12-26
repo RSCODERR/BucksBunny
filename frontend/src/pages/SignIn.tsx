@@ -122,13 +122,13 @@ export const SignIn: React.FC<SignInProps> = ({
           >
             <AlertCircle className="w-4.5 h-4.5 text-[#C24141] shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="font-semibold text-[#A63523]">Authentication failed</p>
+              <p className="font-semibold text-[#A63523]">Could not sign you in</p>
               <p className="mt-0.5 text-[#556159]">{authError}</p>
               {authError.toLowerCase().includes('verify your email') && onNavigateToVerifyEmail && (
                 <button
                   type="button"
                   onClick={() => onNavigateToVerifyEmail(identifier.includes('@') ? identifier.trim() : '')}
-                  className="mt-2 text-xs font-semibold text-[#1B6E4A] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="tap-target mt-2 text-xs font-semibold text-[#1B6E4A] hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   Verify your email now &rarr;
                 </button>
@@ -228,7 +228,7 @@ export const SignIn: React.FC<SignInProps> = ({
                 onClick={() => setShowPassword(!showPassword)}
                 disabled={isLoading || isSuccess}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8A958E] hover:text-[#141C17] focus:outline-none transition-colors disabled:opacity-50 cursor-pointer"
+                className="tap-target absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8A958E] hover:text-[#141C17] focus:outline-none transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" />
@@ -260,7 +260,7 @@ export const SignIn: React.FC<SignInProps> = ({
             <button
               type="button"
               onClick={onNavigateToForgotPassword}
-              className="text-xs font-medium text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors focus:outline-none cursor-pointer"
+              className="tap-target text-xs font-medium text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors focus:outline-none cursor-pointer"
             >
               Forgot password?
             </button>
@@ -292,7 +292,7 @@ export const SignIn: React.FC<SignInProps> = ({
             <button
               type="button"
               onClick={onNavigateToSignUp}
-              className="font-semibold text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors focus:outline-none cursor-pointer"
+              className="tap-target font-semibold text-[#1B6E4A] hover:text-[#145639] hover:underline transition-colors focus:outline-none cursor-pointer"
             >
               Create an account
             </button>

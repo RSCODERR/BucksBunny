@@ -45,7 +45,7 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
     try {
       const response = await authService.forgotPassword({ email: email.trim() });
       setSuccessMessage(
-        response.data?.message || 'If an account exists with this email, a 6-digit code has been sent.'
+        response.data?.message || 'If an account exists with this email, a 6-digit code should arrive shortly.'
       );
 
       setTimeout(() => {
@@ -109,7 +109,7 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
           >
             <CheckCircle2 className="w-4.5 h-4.5 text-[#1B6E4A] shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="font-semibold">Reset code sent</p>
+              <p className="font-semibold">Check your email</p>
               <p className="mt-0.5 text-[#556159]">{successMessage}</p>
             </div>
           </div>

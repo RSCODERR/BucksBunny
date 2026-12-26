@@ -10,8 +10,14 @@ import {
   Lock,
   X,
   AlertTriangle,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { authService, AuthUserData } from '../services/authService';
+import { useEscapeKey } from '../utils/useEscapeKey';
+import { useTheme } from '../utils/theme';
+import { ChangeNameSection } from '../components/settings/ChangeNameSection';
+import { ChangeEmailSection } from '../components/settings/ChangeEmailSection';
 
 interface SettingsProps {
   currentUser: AuthUserData | null;
@@ -28,6 +34,8 @@ export const Settings: React.FC<SettingsProps> = ({
   onNavigateToPrivacy,
   onNavigateToTerms,
 }) => {
+  const { isDark, toggleTheme } = useTheme();
+
   // Username state
   const [newUsername, setNewUsername] = useState(currentUser?.username || '');
   const [isUpdatingUsername, setIsUpdatingUsername] = useState(false);
@@ -36,6 +44,8 @@ export const Settings: React.FC<SettingsProps> = ({
 
   // Delete account modal state
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  useEscapeKey(isDeleteModalOpen, () => setIsDeleteModalOpen(false));
+
   const [deletePassword, setDeletePassword] = useState('');
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -65,8 +75,8 @@ export const Settings: React.FC<SettingsProps> = ({
       return;
     }
 
-    if (!/^[a-zA-Z0-9_]+$/.test(trimmed)) {
-      setUsernameError('Username can only contain letters, numbers, and underscores.');
+    if (!/^(?=.*\d)[a-z0-9_]+$/.test(trimmed)) {
+      setUsernameError('Username must contain at least one number and only use letters, numbers, and underscores.');
       return;
     }
 
@@ -120,7 +130,7 @@ export const Settings: React.FC<SettingsProps> = ({
       })
     : 'Recently';
 
-  const userInitials = (currentUser?.username || currentUser?.email || 'BB')
+  const userInitials = (currentUser?.username || 'BB')
     .slice(0, 2)
     .toUpperCase();
 
@@ -132,7 +142,7 @@ export const Settings: React.FC<SettingsProps> = ({
           Account Settings
         </h2>
         <p className="text-xs text-[#556159] mt-0.5">
-          Manage your BucksBunny account credentials, username, and privacy preferences
+          Manage your name, username, email and appearance
         </p>
       </div>
 
@@ -145,10 +155,10 @@ export const Settings: React.FC<SettingsProps> = ({
             </div>
             <div>
               <h3 className="text-sm font-bold text-[#141C17]">Account Overview</h3>
-              <p className="text-[11px] text-[#556159]">Your registration and verification status</p>
+              <p className="text-xs text-[#556159]">Your registration and verification status</p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-semibold bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#EAF7EE] text-[#1B6E4A] border border-[#CDEED6]">
             <CheckCircle2 className="w-3.5 h-3.5 text-[#1B6E4A]" />
             Verified
           </span>
@@ -159,43 +169,41 @@ export const Settings: React.FC<SettingsProps> = ({
             <div className="w-14 h-14 rounded-2xl bg-[#EAF7EE] border border-[#CDEED6] flex items-center justify-center text-lg font-bold text-[#1B6E4A] shrink-0">
               {userInitials}
             </div>
-            <div>
-              <p className="text-base font-bold text-[#141C17]">
-                @{currentUser?.username || 'user'}
+            <div className="min-w-0">
+              <p className="text-base font-bold text-[#141C17] break-words">
+                {currentUser?.name || currentUser?.username}
               </p>
-              <p className="text-xs text-[#556159]">
-                {currentUser?.email || 'N/A'}
-              </p>
+              <p className="text-xs text-[#556159]">@{currentUser?.username}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 text-xs">
             <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E2E8E4]">
-              <span className="text-[11px] font-semibold text-[#556159] block">Email Address</span>
+              <span className="text-xs font-semibold text-[#556159] block">Email Address</span>
               <span className="font-bold text-[#141C17] text-sm break-all mt-0.5 block">
                 {currentUser?.email || 'N/A'}
               </span>
-              <span className="text-[10px] text-[#556159] mt-1 block">
+              <span className="text-xs text-[#556159] mt-1 block">
                 Primary login credential
               </span>
             </div>
 
             <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E2E8E4]">
-              <span className="text-[11px] font-semibold text-[#556159] block">Current Handle</span>
+              <span className="text-xs font-semibold text-[#556159] block">Current Handle</span>
               <span className="font-bold text-[#141C17] text-sm mt-0.5 block">
                 @{currentUser?.username || 'user'}
               </span>
-              <span className="text-[10px] text-[#556159] mt-1 block">
+              <span className="text-xs text-[#556159] mt-1 block">
                 Visible to friends on BucksBunny
               </span>
             </div>
 
             <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E2E8E4]">
-              <span className="text-[11px] font-semibold text-[#556159] block">Member Since</span>
+              <span className="text-xs font-semibold text-[#556159] block">Member Since</span>
               <span className="font-bold text-[#141C17] text-sm mt-0.5 block">
                 {formattedJoinDate}
               </span>
-              <span className="text-[10px] text-[#556159] mt-1 block">
+              <span className="text-xs text-[#556159] mt-1 block">
                 Personal ledger active
               </span>
             </div>
@@ -203,11 +211,63 @@ export const Settings: React.FC<SettingsProps> = ({
         </div>
       </div>
 
-      {/* Section 2: Change Username */}
+      {/* Section 2: Appearance / Theme Switch */}
+      <div className="bg-white border border-[#E2E8E4] rounded-2xl shadow-xs overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#E2E8E4] bg-[#F8FAFC] flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-[#EAF7EE] flex items-center justify-center text-[#1B6E4A]">
+            {isDark ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-[#141C17]">Appearance</h3>
+            <p className="text-xs text-[#556159]">Switch between Light and Dark theme for BucksBunny</p>
+          </div>
+        </div>
+
+        <div className="p-6 flex items-center justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <p className="text-sm font-bold text-[#141C17]">Dark Theme</p>
+            <p className="text-xs text-[#556159]">
+              {isDark
+                ? 'Dark forest surfaces are active across your ledger and charts.'
+                : 'Warm off-white surfaces are active. Turn on for low-light comfort.'}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="text-xs font-semibold text-[#556159] hidden sm:inline">
+              {isDark ? 'Dark' : 'Light'}
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isDark}
+              aria-label="Toggle dark theme"
+              onClick={toggleTheme}
+              className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6E4A] ${
+                isDark
+                  ? 'bg-[#1B6E4A] border-[#1B6E4A]'
+                  : 'bg-[#EFF3F1] border-[#D5DDD8]'
+              }`}
+            >
+              <span
+                className={`inline-flex h-5 w-5 transform items-center justify-center rounded-full bg-white dark:bg-[#FFFFFF] shadow-xs transition-transform duration-200 ${
+                  isDark ? 'translate-x-6 text-[#1B6E4A] dark:text-[#1B6E4A]' : 'translate-x-1 text-[#556159] dark:text-[#556159]'
+                }`}
+              >
+                {isDark ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Section 3: Change Name and Username */}
+      {currentUser && <ChangeNameSection currentUser={currentUser} onUpdateUser={onUpdateUser} />}
+
       <div className="bg-white border border-[#E2E8E4] rounded-2xl shadow-xs overflow-hidden">
         <div className="px-6 py-4 border-b border-[#E2E8E4] bg-[#F8FAFC]">
           <h3 className="text-sm font-bold text-[#141C17]">Change Username</h3>
-          <p className="text-[11px] text-[#556159]">
+          <p className="text-xs text-[#556159]">
             Update your handle. Friends use your username to search for you and connect for expense splits.
           </p>
         </div>
@@ -245,8 +305,8 @@ export const Settings: React.FC<SettingsProps> = ({
                 className="w-full pl-9 pr-3.5 py-2.5 text-sm text-[#141C17] placeholder-[#8A958E] bg-white border border-[#D5DDD8] rounded-xl shadow-2xs focus:outline-none focus:border-[#1B6E4A] focus:ring-2 focus:ring-[#1B6E4A]/15 font-medium"
               />
             </div>
-            <p className="text-[11px] text-[#556159]">
-              Must be 3 to 20 characters long. Can contain letters, numbers, and underscores.
+            <p className="text-xs text-[#556159]">
+              Must be 3 to 20 characters long. Use letters, numbers, and underscores, with at least one number.
             </p>
           </div>
 
@@ -273,7 +333,10 @@ export const Settings: React.FC<SettingsProps> = ({
         </form>
       </div>
 
-      {/* Section 3: Legal and Privacy */}
+      {/* Section 4: Change Email */}
+      {currentUser && <ChangeEmailSection currentUser={currentUser} onUpdateUser={onUpdateUser} />}
+
+      {/* Section 5: Legal and Privacy */}
       <div className="bg-white border border-[#E2E8E4] rounded-2xl shadow-xs overflow-hidden">
         <div className="px-6 py-4 border-b border-[#E2E8E4] bg-[#F8FAFC] flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-[#EAF7EE] flex items-center justify-center text-[#1B6E4A]">
@@ -281,7 +344,7 @@ export const Settings: React.FC<SettingsProps> = ({
           </div>
           <div>
             <h3 className="text-sm font-bold text-[#141C17]">Privacy and Terms</h3>
-            <p className="text-[11px] text-[#556159]">Review product policies and terms of service</p>
+            <p className="text-xs text-[#556159]">Review product policies and terms of service</p>
           </div>
         </div>
 
@@ -317,7 +380,7 @@ export const Settings: React.FC<SettingsProps> = ({
         </div>
       </div>
 
-      {/* Section 4: Danger Zone - Delete Account */}
+      {/* Section 6: Danger Zone - Delete Account */}
       <div className="bg-white border border-[#FECACA] rounded-2xl shadow-xs overflow-hidden">
         <div className="px-6 py-4 border-b border-[#FECACA] bg-[#FEF2F2] flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -326,7 +389,7 @@ export const Settings: React.FC<SettingsProps> = ({
             </div>
             <div>
               <h3 className="text-sm font-bold text-[#C24141]">Danger Zone</h3>
-              <p className="text-[11px] text-[#A63523]">Irreversible account and financial data removal</p>
+              <p className="text-xs text-[#A63523]">Irreversible account and financial data removal</p>
             </div>
           </div>
         </div>
@@ -372,7 +435,7 @@ export const Settings: React.FC<SettingsProps> = ({
                   <h3 id="delete-modal-title" className="text-sm font-bold text-[#C24141]">
                     Permanently Delete Account
                   </h3>
-                  <p className="text-[11px] text-[#A63523]">
+                  <p className="text-xs text-[#A63523]">
                     This action is permanent and irreversible
                   </p>
                 </div>

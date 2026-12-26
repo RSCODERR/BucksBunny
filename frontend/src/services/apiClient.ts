@@ -1,7 +1,10 @@
 import { env } from '../config/env';
+import { markServerAwake, mayBeAsleep, WAKE_TIMEOUT_MS, watchForWaking } from './serverWake';
 
 export interface RequestOptions extends RequestInit {
   timeoutMs?: number;
+  /** Do not show the "Starting the server" notice for this request. */
+  quiet?: boolean;
 }
 
 export class ApiError extends Error {
@@ -20,10 +23,17 @@ export async function apiClient<T>(
   endpoint: string,
   options: RequestOptions = {}
 ): Promise<T> {
-  const { timeoutMs = 8000, headers, ...restOptions } = options;
+  const { timeoutMs = 8000, quiet = false, headers, ...restOptions } = options;
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  // A sleeping server holds the request while it starts. Waiting longer is safer than sending
+  // again, which could save the same expense twice.
+  const asleep = mayBeAsleep();
+  const timeoutId = setTimeout(
+    () => controller.abort(),
+    asleep ? Math.max(timeoutMs, WAKE_TIMEOUT_MS) : timeoutMs
+  );
+  const stopWatching = asleep && !quiet ? watchForWaking() : null;
 
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const url = `${env.apiBaseUrl}${cleanEndpoint}`;
@@ -45,11 +55,13 @@ export async function apiClient<T>(
 
     const isJson = response.headers.get('content-type')?.includes('application/json');
     const data = isJson ? await response.json() : null;
+    if (isJson) markServerAwake(); // The host's own error pages are not JSON
 
     if (!response.ok) {
       if (
         response.status === 401 &&
         token &&
+        token === localStorage.getItem('bucksbunny_token') && // Not one that has since been replaced
         !cleanEndpoint.startsWith('/auth/signin') &&
         !cleanEndpoint.startsWith('/auth/signup')
       ) {
@@ -75,15 +87,15 @@ export async function apiClient<T>(
     }
 
     if (error instanceof DOMException && error.name === 'AbortError') {
-      throw new ApiError(`Request timeout after ${timeoutMs}ms for ${cleanEndpoint}`, 408);
+      throw new ApiError('BucksBunny is taking too long to respond. Please try again.', 408);
     }
 
-    const message = error instanceof Error ? error.message : 'Unknown network failure';
     throw new ApiError(
-      `Unable to reach backend API at ${url}. (${message})`,
+      'Could not reach BucksBunny. Check your internet connection and try again.',
       0
     );
   } finally {
     clearTimeout(timeoutId);
+    stopWatching?.();
   }
 }

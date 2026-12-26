@@ -1,4 +1,6 @@
 import React from 'react';
+import { formatRupees } from '../../utils/money';
+import { useEscapeKey } from '../../utils/useEscapeKey';
 import {
   X,
   Receipt,
@@ -30,6 +32,8 @@ export const NotificationDetailsModal: React.FC<NotificationDetailsModalProps> =
   onClose,
   onNavigateToTab,
 }) => {
+  useEscapeKey(isOpen, onClose);
+
   if (!isOpen || !notification) return null;
 
   const notif = notification;
@@ -113,7 +117,7 @@ export const NotificationDetailsModal: React.FC<NotificationDetailsModalProps> =
 
   const actorDisplayName = notif.actor ? notif.actor.name || notif.actor.username : null;
   const shareInPaise = notif.data?.shareInPaise || notif.data?.previousShareInPaise;
-  const shareFormatted = typeof shareInPaise === 'number' ? `₹${(shareInPaise / 100).toFixed(2)}` : null;
+  const shareFormatted = typeof shareInPaise === 'number' ? `${formatRupees(shareInPaise / 100)}` : null;
 
   const handleAction = () => {
     onClose();
@@ -132,7 +136,7 @@ export const NotificationDetailsModal: React.FC<NotificationDetailsModalProps> =
           <div className="flex items-center gap-2">
             {getTypeBadge(notif.type)}
           </div>
-          <button
+          <button aria-label="Close"
             type="button"
             onClick={onClose}
             className="p-1.5 text-[#8A958E] hover:text-[#141C17] hover:bg-[#EFF3F1] rounded-xl transition-colors cursor-pointer"

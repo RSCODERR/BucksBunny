@@ -2,10 +2,9 @@ import React from 'react';
 
 interface HeaderProps {
   currentPage?: string;
-  currentUser?: { username?: string; email?: string } | null;
+  currentUser?: { username?: string } | null;
   onNavigate?: (page: string) => void;
   onSignOut?: () => void;
-  onOpenAddExpenseModal?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -13,7 +12,6 @@ export const Header: React.FC<HeaderProps> = ({
   currentUser = null,
   onNavigate,
   onSignOut,
-  onOpenAddExpenseModal,
 }) => {
 
   return (
@@ -22,18 +20,18 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Logo and Brand */}
         <div
           className="flex items-center gap-3 cursor-pointer select-none"
-          onClick={() => onNavigate && onNavigate(currentUser ? 'add-expense' : 'signin')}
+          onClick={() => onNavigate && onNavigate(currentUser ? 'dashboard' : 'signin')}
         >
           <img
             src="/logo.png"
             alt="BucksBunny Logo"
-            className="h-10 w-10 object-contain"
+            className="h-8 w-8 sm:h-10 sm:w-10 object-contain"
           />
           <div>
-            <span className="font-bold text-lg sm:text-xl tracking-tight text-[#141C17]">
+            <span className="font-bold text-base sm:text-xl tracking-tight text-[#141C17]">
               BucksBunny
             </span>
-            <p className="text-xs text-[#556159]">
+            <p className="hidden sm:block text-xs text-[#556159]">
               Your money companion
             </p>
           </div>
@@ -43,22 +41,8 @@ export const Header: React.FC<HeaderProps> = ({
         <nav className="flex items-center gap-2 sm:gap-3">
           {currentUser ? (
             <>
-              <button
-                type="button"
-                onClick={() => {
-                  if (onOpenAddExpenseModal) {
-                    onOpenAddExpenseModal();
-                  } else if (onNavigate) {
-                    onNavigate('add-expense');
-                  }
-                }}
-                className="px-4 py-2 text-sm font-semibold rounded-xl transition-colors cursor-pointer bg-[#1B6E4A] text-white hover:bg-[#145639] shadow-xs flex items-center gap-1.5"
-              >
-                + Add Expense
-              </button>
-
               <span className="hidden sm:inline-block text-xs font-medium text-[#556159] px-3 py-1.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8E4]">
-                {currentUser.username || currentUser.email}
+                {currentUser.username}
               </span>
 
               {onSignOut && (
@@ -76,7 +60,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate && onNavigate('signin')}
-                className={`px-3.5 py-2 text-sm font-medium rounded-xl transition-colors cursor-pointer ${
+                className={`px-2.5 sm:px-3.5 py-2 text-sm whitespace-nowrap font-medium rounded-xl transition-colors cursor-pointer ${
                   currentPage === 'signin'
                     ? 'bg-[#18231E] text-white font-semibold shadow-xs'
                     : 'text-[#556159] hover:text-[#141C17] hover:bg-[#EFF3F1]'
@@ -88,7 +72,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate && onNavigate('signup')}
-                className={`px-4 py-2 text-sm font-semibold rounded-xl transition-colors cursor-pointer ${
+                className={`px-3 sm:px-4 py-2 text-sm whitespace-nowrap font-semibold rounded-xl transition-colors cursor-pointer ${
                   currentPage === 'signup'
                     ? 'bg-[#18231E] text-white shadow-xs'
                     : 'bg-[#1B6E4A] text-white hover:bg-[#145639] shadow-xs'
