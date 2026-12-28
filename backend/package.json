@@ -11,7 +11,8 @@
     "dev": "tsx watch src/server.ts",
     "build": "rimraf dist && tsc",
     "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tests && tsx --test tests/splitting.test.ts tests/balances.test.ts"
   },
   "dependencies": {
     "cors": "^2.8.5",
