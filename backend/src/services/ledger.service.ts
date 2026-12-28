@@ -234,11 +234,6 @@ export async function reconcileSplitChange(
 ): Promise<void> {
   const before = getSplitContributions(previous);
   const after = getSplitContributions(next);
-  const previousNames = new Set(
-    [previous?.payerName, ...(previous?.participants || []).map((p) => p.name)]
-      .filter((n): n is string => Boolean(n))
-      .map((n) => n.trim().toLowerCase())
-  );
 
   for (const [key, { name, paise }] of before) {
     const target = after.get(key)?.paise || 0;
@@ -252,8 +247,9 @@ export async function reconcileSplitChange(
     const increase = Math.sign(paise) * (Math.abs(paise) - kept);
     if (increase === 0) continue;
 
-    if (previousNames.has(key)) {
-      // The contact was part of this split and has since been deleted: never bring it back.
+    if (before.has(key)) {
+      // This split already gave them a balance, so they were a contact. If they are not one now,
+      // the user deleted them: never bring them back.
       const stillExists = await Person.exists({ userId, normalizedName: key });
       if (!stillExists) continue;
     } else {
