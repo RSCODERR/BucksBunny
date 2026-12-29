@@ -611,6 +611,7 @@ Here is an explanation of every file in the BucksBunny project and why it exists
 - **`src/components/common/Badge.tsx`**: Reusable status and category badge component with restrained border radii.
 - **`src/components/common/StatusIndicator.tsx`**: Calm indicator for service status.
 - **`src/components/layout/Header.tsx`**: Header with approved brand logo, application title, and navigation for Sign In and Sign Up.
+- **`src/components/layout/CrashScreen.tsx`**: Shows a message with a reload button when a page crashes, instead of a blank screen.
 - **`src/components/layout/Footer.tsx`**: Footer with brand identity and links to Privacy Policy and Terms and Conditions.
 - **`src/components/health/HealthStatusCard.tsx`**: Diagnostic component displaying API connection status, MongoDB connection state, uptime, and collapsible connection details.
 - **`src/App.tsx`**: Main application component managing active views (Sign In, Sign Up, Email Verification, Forgot Password, Reset Password, Privacy Policy, Terms and Conditions).

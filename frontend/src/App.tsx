@@ -16,6 +16,7 @@ import { DebtsAndDues } from './pages/DebtsAndDues';
 import { Budgets } from './pages/Budgets';
 import { Insights } from './pages/Insights';
 import { Settings } from './pages/Settings';
+import { CrashScreen } from './components/layout/CrashScreen';
 import { DashboardLayout, DashboardTab } from './components/layout/DashboardLayout';
 import { AddNewExpenseModal } from './components/expenses/AddNewExpenseModal';
 import { AuthUserData } from './services/authService';
@@ -140,66 +141,69 @@ export const App: React.FC = () => {
         onOpenAddExpense={() => setIsModalOpen(true)}
         onSignOut={handleSignOut}
       >
-        {activeDashboardTab === 'overview' ? (
-          <Overview
-            onOpenAddExpense={() => setIsModalOpen(true)}
-            onNavigateToTab={(tab) => setActiveDashboardTab(tab)}
-            refreshTrigger={refreshTrigger}
-          />
-        ) : activeDashboardTab === 'transactions' ? (
-          <Transactions
-            onOpenAddExpense={() => setIsModalOpen(true)}
-            refreshTrigger={refreshTrigger}
-            currentUser={currentUser}
-          />
-        ) : activeDashboardTab === 'debts' ? (
-          <DebtsAndDues
-            onOpenAddExpense={() => setIsModalOpen(true)}
-            refreshTrigger={refreshTrigger}
-          />
-        ) : activeDashboardTab === 'people' ? (
-          <People
-            onOpenAddExpense={() => setIsModalOpen(true)}
-            refreshTrigger={refreshTrigger}
-          />
-        ) : activeDashboardTab === 'budgets' ? (
-          <Budgets
-            onOpenAddExpense={() => setIsModalOpen(true)}
-            refreshTrigger={refreshTrigger}
-          />
-        ) : activeDashboardTab === 'insights' ? (
-          <Insights
-            onOpenAddExpense={() => setIsModalOpen(true)}
-            onNavigateToTab={(tab) => setActiveDashboardTab(tab)}
-            refreshTrigger={refreshTrigger}
-          />
-        ) : activeDashboardTab === 'settings' ? (
-          <Settings
-            currentUser={currentUser}
-            onUpdateUser={handleUpdateUser}
-            onSignOut={handleSignOut}
-            onNavigateToPrivacy={() => navigate('privacy')}
-            onNavigateToTerms={() => navigate('terms')}
-          />
-        ) : (
-          <div className="p-8 sm:p-12 max-w-2xl mx-auto text-center space-y-4">
-            <div className="p-6 bg-white border border-[#CBD5E1] rounded-xl shadow-xs space-y-3">
-              <h3 className="text-lg font-bold text-[#111827] capitalize">
-                {activeDashboardTab}
-              </h3>
-              <p className="text-xs text-[#6B7280]">
-                This section is under active incremental development. BucksBunny is expanding systematically.
-              </p>
-              <button
-                type="button"
-                onClick={() => setActiveDashboardTab('overview')}
-                className="px-4 py-2 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
-              >
-                Return to Overview
-              </button>
+        {/* The key clears a crash message when the user opens another tab */}
+        <CrashScreen key={activeDashboardTab}>
+          {activeDashboardTab === 'overview' ? (
+            <Overview
+              onOpenAddExpense={() => setIsModalOpen(true)}
+              onNavigateToTab={(tab) => setActiveDashboardTab(tab)}
+              refreshTrigger={refreshTrigger}
+            />
+          ) : activeDashboardTab === 'transactions' ? (
+            <Transactions
+              onOpenAddExpense={() => setIsModalOpen(true)}
+              refreshTrigger={refreshTrigger}
+              currentUser={currentUser}
+            />
+          ) : activeDashboardTab === 'debts' ? (
+            <DebtsAndDues
+              onOpenAddExpense={() => setIsModalOpen(true)}
+              refreshTrigger={refreshTrigger}
+            />
+          ) : activeDashboardTab === 'people' ? (
+            <People
+              onOpenAddExpense={() => setIsModalOpen(true)}
+              refreshTrigger={refreshTrigger}
+            />
+          ) : activeDashboardTab === 'budgets' ? (
+            <Budgets
+              onOpenAddExpense={() => setIsModalOpen(true)}
+              refreshTrigger={refreshTrigger}
+            />
+          ) : activeDashboardTab === 'insights' ? (
+            <Insights
+              onOpenAddExpense={() => setIsModalOpen(true)}
+              onNavigateToTab={(tab) => setActiveDashboardTab(tab)}
+              refreshTrigger={refreshTrigger}
+            />
+          ) : activeDashboardTab === 'settings' ? (
+            <Settings
+              currentUser={currentUser}
+              onUpdateUser={handleUpdateUser}
+              onSignOut={handleSignOut}
+              onNavigateToPrivacy={() => navigate('privacy')}
+              onNavigateToTerms={() => navigate('terms')}
+            />
+          ) : (
+            <div className="p-8 sm:p-12 max-w-2xl mx-auto text-center space-y-4">
+              <div className="p-6 bg-white border border-[#CBD5E1] rounded-xl shadow-xs space-y-3">
+                <h3 className="text-lg font-bold text-[#111827] capitalize">
+                  {activeDashboardTab}
+                </h3>
+                <p className="text-xs text-[#6B7280]">
+                  This section is under active incremental development. BucksBunny is expanding systematically.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveDashboardTab('overview')}
+                  className="px-4 py-2 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                >
+                  Return to Overview
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </CrashScreen>
 
         {/* Centered Add New Expense Modal */}
         <AddNewExpenseModal
