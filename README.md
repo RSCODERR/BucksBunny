@@ -183,7 +183,7 @@ npm run dev
 # Starts with Vite on http://localhost:5173
 ```
 
-Now open [http://localhost:5173](http://localhost:5173) in your browser. The application loads the Sign In screen directly by default.
+Now open [http://localhost:5173](http://localhost:5173) in your browser. It opens on the landing page, or on the Dashboard if you are already signed in.
 
 ---
 
@@ -196,7 +196,7 @@ npm test
 ```
 
 - **Backend** (`cd backend && npm test`): Type-checks, then tests the balance rules through the real API: splits, edits, deletions, repayments, offsets, access by other users, failed saves and changes made at the same time.
-- **Frontend** (`cd frontend && npm test`): Tests that equal splits always add up to the bill.
+- **Frontend** (`cd frontend && npm test`): Tests that equal splits always add up to the bill, and that every address opens the right page.
 
 The backend tests need MongoDB Community Server installed. They start their own empty database in a temporary folder and delete it afterwards, so they never use the database in `backend/.env`. If MongoDB is installed somewhere unusual, set `MONGOD_PATH` to the `mongod` program.
 
@@ -227,6 +227,8 @@ npm run preview
 ```
 - `npm run build`: Type-checks via `tsc -b` and compiles an optimized production bundle using Vite.
 - `npm run preview`: Locally previews the production build on a local server.
+
+Every page has its own address, such as `/budgets`, but there is only one HTML file. The host must send `index.html` for any address that is not a file. Cloudflare Pages does this by itself as long as the build has no `404.html`.
 
 ---
 
@@ -588,6 +590,8 @@ Here is an explanation of every file in the BucksBunny project and why it exists
 
 ### Frontend (`frontend/`)
 - **`package.json`**: Defines frontend dependencies (react 19, react-dom 19, lucide-react) and dev tools (vite, @tailwindcss/vite, tailwindcss v4, typescript).
+- **`src/utils/routes.ts`**: The address of each page, and which page to show for an address.
+- **`tests/routes.test.mjs`**: Tests the page addresses, including that signed-out visitors never reach a dashboard page.
 - **`tests/splitting.test.mjs`**: Tests the equal split calculation used by the expense form.
 - **`vite.config.ts`**: Vite configuration enabling React 19 fast refresh and the official @tailwindcss/vite plugin.
 - **`tsconfig.json`**, **`tsconfig.app.json`**, **`tsconfig.node.json`**: Modular TypeScript project references config separating application source code from build configuration.

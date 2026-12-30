@@ -21,17 +21,8 @@ import { DashboardLayout, DashboardTab } from './components/layout/DashboardLayo
 import { AddNewExpenseModal } from './components/expenses/AddNewExpenseModal';
 import { AuthUserData } from './services/authService';
 import { healthService } from './services/healthService';
-
-type PageType =
-  | 'landing'
-  | 'signin'
-  | 'signup'
-  | 'verify-email'
-  | 'forgot-password'
-  | 'reset-password'
-  | 'privacy'
-  | 'terms'
-  | 'dashboard';
+import { PageType, View, isLegalPage, pathFor, viewFromPath, viewOnLoad } from './utils/routes';
+import { closeTopDialog } from './utils/useEscapeKey';
 
 function isTokenValid(token: string | null): boolean {
   if (!token) return false;
@@ -64,31 +55,52 @@ export const App: React.FC = () => {
     return null;
   });
 
-  const [currentPage, setCurrentPage] = useState<PageType>(() => {
-    try {
-      const token = localStorage.getItem('bucksbunny_token');
-      const stored = localStorage.getItem('bucksbunny_user');
-      if (isTokenValid(token) && stored) {
-        return 'dashboard';
-      }
-    } catch {
-      // ignore
+  const [view, setView] = useState<View>(() => viewOnLoad(window.location.pathname, Boolean(currentUser)));
+  const { page: currentPage, tab: activeDashboardTab } = view;
+
+  /** Shows a page and its address. `replace` is for steps that Back should not return to. */
+  const show = useCallback((next: View, replace = false) => {
+    const path = pathFor(next);
+    if (replace) {
+      window.history.replaceState(null, '', path);
+    } else if (path !== window.location.pathname) {
+      window.history.pushState(null, '', path);
     }
-    return 'landing';
-  });
+    setView(next);
+  }, []);
 
   // Where the Back button on the Privacy and Terms pages should return to
-  const [legalReturnPage, setLegalReturnPage] = useState<PageType>('landing');
+  const [legalReturnView, setLegalReturnView] = useState<View>(() => viewFromPath('/', Boolean(currentUser)));
 
   const navigate = (page: PageType) => {
-    const isLegal = (p: PageType) => p === 'privacy' || p === 'terms';
-    if (isLegal(page) && !isLegal(currentPage)) {
-      setLegalReturnPage(currentPage);
+    if (isLegalPage(page) && !isLegalPage(currentPage)) {
+      setLegalReturnView(view);
     }
-    setCurrentPage(page);
+    show({ ...view, page });
   };
 
-  const [activeDashboardTab, setActiveDashboardTab] = useState<DashboardTab>('overview');
+  const openTab = (tab: DashboardTab) => show({ page: 'dashboard', tab });
+
+  const leaveLegalPage = () => show(viewFromPath(pathFor(legalReturnView), Boolean(currentUser)));
+
+  // Correct the address when it was not the page we opened, such as a dashboard page while signed out
+  useEffect(() => {
+    if (window.location.pathname !== pathFor(view)) show(view, true);
+  }, []); // Only when the site is opened
+
+  // The browser's Back and Forward buttons
+  useEffect(() => {
+    const onHistoryMove = () => {
+      if (closeTopDialog()) {
+        window.history.pushState(null, '', pathFor(view)); // Back closed the dialog, so stay on this page
+        return;
+      }
+      show(viewFromPath(window.location.pathname, Boolean(currentUser)), true);
+    };
+    window.addEventListener('popstate', onHistoryMove);
+    return () => window.removeEventListener('popstate', onHistoryMove);
+  }, [view, currentUser, show]);
+
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
   const [verificationEmail, setVerificationEmail] = useState<string>('');
@@ -99,9 +111,8 @@ export const App: React.FC = () => {
     localStorage.removeItem('bucksbunny_user');
     setCurrentUser(null);
     setIsModalOpen(false);
-    setActiveDashboardTab('overview');
-    setCurrentPage('signin');
-  }, []);
+    show({ page: 'signin', tab: 'overview' }, true);
+  }, [show]);
 
   useEffect(() => {
     const onUnauthorized = () => {
@@ -137,7 +148,7 @@ export const App: React.FC = () => {
       <DashboardLayout
         currentUser={currentUser}
         activeTab={activeDashboardTab}
-        onTabChange={(tab) => setActiveDashboardTab(tab)}
+        onTabChange={openTab}
         onOpenAddExpense={() => setIsModalOpen(true)}
         onSignOut={handleSignOut}
       >
@@ -146,7 +157,7 @@ export const App: React.FC = () => {
           {activeDashboardTab === 'overview' ? (
             <Overview
               onOpenAddExpense={() => setIsModalOpen(true)}
-              onNavigateToTab={(tab) => setActiveDashboardTab(tab)}
+              onNavigateToTab={openTab}
               refreshTrigger={refreshTrigger}
             />
           ) : activeDashboardTab === 'transactions' ? (
@@ -173,7 +184,7 @@ export const App: React.FC = () => {
           ) : activeDashboardTab === 'insights' ? (
             <Insights
               onOpenAddExpense={() => setIsModalOpen(true)}
-              onNavigateToTab={(tab) => setActiveDashboardTab(tab)}
+              onNavigateToTab={openTab}
               refreshTrigger={refreshTrigger}
             />
           ) : activeDashboardTab === 'settings' ? (
@@ -195,7 +206,7 @@ export const App: React.FC = () => {
                 </p>
                 <button
                   type="button"
-                  onClick={() => setActiveDashboardTab('overview')}
+                  onClick={() => openTab('overview')}
                   className="px-4 py-2 bg-[#064E3B] hover:bg-[#04392B] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                 >
                   Return to Overview
@@ -235,43 +246,43 @@ export const App: React.FC = () => {
         {currentPage === 'landing' && (
           <LandingPage
             onGetStarted={() => {
-              setCurrentPage('signup');
+              navigate('signup');
             }}
             onSignIn={() => {
-              setCurrentPage('signin');
+              navigate('signin');
             }}
           />
         )}
 
         {currentPage === 'signin' && (
           <SignIn
-            onNavigateToSignUp={() => setCurrentPage('signup')}
-            onNavigateToForgotPassword={() => setCurrentPage('forgot-password')}
+            onNavigateToSignUp={() => navigate('signup')}
+            onNavigateToForgotPassword={() => navigate('forgot-password')}
             onNavigateToVerifyEmail={(emailToVerify) => {
               if (emailToVerify) {
                 setVerificationEmail(emailToVerify);
               }
-              setCurrentPage('verify-email');
+              navigate('verify-email');
             }}
             onSuccess={(user) => {
               if (user) {
                 setCurrentUser(user);
               }
-              setCurrentPage('dashboard');
+              show({ page: 'dashboard', tab: 'overview' }, true);
             }}
           />
         )}
 
         {currentPage === 'signup' && (
           <SignUp
-            onNavigateToSignIn={() => setCurrentPage('signin')}
+            onNavigateToSignIn={() => navigate('signin')}
             onNavigateToTerms={() => navigate('terms')}
             onNavigateToPrivacy={() => navigate('privacy')}
             onSuccess={(registeredEmail) => {
               if (registeredEmail) {
                 setVerificationEmail(registeredEmail);
               }
-              setCurrentPage('verify-email');
+              navigate('verify-email');
             }}
           />
         )}
@@ -279,9 +290,9 @@ export const App: React.FC = () => {
         {currentPage === 'verify-email' && (
           <EmailVerification
             email={verificationEmail}
-            onVerified={() => setCurrentPage('signin')}
-            onNavigateToSignIn={() => setCurrentPage('signin')}
-            onNavigateToSignUp={() => setCurrentPage('signup')}
+            onVerified={() => show({ ...view, page: 'signin' }, true)}
+            onNavigateToSignIn={() => navigate('signin')}
+            onNavigateToSignUp={() => navigate('signup')}
           />
         )}
 
@@ -289,30 +300,30 @@ export const App: React.FC = () => {
           <ForgotPassword
             onCodeSent={(email) => {
               setResetPasswordEmail(email);
-              setCurrentPage('reset-password');
+              navigate('reset-password');
             }}
-            onNavigateToSignIn={() => setCurrentPage('signin')}
+            onNavigateToSignIn={() => navigate('signin')}
           />
         )}
 
         {currentPage === 'reset-password' && (
           <ResetPassword
             email={resetPasswordEmail}
-            onSuccess={() => setCurrentPage('signin')}
-            onNavigateToSignIn={() => setCurrentPage('signin')}
-            onNavigateToForgotPassword={() => setCurrentPage('forgot-password')}
+            onSuccess={() => show({ ...view, page: 'signin' }, true)}
+            onNavigateToSignIn={() => navigate('signin')}
+            onNavigateToForgotPassword={() => navigate('forgot-password')}
           />
         )}
 
         {currentPage === 'privacy' && (
           <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 w-full">
-            <PrivacyPolicy onBack={() => setCurrentPage(legalReturnPage)} />
+            <PrivacyPolicy onBack={leaveLegalPage} />
           </div>
         )}
 
         {currentPage === 'terms' && (
           <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 w-full">
-            <TermsAndConditions onBack={() => setCurrentPage(legalReturnPage)} />
+            <TermsAndConditions onBack={leaveLegalPage} />
           </div>
         )}
       </main>
