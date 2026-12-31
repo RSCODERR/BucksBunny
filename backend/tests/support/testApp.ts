@@ -5,6 +5,8 @@ import { AddressInfo } from 'node:net';
 import mongoose from 'mongoose';
 import { startTestDatabase } from './testDatabase';
 
+export const TEST_PASSWORD = 'first-password';
+
 export interface ApiReply {
   status: number;
   data: any;
@@ -51,6 +53,11 @@ export class TestUser {
     private readonly baseUrl: string,
     private readonly token: string
   ) {}
+
+  /** The same account on a device that holds another token. */
+  withToken(token: string): TestUser {
+    return new TestUser(this.id, this.baseUrl, token);
+  }
 
   async request(method: string, path: string, body?: unknown): Promise<ApiReply> {
     const response = await fetch(this.baseUrl + path, {
@@ -126,6 +133,7 @@ export async function startTestApp(): Promise<TestApp> {
   const { default: app } = await import('../../src/app');
   const { connectToDatabase, disconnectFromDatabase } = await import('../../src/config/database');
   const { User } = await import('../../src/models/User');
+  const { hashPassword } = await import('../../src/utils/password');
   const { generateAuthToken } = await import('../../src/utils/auth.token');
 
   await connectToDatabase();
@@ -144,7 +152,7 @@ export async function startTestApp(): Promise<TestApp> {
         name: username,
         username,
         email: `${username}@example.test`,
-        password: 'not-a-real-password',
+        password: hashPassword(TEST_PASSWORD),
         agreedToTerms: true,
         isEmailVerified: true,
       });

@@ -18,6 +18,7 @@ import { useEscapeKey } from '../utils/useEscapeKey';
 import { useTheme } from '../utils/theme';
 import { ChangeNameSection } from '../components/settings/ChangeNameSection';
 import { ChangeEmailSection } from '../components/settings/ChangeEmailSection';
+import { ChangePasswordSection } from '../components/settings/ChangePasswordSection';
 
 interface SettingsProps {
   currentUser: AuthUserData | null;
@@ -336,7 +337,10 @@ export const Settings: React.FC<SettingsProps> = ({
       {/* Section 4: Change Email */}
       {currentUser && <ChangeEmailSection currentUser={currentUser} onUpdateUser={onUpdateUser} />}
 
-      {/* Section 5: Legal and Privacy */}
+      {/* Section 5: Change Password */}
+      {currentUser && <ChangePasswordSection />}
+
+      {/* Section 6: Legal and Privacy */}
       <div className="bg-white border border-[#E2E8E4] rounded-2xl shadow-xs overflow-hidden">
         <div className="px-6 py-4 border-b border-[#E2E8E4] bg-[#F8FAFC] flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-[#EAF7EE] flex items-center justify-center text-[#1B6E4A]">
@@ -380,7 +384,7 @@ export const Settings: React.FC<SettingsProps> = ({
         </div>
       </div>
 
-      {/* Section 6: Danger Zone - Delete Account */}
+      {/* Section 7: Danger Zone - Delete Account */}
       <div className="bg-white border border-[#FECACA] rounded-2xl shadow-xs overflow-hidden">
         <div className="px-6 py-4 border-b border-[#FECACA] bg-[#FEF2F2] flex items-center justify-between">
           <div className="flex items-center gap-3">

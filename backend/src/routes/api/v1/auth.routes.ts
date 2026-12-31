@@ -6,6 +6,7 @@ import {
   resendVerification,
   forgotPassword,
   resetPassword,
+  changePassword,
   updateName,
   updateUsername,
   deleteAccount,
@@ -43,6 +44,9 @@ const emailCodeLimits = [
 const emailChangeLimits = [
   rateLimit({ name: 'email-change-user', limit: 6, windowSeconds: HOUR, identify: byUser }),
 ];
+const passwordChangeLimits = [
+  rateLimit({ name: 'password-change-user', limit: 6, windowSeconds: HOUR, identify: byUser }),
+];
 const enterCodeLimits = [
   rateLimit({ name: 'enter-code-address', limit: 60, windowSeconds: MINUTES_15, identify: byAddress }),
 ];
@@ -64,6 +68,9 @@ router.post('/forgot-password', emailCodeLimits, forgotPassword);
 
 // POST /api/v1/auth/reset-password
 router.post('/reset-password', enterCodeLimits, resetPassword);
+
+// PATCH /api/v1/auth/password
+router.patch('/password', authenticateUser, passwordChangeLimits, changePassword);
 
 // PATCH /api/v1/auth/name
 router.patch('/name', authenticateUser, updateName);

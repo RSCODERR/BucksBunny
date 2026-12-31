@@ -513,6 +513,70 @@ export const resetPassword = async (req: Request, res: Response, next: NextFunct
 };
 
 /**
+ * PATCH /api/v1/auth/password
+ * Changes the password of a signed-in user. Other devices are signed out, this one gets a new token.
+ */
+export const changePassword = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    if (!req.user || !req.user.id) {
+      throw new AppError('Authentication required to change your password.', 401);
+    }
+
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || typeof currentPassword !== 'string') {
+      throw new AppError('Your current password is required.', 400);
+    }
+    if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 8) {
+      throw new AppError('New password is required and must be at least 8 characters.', 400);
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      throw new AppError('User account not found.', 404);
+    }
+    // 403, because the app treats 401 as an ended session
+    if (!verifyPassword(currentPassword, user.password)) {
+      throw new AppError('Incorrect current password. Your password was not changed.', 403);
+    }
+    if (newPassword === currentPassword) {
+      throw new AppError('This is already your password. Please choose a different one.', 400);
+    }
+
+    // Only if the password is still the one checked above, so two changes at once cannot both win
+    const updated = await User.findOneAndUpdate(
+      { _id: user._id, password: user.password },
+      {
+        $set: {
+          ...NO_EMAIL_CHANGE, // Someone else may have started it
+          password: hashPassword(newPassword),
+          resetPasswordCode: null,
+          resetPasswordExpires: null,
+        },
+        $inc: { sessionVersion: 1 },
+      },
+      { new: true }
+    );
+    if (!updated) {
+      throw new AppError('Your password was changed. Please sign in again.', 401);
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        message: 'Password changed. Other devices have been signed out.',
+        token: generateAuthToken({
+          id: updated._id.toString(),
+          email: updated.email,
+          sessionVersion: updated.sessionVersion ?? 0,
+        }),
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
  * PATCH /api/v1/auth/name
  * Changes the display name. Balances are tied to the username, so nothing else needs updating.
  */

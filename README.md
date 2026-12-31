@@ -195,7 +195,7 @@ Run these from the root directory before pushing a change that touches balances 
 npm test
 ```
 
-- **Backend** (`cd backend && npm test`): Type-checks, then tests the balance rules through the real API: splits, edits, deletions, repayments, offsets, access by other users, failed saves and changes made at the same time.
+- **Backend** (`cd backend && npm test`): Type-checks, then tests the balance rules through the real API: splits, edits, deletions, repayments, offsets, access by other users, failed saves and changes made at the same time. Also tests changing the password.
 - **Frontend** (`cd frontend && npm test`): Tests that equal splits always add up to the bill, and that every address opens the right page.
 
 The backend tests need MongoDB Community Server installed. They start their own empty database in a temporary folder and delete it afterwards, so they never use the database in `backend/.env`. If MongoDB is installed somewhere unusual, set `MONGOD_PATH` to the `mongod` program.
@@ -585,6 +585,7 @@ Here is an explanation of every file in the BucksBunny project and why it exists
 - **`src/app.ts`**: Initializes Express, configures security headers/CORS, attaches JSON and URL-encoded body parsers, and mounts routes and error middlewares.
 - **`tests/splitting.test.ts`**: Tests rupee to paise conversion, who owes whom after a split, and name matching.
 - **`tests/balances.test.ts`**: Tests balances through the real API, including random sequences of splits, edits and deletions.
+- **`tests/password.test.ts`**: Tests changing the password: refusals, signing out other devices, and the limit on attempts.
 - **`tests/support/`**: Starts the private test database and the API for the tests.
 - **`src/server.ts`**: Application entry point that loads config, connects to MongoDB, starts the HTTP server, and handles OS termination signals (SIGINT, SIGTERM) for graceful shutdown.
 

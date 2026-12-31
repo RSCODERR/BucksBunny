@@ -101,6 +101,16 @@ export const authService = {
     });
   },
 
+  changePassword: async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<ApiResponse<{ message: string; token: string }>> => {
+    return apiClient<ApiResponse<{ message: string; token: string }>>('/auth/password', {
+      method: 'PATCH',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+  },
+
   updateName: async (name: string): Promise<ApiResponse<{ message: string; user: AuthUserData }>> => {
     return apiClient<ApiResponse<{ message: string; user: AuthUserData }>>('/auth/name', {
       method: 'PATCH',
