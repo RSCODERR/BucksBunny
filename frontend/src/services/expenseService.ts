@@ -99,6 +99,37 @@ export function calculateEqualSplitInPaise(totalPaise: number, count: number): n
   return shares;
 }
 
+/** Reads a typed percentage. Empty, invalid and negative values count as 0. */
+export function parsePercentage(value: string): number {
+  return Math.max(0, parseFloat(value) || 0);
+}
+
+/** Allows 0.01 either way, because equal thirds can only be typed as 33.33 each. */
+export function isFullPercentage(total: number): boolean {
+  return Math.abs(Math.round(total * 100) - 10000) <= 1;
+}
+
+/**
+ * Splits a total by percentage. When the percentages add up to 100, the shares add up to the
+ * total and each is within 1 paisa of exact: leftover paise go to those rounded down the most.
+ */
+export function calculatePercentageSplitInPaise(totalPaise: number, percentages: number[]): number[] {
+  const percentTotal = percentages.reduce((sum, percentage) => sum + percentage, 0);
+  if (!isFullPercentage(percentTotal)) {
+    return percentages.map((percentage) => Math.round((totalPaise * percentage) / 100));
+  }
+
+  const exact = percentages.map((percentage) => (totalPaise * percentage) / percentTotal);
+  const shares = exact.map(Math.floor);
+  const leftover = totalPaise - shares.reduce((sum, share) => sum + share, 0);
+  exact
+    .map((value, index) => ({ index, lost: value - shares[index] }))
+    .sort((a, b) => b.lost - a.lost)
+    .slice(0, leftover)
+    .forEach(({ index }) => { shares[index] += 1; });
+  return shares;
+}
+
 export interface CategoryBreakdownItem {
   category: string;
   totalInPaise: number;

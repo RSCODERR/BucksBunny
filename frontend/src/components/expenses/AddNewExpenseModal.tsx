@@ -23,6 +23,9 @@ import {
   ExpenseCategory,
   PaymentMethod,
   calculateEqualSplitInPaise,
+  calculatePercentageSplitInPaise,
+  isFullPercentage,
+  parsePercentage,
   ExpenseData,
 } from '../../services/expenseService';
 import { peopleService, PersonItem } from '../../services/peopleService';
@@ -129,7 +132,11 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
 
   // Calculate participant allocations
   const calculatedShares = useMemo(() => {
-    const shares = selectedParticipants.map((p, idx) => {
+    const percentageShares = calculatePercentageSplitInPaise(
+      totalPaise,
+      selectedParticipants.map((p) => parsePercentage(p.percentage))
+    );
+    return selectedParticipants.map((p, idx) => {
       let sharePaise = 0;
       if (allocationRule === 'EQUAL') {
         sharePaise = equalSharesInPaise[idx] || 0;
@@ -137,10 +144,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
         const customNum = parseFloat(p.customRupees);
         sharePaise = !isNaN(customNum) && customNum > 0 ? Math.round(customNum * 100) : 0;
       } else if (allocationRule === 'PERCENTAGE') {
-        const pct = parseFloat(p.percentage);
-        if (!isNaN(pct) && pct > 0 && totalPaise > 0) {
-          sharePaise = Math.round((totalPaise * pct) / 100);
-        }
+        sharePaise = percentageShares[idx];
       }
       return {
         ...p,
@@ -148,18 +152,6 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
         shareRupees: sharePaise / 100,
       };
     });
-
-    // Percentages rarely divide into whole paise, so the largest share absorbs the rounding
-    if (allocationRule === 'PERCENTAGE' && shares.length > 0) {
-      const percentTotal = selectedParticipants.reduce((sum, p) => sum + (parseFloat(p.percentage) || 0), 0);
-      const remainder = totalPaise - shares.reduce((sum, s) => sum + s.sharePaise, 0);
-      if (Math.abs(percentTotal - 100) <= 0.01 && remainder !== 0) {
-        const largest = shares.reduce((a, b) => (b.sharePaise > a.sharePaise ? b : a));
-        largest.sharePaise += remainder;
-        largest.shareRupees = largest.sharePaise / 100;
-      }
-    }
-    return shares;
   }, [selectedParticipants, allocationRule, equalSharesInPaise, totalPaise]);
 
   const allocatedTotalPaise = useMemo(() => {
@@ -167,11 +159,9 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
   }, [calculatedShares]);
 
   const totalPercentage = useMemo(() => {
-    return selectedParticipants.reduce((sum, item) => {
-      const val = parseFloat(item.percentage);
-      return sum + (isNaN(val) ? 0 : val);
-    }, 0);
+    return selectedParticipants.reduce((sum, item) => sum + parsePercentage(item.percentage), 0);
   }, [selectedParticipants]);
+  const percentageLabel = `${Number(totalPercentage.toFixed(2))}%`;
 
   const allocationDifferencePaise = totalPaise - allocatedTotalPaise;
 
@@ -452,8 +442,8 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
           }
         }
       } else if (allocationRule === 'PERCENTAGE') {
-        if (Math.abs(totalPercentage - 100) > 0.01) {
-          newErrors.split = `Percentages must sum to exactly 100%. Current total: ${totalPercentage.toFixed(1)}%.`;
+        if (!isFullPercentage(totalPercentage)) {
+          newErrors.split = `Percentages must add up to 100%. Current total: ${percentageLabel}.`;
         }
       }
     }
@@ -491,7 +481,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
             name: p.name,
             isCurrentUser: p.isCurrentUser,
             shareInPaise: p.sharePaise,
-            percentage: allocationRule === 'PERCENTAGE' ? parseFloat(p.percentage) : undefined,
+            percentage: allocationRule === 'PERCENTAGE' ? parsePercentage(p.percentage) : undefined,
           })),
         };
       }
@@ -1077,7 +1067,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                             p.selected
                               ? 'bg-white border-[#E2E8E4] shadow-xs'
                               : 'bg-white/40 border-[#E2E8E4]/60 opacity-60'
-                          }`}
+                          } ${allocationRule === 'PERCENTAGE' ? 'max-sm:flex-col max-sm:items-stretch' : ''}`}
                         >
                           {/* Left: Checkbox + Avatar + Name */}
                           <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -1125,8 +1115,8 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                             </div>
                           </div>
 
-                          {/* Right: Share Controls */}
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          {/* Right: Share Controls. Percentages go under the name on phones, where both do not fit on one line */}
+                          <div className="flex items-center justify-end gap-1.5 shrink-0">
                             {allocationRule === 'EQUAL' && (
                               <div className="text-right">
                                 <span className="text-sm font-extrabold font-mono text-[#141C17]">
@@ -1160,7 +1150,7 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                                     value={p.percentage}
                                     onChange={(e) => handlePercentageChange(p.id, e.target.value)}
                                     placeholder="0"
-                                    className="w-14 px-1.5 py-1 text-xs font-mono font-bold text-right text-[#141C17] bg-white border border-[#D5DDD8] rounded-lg focus:outline-none focus:border-[#1B6E4A]"
+                                    className="w-14 sm:w-18 px-1.5 py-1 text-xs font-mono font-bold text-right text-[#141C17] bg-white border border-[#D5DDD8] rounded-lg focus:outline-none focus:border-[#1B6E4A]"
                                   />
                                   <span className="text-xs text-[#556159] font-bold">%</span>
                                 </div>
@@ -1297,12 +1287,12 @@ export const AddNewExpenseModal: React.FC<AddNewExpenseModalProps> = ({
                     {allocationRule === 'PERCENTAGE' && (
                       <span
                         className={`text-xs font-mono font-bold ${
-                          Math.abs(totalPercentage - 100) < 0.01
+                          isFullPercentage(totalPercentage)
                             ? 'text-[#1B6E4A]'
                             : 'text-[#C24141]'
                         }`}
                       >
-                        Total: {totalPercentage.toFixed(1)}% / 100%
+                        Total: {percentageLabel} / 100%
                       </span>
                     )}
                   </div>
