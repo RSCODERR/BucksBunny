@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "node --test tests/splitting.test.mjs tests/routes.test.mjs"
+    "test": "node --test tests/splitting.test.mjs tests/routes.test.mjs tests/expenseCsv.test.mjs"
   },
   "dependencies": {
     "@types/three": "^0.188.0",

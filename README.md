@@ -593,6 +593,9 @@ Here is an explanation of every file in the BucksBunny project and why it exists
 - **`package.json`**: Defines frontend dependencies (react 19, react-dom 19, lucide-react) and dev tools (vite, @tailwindcss/vite, tailwindcss v4, typescript).
 - **`src/utils/routes.ts`**: The address of each page, and which page to show for an address.
 - **`tests/routes.test.mjs`**: Tests the page addresses, including that signed-out visitors never reach a dashboard page.
+- **`src/utils/csv.ts`**: Quoting, formula protection and download for CSV exports.
+- **`src/utils/expenseCsv.ts`**: Turns the expenses shown on the Transactions page into a CSV file.
+- **`tests/expenseCsv.test.mjs`**: Tests the exported file: amounts, splits, quoting and text that looks like a formula.
 - **`tests/splitting.test.mjs`**: Tests the equal and percentage split calculations used by the expense form.
 - **`vite.config.ts`**: Vite configuration enabling React 19 fast refresh and the official @tailwindcss/vite plugin.
 - **`tsconfig.json`**, **`tsconfig.app.json`**, **`tsconfig.node.json`**: Modular TypeScript project references config separating application source code from build configuration.

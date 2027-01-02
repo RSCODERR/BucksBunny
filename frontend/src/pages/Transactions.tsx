@@ -26,13 +26,16 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  Download,
 } from 'lucide-react';
 import {
   expenseService,
   EXPENSE_CATEGORIES,
   UnifiedTransaction,
 } from '../services/expenseService';
-import { formatTime } from '../utils/dateTime';
+import { formatTime, toLocalDateInput } from '../utils/dateTime';
+import { downloadCsv } from '../utils/csv';
+import { expensesToCsv } from '../utils/expenseCsv';
 import { AddNewExpenseModal } from '../components/expenses/AddNewExpenseModal';
 
 interface TransactionsProps {
@@ -205,6 +208,12 @@ export const Transactions: React.FC<TransactionsProps> = ({
     return filteredTransactions.slice(start, start + pageSize);
   }, [filteredTransactions, currentPage, pageSize]);
 
+  // Exports what the filters show, on every page of the list
+  const exportableCount = filteredTransactions.filter((t) => t.type === 'EXPENSE').length;
+  const handleExport = () => {
+    downloadCsv(`BucksBunny_Expenses_${toLocalDateInput()}.csv`, expensesToCsv(filteredTransactions));
+  };
+
   // Clear all filters handler
   const handleClearFilters = () => {
     setSearchQuery('');
@@ -298,6 +307,24 @@ export const Transactions: React.FC<TransactionsProps> = ({
           <p className="text-sm font-medium text-[#7A867E] mt-0.5">
             Personal and shared spending ledger.
           </p>
+        </div>
+        <div className="flex items-center sm:flex-row-reverse gap-3">
+          <button
+            type="button"
+            disabled={exportableCount === 0}
+            onClick={handleExport}
+            className="px-3.5 py-2 text-xs font-semibold text-[#141C17] bg-white border border-[#E2E8E4] hover:bg-[#F8FAFC] rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Download className="w-3.5 h-3.5 text-[#7A867E]" aria-hidden="true" />
+            <span>Export CSV</span>
+          </button>
+          {!isLoading && (
+            <p className="text-xs text-[#556159]">
+              {exportableCount === 0
+                ? 'No expenses match your filters'
+                : `${exportableCount} ${exportableCount === 1 ? 'expense matches' : 'expenses match'} your filters`}
+            </p>
+          )}
         </div>
       </div>
 
